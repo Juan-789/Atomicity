@@ -155,7 +155,7 @@ Following the successful deployment of the Hintonville Library Information and B
 - [ ] Project runs without crashes
 
 ---
-Deliverable 2: Persistent Storage Integration and Advanced Logic (Coming Soon)
+# Deliverable 2: Persistent Storage Integration and Advanced Logic (Coming Soon)
 Status: In Progress / Upcoming
 
 *Section for upcoming features such as SQLite integration, Operator/Admin tools, and more business rule enforcement.*
@@ -189,7 +189,7 @@ cd team_atomicity_D1
 
 # Quick Reference
 
-### Key System Limits
+### System Limits
 | Parameter | Value |
 |-----------|-------|
 | Total stalls per market day | 30 |
@@ -287,4 +287,4 @@ atomicity/
 [fargol]: Fargol Azimi
 [juan] : Juan Marulanda
 [izu] : Izu. Amadi
-[raphael] : Raphael Onana
+[raphael] : Raphaël Onana
