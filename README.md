@@ -13,11 +13,10 @@ Following the successful deployment of the Hintonville Library Information and B
 ---
 
 ## Team ***Atomicity***
-* **Members:**
-    * Fargol
-    * Juan
-    * Izu
-    * Raphaël
+ * Fargol
+ * Juan
+ * Izu
+ * Raphaël
 
 ---
 
