@@ -1,6 +1,6 @@
 ![Logo](banner.png) 
 
-# HintonMarket Farmers Market Management System
+# Hinton Farmers Market Management System
 
 ## Project Overview
 
@@ -108,6 +108,7 @@ Following the successful deployment of the Hintonville Library Information and B
 - [ ] Cancellation triggers waitlist notification (integration)
 
 *Raphael Checklist:*
+- [x] implemented waitlist required entities (Vendor, MarketDate, WaitlistEntry)
 - [ ] WaitlistView implemented
 - [ ] WaitlistControl adds vendors to queue
 - [ ] FIFO ordering maintained correctly
