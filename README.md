@@ -43,7 +43,7 @@ Following the successful deployment of the Hintonville Library Information and B
 |-------------|------------------|
 | **Izu** | - Feature 1: Vendor Identification (Login) <br> - Feature 2: Browse Available Market Dates |
 | **Juan** | - Feature 3: Book a Stall <br> - Feature 4: Cancel Stall Booking |
-| **Raphael** | - Feature 5: Join Waitlist <br> - Feature 6: Cancel Waitlist Placement |
+| **Raphaël** | - Feature 5: Join Waitlist <br> - Feature 6: Cancel Waitlist Placement |
 | **Fargol** | - Part 1: UML System Decomposition Diagram & Explanation <br> - Feature 7: Vendor Status Dashboard  |
 
 
