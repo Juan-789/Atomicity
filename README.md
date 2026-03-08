@@ -82,8 +82,8 @@ Following the successful deployment of the Hintonville Library Information and B
 - [ ] Dependencies between subsystems shown (dashed arrows)
 - [ ] Figure title present
 - [ ] Diagram embedded in PDF
-- [ ] Coupling explanation (1 page minimum)
-- [ ] Cohesion explanation (1 page minimum)
+- [ ] Coupling explanation (1 page)
+- [ ] Cohesion explanation (1 page)
 - [ ] Professional formatting with cover page
 
 **Part 2: Functional Implementation (All Members)**
@@ -241,7 +241,7 @@ All dates must use ISO 8601 format: `YYYY-MM-DD`
 
 
 
-### Code Organization Example
+### Code Organization
 
 ```
 atomicity/

@@ -1,0 +1,37 @@
+# Ensure consistent line endings across platforms
+# Auto-detect text files and normalize line endings to LF (Unix-style)
+* text=auto eol=lf
+
+# Mark binary files (like compiled libraries or executables if we must commit them)
+# This prevents Git from trying to show diffs for them
+*.dll binary
+*.exe binary
+*.lib binary
+*.obj binary
+*.o binary
+*.so binary
+*.dylib binary
+*.app binary
+*.gch binary
+*.pch binary
+*.qch binary
+
+
+# Ensure proper diffing for specific text file types if 'text=auto' is too broad
+# (Optional)
+*.c text
+*.cpp text
+*.h text
+*.hpp text
+*.inl text
+*.tcc text
+*.cmake text
+*.txt text
+*.ui text
+*.qrc text
+*.pro text
+*.pri text
+*.ts text
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
