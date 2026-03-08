@@ -3,12 +3,12 @@
 
 #include <QString>
 
-class vendor {
+class Vendor {
 public:
-    vendor(const QString& username, const QString& businessName, const QString& category);
+    Vendor(const QString& username, const QString& businessName, const QString& category);
 
     QString getUsername() const;
-    QString getBUsinessName() const;
+    QString getBusinessName() const;
     QString getCategory() const;
 
 private:

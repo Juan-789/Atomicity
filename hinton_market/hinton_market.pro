@@ -10,11 +10,15 @@ CONFIG += c++11
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    src/model/MarketDate.cpp \
+    src/model/Vendor.cpp
 
 HEADERS += \
+    headers/model/MarketDate.h \
+    headers/model/Vendor.h \
+    headers/model/WaitlistEntry.h \
     mainwindow.h \
-    model/MarketDate.h \
     model/Vendor.h \
     model/WaitlistEntry.h
 
