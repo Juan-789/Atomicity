@@ -13,7 +13,10 @@ SOURCES += \
     mainwindow.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    model/MarketDate.h \
+    model/Vendor.h \
+    model/WaitlistEntry.h
 
 FORMS += \
     mainwindow.ui
