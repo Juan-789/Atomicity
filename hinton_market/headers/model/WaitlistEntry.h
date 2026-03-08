@@ -1,16 +1,19 @@
 #ifndef WAITLISTENTRY_H
-#define WAITLISTENTRY
+#define WAITLISTENTRY_H
 
 #include "./headers/model/Vendor.h"
 #include "./headers/model/MarketDate.h"
 
 class WaitlistEntry {
-    WaitlistEntry(int pos, Vendor* vendor, MarketDate* marketDate);
 
 public:
+    WaitlistEntry(int pos, Vendor* vendor, MarketDate* marketDate);
+
     int getPos() const;
-    int getVendor() const;
-    int getMarketDate() const;
+    const Vendor* getVendor() const;
+    const MarketDate* getMarketDate() const;
+    void changeWaitlistPos(int newPos);
+
 private:
     int pos; // position in the queue
     Vendor* vendor;

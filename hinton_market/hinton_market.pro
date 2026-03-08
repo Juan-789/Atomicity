@@ -12,7 +12,8 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     src/model/MarketDate.cpp \
-    src/model/Vendor.cpp
+    src/model/Vendor.cpp \
+    src/model/WaitlistEntry.cpp
 
 HEADERS += \
     headers/model/MarketDate.h \

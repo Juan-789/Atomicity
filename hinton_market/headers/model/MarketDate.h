@@ -4,6 +4,7 @@
 #include <QString>
 
 class MarketDate {
+
 public:
     MarketDate(const QString& date, int num_foodStalls, int num_artisanStalls);
 

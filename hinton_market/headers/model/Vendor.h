@@ -4,6 +4,7 @@
 #include <QString>
 
 class Vendor {
+
 public:
     Vendor(const QString& username, const QString& businessName, const QString& category);
 
