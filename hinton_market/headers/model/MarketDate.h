@@ -5,20 +5,20 @@
 
 class MarketDate {
 public:
-    MarketDate(const QString& date);
+    MarketDate(const QString& date, int num_foodStalls, int num_artisanStalls);
 
     QString getDate() const;
     int getFoodSpotsAvailable() const;
     int getArtisanSpotsAvailable() const;
-    void decrementFoodStalls();
-    void decrementArtisanStalls();
+    bool decrementFoodStalls();
+    bool decrementArtisanStalls();
     void incrementFoodStalls();
     void incrementArtisanStalls();
 
 private:
-    QString Date; //ISO-format constraint: YYYY-MM-DD
-    int num_FoodStallAvailable;
-    int num_ArtisanStallAvailable;
+    QString date; //ISO-format constraint: YYYY-MM-DD
+    int num_foodStalls;
+    int num_artisanStalls;
 };
 
 #endif
