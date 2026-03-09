@@ -89,8 +89,8 @@ Following the successful deployment of the Hintonville Library Information and B
 **Part 2: Functional Implementation (All Members)**
 
 *Izu Checklist:*
-- [ ] LoginView implemented and functional
-- [ ] SessionControl validates vendor names
+- [x] LoginView implemented and functional
+- [x] SessionControl validates vendor names
 - [ ] Logout clears session data correctly
 - [ ] MarketScheduleView displays 4 weeks of dates
 - [ ] Stall availability shown by category
