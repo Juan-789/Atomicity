@@ -108,7 +108,7 @@ Following the successful deployment of the Hintonville Library Information and B
 - [ ] Cancellation triggers waitlist notification (integration)
 
 *Raphael Checklist:*
-- [x] implemented waitlist required entities (Vendor, MarketDate, WaitlistEntry)
+- [x] implemented waitlist required entities (Vendor, MarketDate, WaitlistEntry, Waitlist)
 - [ ] WaitlistView implemented
 - [ ] WaitlistControl adds vendors to queue
 - [ ] FIFO ordering maintained correctly
