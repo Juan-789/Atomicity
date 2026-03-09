@@ -19,6 +19,7 @@ const MarketDate* WaitlistEntry::getMarketDate() const {
     return marketDate;
 }
 
-void WaitlistEntry::changeWaitlistPos(int newPos) {
-    pos = newPos;
+void WaitlistEntry::setPos(int newPos) {
+    if (pos > 0)
+        pos = newPos;
 }

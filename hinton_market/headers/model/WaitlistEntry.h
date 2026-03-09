@@ -7,7 +7,7 @@
 class WaitlistEntry {
 
 public:
-    WaitlistEntry(int pos, Vendor* vendor, MarketDate* marketDate);
+    WaitlistEntry(int pos, const Vendor* vendor, const MarketDate* marketDate);
 
     int getPos() const;
     const Vendor* getVendor() const;
