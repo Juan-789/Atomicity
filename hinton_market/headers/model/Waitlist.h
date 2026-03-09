@@ -10,8 +10,6 @@ class Waitlist {
 public:
     Waitlist(const QString& category, MarketDate* marketDate);
 
-    ~Waitlist();
-
     QString getCategory() const;
     const MarketDate* getMarketDate() const;
     int getNumPlacement() const; // number of people in the waitlist
