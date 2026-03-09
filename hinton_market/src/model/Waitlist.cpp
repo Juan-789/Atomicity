@@ -39,7 +39,7 @@ int Waitlist::isInWaitlist(const QString& username) {
 
 
 bool Waitlist::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
-    int vendor_pos_in_waitlist = queue.length();
+    int vendor_pos_in_waitlist = this->getNumPlacement();
 
     // initialize smart_ptr
     std::unique_ptr<WaitlistEntry> vendor_entry(new WaitlistEntry(vendor_pos_in_waitlist, vendor, marketDate));
