@@ -5,7 +5,7 @@ Waitlist::Waitlist(const QString& category, MarketDate* marketDate)
 {}
 
 
-QString Waitlist::getCategory() const {
+VendorCategory Waitlist::getCategory() const {
     return category;
 }
 
