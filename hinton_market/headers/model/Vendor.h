@@ -23,6 +23,8 @@ public:
     QString getMailingAddress() const;
     VendorCategory getCategory() const;
     ComplianceDocumentation* getCompliance() const;
+    bool isComplianceGood();
+
 
 private:
     QString businessName;                       // Business name

@@ -5,6 +5,8 @@
 #include <QVector>
 
 class Stall;
+#include "VendorCategory.h"
+
 
 class MarketDate {
 
@@ -14,6 +16,10 @@ public:
     QString getDate() const;
     int getFoodSpotsAvailable() const;
     int getArtisanSpotsAvailable() const;
+     //overloading over here
+    bool isStallSpotsAvailable(VendorCategory category); //const maybe??
+    // bool isStallSpotsAvailable(VendorCategory::Artisan); //const maybe??
+    // bool isStallSpotsAvailable(VendorCategory::Food); //const maybe??
     bool decrementFoodStalls();
     bool decrementArtisanStalls();
     void incrementFoodStalls();
@@ -32,6 +38,7 @@ private:
     QString date; // ISO-format constraint: YYYY-MM-DD
     int num_foodStalls;
     int num_artisanStalls;
+
 
     QVector<Stall*> foodStalls;
     QVector<Stall*> artisanStalls;

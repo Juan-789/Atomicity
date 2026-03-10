@@ -30,3 +30,7 @@ VendorCategory Vendor::getCategory() const {
 ComplianceDocumentation* Vendor::getCompliance() const {
     return compliance;
 }
+
+bool Vendor::isComplianceGood() {
+    return true;
+}
