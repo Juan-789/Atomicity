@@ -1,0 +1,388 @@
+#include "./headers/model/VendorDashboardWidget.h"
+#include "./headers/model/Vendor.h"
+
+#include <QLabel>
+#include <QTableWidget>
+#include <QListWidget>
+#include <QPushButton>
+#include <QMessageBox>
+#include <QHeaderView>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QScrollArea>
+#include <QTableWidgetItem>
+#include <QAbstractItemView>
+#include <QFrame>
+#include <QGraphicsDropShadowEffect>
+#include <QColor>
+
+VendorDashboardWidget::VendorDashboardWidget(Vendor* vendor, QWidget *parent)
+    : QWidget(parent), vendor(vendor)
+{
+    buildUI();
+    refreshVendorInfo();
+}
+
+QString VendorDashboardWidget::categoryToString() const
+{
+    if (!vendor) return "-";
+
+    // Safe fallback since your enum definition was not included here.
+    // If you want prettier labels later, replace this with a switch on your enum values.
+    return QString::number(static_cast<int>(vendor->getCategory()));
+}
+
+void VendorDashboardWidget::buildUI()
+{
+    setWindowTitle("Vendor Dashboard");
+    resize(1100, 750);
+
+    QHBoxLayout* rootLayout = new QHBoxLayout(this);
+    rootLayout->setContentsMargins(0, 0, 0, 0);
+    rootLayout->setSpacing(0);
+
+    // LEFT SIDEBAR
+    QWidget* leftPanel = new QWidget(this);
+    leftPanel->setFixedWidth(280);
+    leftPanel->setStyleSheet(
+        "background: qlineargradient("
+        "x1:0, y1:0, x2:0, y2:1,"
+        "stop:0 #4F46E5,"
+        "stop:1 #7C3AED"
+        ");"
+    );
+
+    QVBoxLayout* leftLayout = new QVBoxLayout(leftPanel);
+    leftLayout->setContentsMargins(30, 50, 30, 40);
+    leftLayout->setSpacing(14);
+
+    QLabel* logoLabel = new QLabel("✦ Atomicity ✦", leftPanel);
+    logoLabel->setStyleSheet(
+        "color: white;"
+        "font-size: 15px;"
+        "font-weight: bold;"
+        "letter-spacing: 2px;"
+    );
+
+    QLabel* titleLabel = new QLabel("Vendor\nDashboard", leftPanel);
+    titleLabel->setStyleSheet(
+        "color: white;"
+        "font-size: 28px;"
+        "font-weight: bold;"
+    );
+
+    QLabel* subtitleLabel = new QLabel("Manage your market activity", leftPanel);
+    subtitleLabel->setWordWrap(true);
+    subtitleLabel->setStyleSheet(
+        "color: rgba(255,255,255,0.80);"
+        "font-size: 13px;"
+    );
+
+    bookStallButton = new QPushButton("Book Stall", leftPanel);
+    bookStallButton->setMinimumHeight(42);
+    bookStallButton->setCursor(Qt::PointingHandCursor);
+    bookStallButton->setStyleSheet(
+        "QPushButton {"
+        "   background-color: rgba(255,255,255,0.18);"
+        "   color: white;"
+        "   border: none;"
+        "   border-radius: 10px;"
+        "   font-size: 14px;"
+        "   font-weight: bold;"
+        "   padding: 10px 14px;"
+        "}"
+        "QPushButton:hover {"
+        "   background-color: rgba(255,255,255,0.28);"
+        "}"
+        "QPushButton:pressed {"
+        "   background-color: rgba(255,255,255,0.35);"
+        "}"
+    );
+
+    connect(bookStallButton, &QPushButton::clicked,
+            this, &VendorDashboardWidget::onBookStallClicked);
+
+    leftLayout->addWidget(logoLabel);
+    leftLayout->addSpacing(10);
+    leftLayout->addWidget(titleLabel);
+    leftLayout->addWidget(subtitleLabel);
+    leftLayout->addSpacing(25);
+    leftLayout->addWidget(bookStallButton);
+    leftLayout->addStretch();
+
+    // RIGHT CONTENT
+    QWidget* rightPanel = new QWidget(this);
+    rightPanel->setStyleSheet("background-color: #F5F3FF;");
+
+    QVBoxLayout* outerLayout = new QVBoxLayout(rightPanel);
+    outerLayout->setContentsMargins(24, 24, 24, 24);
+
+    QScrollArea* scrollArea = new QScrollArea(this);
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setFrameShape(QFrame::NoFrame);
+    scrollArea->setStyleSheet("background: transparent;");
+
+    QWidget* contentWidget = new QWidget();
+    QVBoxLayout* mainLayout = new QVBoxLayout(contentWidget);
+    mainLayout->setSpacing(18);
+
+    QLabel* headerLabel = new QLabel(
+        "Welcome " + vendor->getName()
+        );
+    headerLabel->setStyleSheet(
+        "font-size: 24px;"
+        "font-weight: bold;"
+        "color: #3730A3;"
+    );
+
+    QLabel* subHeaderLabel = new QLabel("Here is your vendor overview and current market status.");
+    subHeaderLabel->setStyleSheet(
+        "font-size: 13px;"
+        "color: #6B7280;"
+    );
+
+    mainLayout->addWidget(headerLabel);
+    mainLayout->addWidget(subHeaderLabel);
+
+    auto styleGroupBox = [](QGroupBox* box) {
+        box->setStyleSheet(
+            "QGroupBox {"
+            "   background-color: white;"
+            "   border: 1px solid #E5E7EB;"
+            "   border-radius: 14px;"
+            "   margin-top: 10px;"
+            "   padding-top: 16px;"
+            "   font-size: 14px;"
+            "   font-weight: bold;"
+            "   color: #374151;"
+            "}"
+            "QGroupBox::title {"
+            "   subcontrol-origin: margin;"
+            "   left: 14px;"
+            "   padding: 0 6px 0 6px;"
+            "}"
+        );
+
+        QGraphicsDropShadowEffect* shadow = new QGraphicsDropShadowEffect();
+        shadow->setBlurRadius(18);
+        shadow->setOffset(0, 4);
+        shadow->setColor(QColor(0, 0, 0, 20));
+        box->setGraphicsEffect(shadow);
+    };
+
+    auto styleTable = [](QTableWidget* table) {
+        table->setStyleSheet(
+            "QTableWidget {"
+            "   background-color: white;"
+            "   border: none;"
+            "   gridline-color: #E5E7EB;"
+            "   font-size: 13px;"
+            "}"
+            "QHeaderView::section {"
+            "   background-color: #EEF2FF;"
+            "   color: #4338CA;"
+            "   padding: 8px;"
+            "   border: none;"
+            "   font-weight: bold;"
+            "}"
+        );
+        table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        table->setSelectionBehavior(QAbstractItemView::SelectRows);
+        table->verticalHeader()->setVisible(false);
+    };
+
+    // Business Information
+    QGroupBox* businessInfoBox = new QGroupBox("Business Information");
+    styleGroupBox(businessInfoBox);
+
+    QFormLayout* businessInfoLayout = new QFormLayout();
+    businessInfoLayout->setContentsMargins(18, 18, 18, 18);
+    businessInfoLayout->setSpacing(10);
+
+    businessNameValue = new QLabel("-");
+    ownerNameValue = new QLabel("-");
+    emailValue = new QLabel("-");
+    phoneValue = new QLabel("-");
+    addressValue = new QLabel("-");
+    categoryValue = new QLabel("-");
+
+    QString valueStyle = "color: #111827; font-size: 13px;";
+    businessNameValue->setStyleSheet(valueStyle);
+    ownerNameValue->setStyleSheet(valueStyle);
+    emailValue->setStyleSheet(valueStyle);
+    phoneValue->setStyleSheet(valueStyle);
+    addressValue->setStyleSheet(valueStyle);
+    categoryValue->setStyleSheet(valueStyle);
+
+    businessInfoLayout->addRow("Business Name:", businessNameValue);
+    businessInfoLayout->addRow("Owner Name:", ownerNameValue);
+    businessInfoLayout->addRow("Email:", emailValue);
+    businessInfoLayout->addRow("Phone:", phoneValue);
+    businessInfoLayout->addRow("Mailing Address:", addressValue);
+    businessInfoLayout->addRow("Vendor Category:", categoryValue);
+
+    businessInfoBox->setLayout(businessInfoLayout);
+    mainLayout->addWidget(businessInfoBox);
+
+    // Compliance
+    QGroupBox* complianceBox = new QGroupBox("Compliance Documentation Status");
+    styleGroupBox(complianceBox);
+
+    QVBoxLayout* complianceLayout = new QVBoxLayout();
+
+    complianceTable = new QTableWidget();
+    complianceTable->setColumnCount(5);
+    complianceTable->setHorizontalHeaderLabels(
+        QStringList() << "Type"
+                      << "Document Number"
+                      << "Details"
+                      << "Expiry Date"
+                      << "Status"
+    );
+    styleTable(complianceTable);
+
+    complianceLayout->addWidget(complianceTable);
+    complianceBox->setLayout(complianceLayout);
+    mainLayout->addWidget(complianceBox);
+
+    // Bookings
+    QGroupBox* bookingsBox = new QGroupBox("Upcoming Stall Bookings");
+    styleGroupBox(bookingsBox);
+
+    QVBoxLayout* bookingsLayout = new QVBoxLayout();
+
+    bookingsTable = new QTableWidget();
+    bookingsTable->setColumnCount(3);
+    bookingsTable->setHorizontalHeaderLabels(
+        QStringList() << "Market Date"
+                      << "Payment Status"
+                      << "Booking Confirmation Details"
+    );
+    styleTable(bookingsTable);
+
+    bookingsLayout->addWidget(bookingsTable);
+    bookingsBox->setLayout(bookingsLayout);
+    mainLayout->addWidget(bookingsBox);
+
+    // Waitlist
+    QGroupBox* waitlistBox = new QGroupBox("Current Waitlist Positions");
+    styleGroupBox(waitlistBox);
+
+    QVBoxLayout* waitlistLayout = new QVBoxLayout();
+
+    waitlistTable = new QTableWidget();
+    waitlistTable->setColumnCount(2);
+    waitlistTable->setHorizontalHeaderLabels(
+        QStringList() << "Market Date"
+                      << "Queue Position"
+    );
+    styleTable(waitlistTable);
+
+    waitlistLayout->addWidget(waitlistTable);
+    waitlistBox->setLayout(waitlistLayout);
+    mainLayout->addWidget(waitlistBox);
+
+    // Notifications
+    QGroupBox* notificationsBox = new QGroupBox("System Notifications");
+    styleGroupBox(notificationsBox);
+
+    QVBoxLayout* notificationsLayout = new QVBoxLayout();
+
+    notificationsList = new QListWidget();
+    notificationsList->setStyleSheet(
+        "QListWidget {"
+        "   border: none;"
+        "   background-color: white;"
+        "   font-size: 13px;"
+        "   padding: 6px;"
+        "}"
+        "QListWidget::item {"
+        "   padding: 10px;"
+        "   border-bottom: 1px solid #E5E7EB;"
+        "}"
+    );
+
+    notificationsLayout->addWidget(notificationsList);
+    notificationsBox->setLayout(notificationsLayout);
+    mainLayout->addWidget(notificationsBox);
+
+    mainLayout->addStretch();
+
+    scrollArea->setWidget(contentWidget);
+    outerLayout->addWidget(scrollArea);
+
+    rootLayout->addWidget(leftPanel);
+    rootLayout->addWidget(rightPanel, 1);
+}
+
+void VendorDashboardWidget::refreshVendorInfo()
+{
+    if (!vendor) return;
+
+    businessNameValue->setText(vendor->getBusinessName());
+    ownerNameValue->setText(vendor->getName());
+    emailValue->setText(vendor->getEmail());
+    phoneValue->setText(vendor->getPhone());
+    addressValue->setText(vendor->getMailingAddress());
+    categoryValue->setText(categoryToString());
+}
+
+void VendorDashboardWidget::addComplianceDocumentRow(const QString& type,
+                                                     const QString& documentNumber,
+                                                     const QString& details,
+                                                     const QDate& expiryDate,
+                                                     const QString& status)
+{
+    int row = complianceTable->rowCount();
+    complianceTable->insertRow(row);
+
+    complianceTable->setItem(row, 0, new QTableWidgetItem(type));
+    complianceTable->setItem(row, 1, new QTableWidgetItem(documentNumber));
+    complianceTable->setItem(row, 2, new QTableWidgetItem(details));
+    complianceTable->setItem(row, 3, new QTableWidgetItem(expiryDate.toString("yyyy-MM-dd")));
+    complianceTable->setItem(row, 4, new QTableWidgetItem(status));
+}
+
+void VendorDashboardWidget::addBookingRow(const QString& marketDate,
+                                          const QString& paymentStatus,
+                                          const QString& confirmationDetails)
+{
+    int row = bookingsTable->rowCount();
+    bookingsTable->insertRow(row);
+
+    bookingsTable->setItem(row, 0, new QTableWidgetItem(marketDate));
+    bookingsTable->setItem(row, 1, new QTableWidgetItem(paymentStatus));
+    bookingsTable->setItem(row, 2, new QTableWidgetItem(confirmationDetails));
+}
+
+void VendorDashboardWidget::addWaitlistRow(const QString& marketDate,
+                                           int queuePosition)
+{
+    int row = waitlistTable->rowCount();
+    waitlistTable->insertRow(row);
+
+    waitlistTable->setItem(row, 0, new QTableWidgetItem(marketDate));
+    waitlistTable->setItem(row, 1, new QTableWidgetItem(QString::number(queuePosition)));
+}
+
+void VendorDashboardWidget::addNotificationItem(const QString& message,
+                                                const QDateTime& timestamp)
+{
+    notificationsList->addItem(timestamp.toString("yyyy-MM-dd hh:mm") + " - " + message);
+}
+
+void VendorDashboardWidget::clearDashboardData()
+{
+    complianceTable->setRowCount(0);
+    bookingsTable->setRowCount(0);
+    waitlistTable->setRowCount(0);
+    notificationsList->clear();
+}
+
+void VendorDashboardWidget::onBookStallClicked()
+{
+    QMessageBox::information(this, "Book Stall", "Book Stall page will open here later.");
+}
