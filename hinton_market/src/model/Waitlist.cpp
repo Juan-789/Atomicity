@@ -1,6 +1,6 @@
 #include "./headers/model/Waitlist.h"
 
-Waitlist::Waitlist(const QString& category, MarketDate* marketDate)
+Waitlist::Waitlist(VendorCategory category, MarketDate* marketDate)
     :category(category), marketDate(marketDate)
 {}
 
@@ -17,7 +17,7 @@ const MarketDate* Waitlist::getMarketDate() const {
 
 // number of people in the waitlist
 int Waitlist::getNumPlacement() const {
-    return queue.length();
+    return queue.size();
 }
 
 
@@ -45,7 +45,7 @@ bool Waitlist::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
     std::unique_ptr<WaitlistEntry> vendor_entry(new WaitlistEntry(vendor_pos_in_waitlist, vendor, marketDate));
 
     // use move as well when appending to transfer it into the queue
-    queue.enqueue(std::move(vendor_entry));
+    queue.push_back(std::move(vendor_entry));
 
     return true;
 }
@@ -58,11 +58,11 @@ bool Waitlist::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
  *  ->  0 if removal is successful
  *  ->  -1 if vendor was not in the waitlist
  */
-int Waitlist::optOutOfWaitlist(const Vendor* targetvendor) {
+int Waitlist::optOutOfWaitlist(const Vendor* targetVendor) {
     // find the iterator for the vendor
     auto it = std::find_if(queue.begin(), queue.end(),
         [&](const std::unique_ptr<WaitlistEntry>& entry) {
-            return entry->getVendor()->getUsername() == targetvendor->getUsername();
+            return entry->getVendor()->getUsername() == targetVendor->getUsername();
         }
     );
 

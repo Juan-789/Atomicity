@@ -3,12 +3,12 @@
 
 #include "WaitlistEntry.h"
 #include <memory>
-#include <QQueue>
+#include <queue>
 
 class Waitlist {
 
 public:
-    Waitlist(const QString& category, MarketDate* marketDate);
+    Waitlist(VendorCategory category, MarketDate* marketDate);
 
     VendorCategory getCategory() const;
     const MarketDate* getMarketDate() const;
@@ -20,7 +20,10 @@ public:
 private:
     VendorCategory category;
     MarketDate* marketDate;
-    QQueue<std::unique_ptr<WaitlistEntry>> queue;
+    std::deque<std::unique_ptr<WaitlistEntry>> queue;
+
+    // would have used <QQueue> instead but Qt's queue interface
+    // is not aware and does not no how to deal with smart pointers
 };
 
 #endif

@@ -11,20 +11,22 @@ CONFIG += c++11
 SOURCES += \
     main.cpp \
     mainwindow.cpp \
+    src/control/WaitlistControl.cpp \
+    src/model/User.cpp \
     src/model/Waitlist.cpp \
     src/model/MarketDate.cpp \
     src/model/Vendor.cpp \
     src/model/WaitlistEntry.cpp
 
 HEADERS += \
+    headers/control/WaitlistControl.h \
+    headers/model/User.h \
     headers/model/Waitlist.h \
     headers/model/MarketDate.h \
     headers/model/Vendor.h \
     headers/model/VendorCategory.h \
     headers/model/WaitlistEntry.h \
     mainwindow.h \
-    model/Vendor.h \
-    model/WaitlistEntry.h
 
 FORMS += \
     mainwindow.ui
