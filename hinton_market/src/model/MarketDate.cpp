@@ -47,3 +47,11 @@ void MarketDate::incrementFoodStalls() {
 void MarketDate::incrementArtisanStalls() {
     ++num_artisanStalls;
 }
+
+bool MarketDate::isStallSpotsAvailable(VendorCategory::Artisan){
+    return MarketDate.getArtisanSpotsAvailable>0
+}
+
+bool MarketDate::isStallSpotsAvailable(VendorCategory::Food){
+    return MarketDate.getFoodSpotsAvailable>0
+}

@@ -2,6 +2,8 @@
 #define MARKETDATE_H
 
 #include <QString>
+#include "VendorCategory.h"
+
 
 class MarketDate {
 
@@ -11,6 +13,9 @@ public:
     QString getDate() const;
     int getFoodSpotsAvailable() const;
     int getArtisanSpotsAvailable() const;
+     //overloading over here
+    bool isStallSpotsAvailable(VendorCategory::Artisan); //const maybe??
+    bool isStallSpotsAvailable(VendorCategory::Food); //const maybe??
     bool decrementFoodStalls();
     bool decrementArtisanStalls();
     void incrementFoodStalls();
