@@ -1,5 +1,6 @@
 #include "./headers/model/VendorDashboardWidget.h"
 #include "./headers/model/Vendor.h"
+#include "bookingscreen.h"
 
 #include <QLabel>
 #include <QTableWidget>
@@ -384,5 +385,6 @@ void VendorDashboardWidget::clearDashboardData()
 
 void VendorDashboardWidget::onBookStallClicked()
 {
-    QMessageBox::information(this, "Book Stall", "Book Stall page will open here later.");
+    BookingScreen* bookingScreen = new BookingScreen();
+    bookingScreen->show();
 }
