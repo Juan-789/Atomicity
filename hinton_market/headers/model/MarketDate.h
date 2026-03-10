@@ -35,7 +35,7 @@ public:
     bool removeArtisanStall(Stall* stall);
 
 private:
-    QString date; //ISO-format constraint: YYYY-MM-DD
+    QString date; // ISO-format constraint: YYYY-MM-DD
     int num_foodStalls;
     int num_artisanStalls;
 
