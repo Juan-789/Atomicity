@@ -87,7 +87,7 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
  * Removes a vendor from whichever waitlist they're on for a given date.
  * @param vendor: vendor opting out
  * @param marketDate: the market date they want to leave
- * @return 
+ * @return
  *    - 0 if successfully removed
  *    - 1 if vendor was not found on any waitlist
  */
