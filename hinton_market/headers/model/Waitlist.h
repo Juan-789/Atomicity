@@ -1,16 +1,16 @@
 #ifndef WAITLIST_H
 #define WAITLIST_H
 
-#include "./headers/model/WaitlistEntry.h"
+#include "WaitlistEntry.h"
 #include <memory>
-#include <QQueue>
+#include <queue>
 
 class Waitlist {
 
 public:
-    Waitlist(const QString& category, MarketDate* marketDate);
+    Waitlist(VendorCategory category, MarketDate* marketDate);
 
-    QString getCategory() const;
+    VendorCategory getCategory() const;
     const MarketDate* getMarketDate() const;
     int getNumPlacement() const; // number of people in the waitlist
     int isInWaitlist(const QString& username);  // returns position in array, else return -1
@@ -18,9 +18,12 @@ public:
     int optOutOfWaitlist(const Vendor* vendor);
 
 private:
-    QString category;
+    VendorCategory category;
     MarketDate* marketDate;
-    QQueue<std::unique_ptr<WaitlistEntry>> queue;
+    std::deque<std::unique_ptr<WaitlistEntry>> queue;
+
+    // would have used <QQueue> instead but Qt's queue interface
+    // is not aware and does not no how to deal with smart pointers
 };
 
 #endif
