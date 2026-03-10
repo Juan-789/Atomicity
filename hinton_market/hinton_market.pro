@@ -9,9 +9,11 @@ CONFIG += c++11
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    bookingscreen.cpp \
     main.cpp \
     mainwindow.cpp \
     src/control/WaitlistControl.cpp \
+    src/control/BookingControl.cpp \
     src/model/User.cpp \
     src/model/Waitlist.cpp \
     src/model/MarketDate.cpp \
@@ -21,6 +23,7 @@ SOURCES += \
     src/model/MarketSchedule.cpp
 
 HEADERS += \
+    bookingscreen.h \
     headers/control/WaitlistControl.h \
     headers/model/User.h \
     headers/model/Waitlist.h \
@@ -33,6 +36,7 @@ HEADERS += \
     headers/model/MarketSchedule.h
 
 FORMS += \
+    bookingscreen.ui \
     mainwindow.ui
 
 TRANSLATIONS += \
