@@ -20,6 +20,7 @@ HEADERS += \
     headers/model/Waitlist.h \
     headers/model/MarketDate.h \
     headers/model/Vendor.h \
+    headers/model/VendorCategory.h \
     headers/model/WaitlistEntry.h \
     mainwindow.h \
     model/Vendor.h \

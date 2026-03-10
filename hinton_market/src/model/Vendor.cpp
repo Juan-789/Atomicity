@@ -1,17 +1,32 @@
-#include "./headers/model/Vendor.h"
+#include "../../headers/model/Vendor.h"
 
-Vendor::Vendor(const QString& username, const QString& businessName, const QString& category)
-    : username(username), businessName(businessName), category(category)
-{}
-
-QString Vendor::getUsername() const {
-    return username;
+Vendor::Vendor(const QString& name,
+               const QString& username,
+               const QString& phone,
+               const QString& email,
+               const QString& businessName,
+               const QString& mailingAddress,
+               VendorCategory category,
+               ComplianceDocumentation* compliance)
+    : User(name, username, phone, email),
+      businessName(businessName),
+      mailingAddress(mailingAddress),
+      category(category),
+      compliance(compliance) {
 }
 
 QString Vendor::getBusinessName() const {
     return businessName;
 }
 
-QString Vendor::getCategory() const {
+QString Vendor::getMailingAddress() const {
+    return mailingAddress;
+}
+
+VendorCategory Vendor::getCategory() const {
     return category;
+}
+
+ComplianceDocumentation* Vendor::getCompliance() const {
+    return compliance;
 }
