@@ -25,7 +25,7 @@ void WaitlistControl::initializeWaitlists(const QList<MarketDate*>& dates) {
 
 /**
  * @brief WaitlistControl::findWaitlist
- * Private helper. Searches all waitlists for the one matching category + date.
+ * Private helper. Searches all waitlists for the one matching category & date.
  * @param category: "Food" or "Artisan"
  * @param date: ISO date string "YYYY-MM-DD"
  * @return Waitlist* if found, nullptr otherwise
@@ -43,7 +43,6 @@ Waitlist* WaitlistControl::findWaitlist(VendorCategory category, const QString& 
 /**
  * @brief WaitlistControl::vendorExistsOnDateWaitlist
  * Checks if a vendor is already on ANY waitlist for a given date (Food or Artisan).
- * Enforces the rule: one waitlist per vendor per date.
  * @param vendor: vendor to check
  * @param date: ISO date string "YYYY-MM-DD"
  * @return Waitlist* the waitlist they're already on, nullptr if not found on any
@@ -86,7 +85,6 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
 /**
  * @brief WaitlistControl::optOutOfWaitlist
  * Removes a vendor from whichever waitlist they're on for a given date.
- * Uses vendorExistsOnDateWaitlist so we don't rely on category matching.
  * @param vendor: vendor opting out
  * @param marketDate: the market date they want to leave
  * @return 
@@ -94,7 +92,7 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
  *    - 1 if vendor was not found on any waitlist
  */
 int WaitlistControl::optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate) {
-    Waitlist* w = vendorExistsOnDateWaitlist(vendor, marketDate->getDate());
+    Waitlist* w = findWaitlist(vendor->getCategory(), marketDate->getDate());
     if (!w) return -1;
     return w->optOutOfWaitlist(vendor);
 }
@@ -106,7 +104,7 @@ int WaitlistControl::optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate) {
  * Returns the vendor's current position in the waitlist for their category + date.
  * @param vendor: vendor to look up
  * @param marketDate: the market date to check
- * @return int position (1-based), or -1 if not in waitlist
+ * @return int position (1-based indexing), or -1 if not in waitlist
  */
 int WaitlistControl::getPosition(Vendor* vendor, MarketDate* marketDate) {
     Waitlist* w = vendorExistsOnDateWaitlist(vendor, marketDate->getDate());
@@ -119,9 +117,9 @@ int WaitlistControl::getPosition(Vendor* vendor, MarketDate* marketDate) {
 /**
  * @brief WaitlistControl::getWaitlist
  * Returns the full Waitlist object for a given category + date.
- * Used by Member 4's dashboard to display the queue.
- * @param category: "Food" or "Artisan"
- * @param date: ISO date string "YYYY-MM-DD"
+ * Might be used by the dashboard to display the queue.
+ * @param category: Food or Artisan
+ * @param date: ISO date string
  * @return Waitlist* if found, nullptr otherwise
  */
 Waitlist* WaitlistControl::getWaitlist(VendorCategory category, const QString& date) {
