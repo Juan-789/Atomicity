@@ -16,7 +16,8 @@ SOURCES += \
     src/model/Waitlist.cpp \
     src/model/MarketDate.cpp \
     src/model/Vendor.cpp \
-    src/model/WaitlistEntry.cpp
+    src/model/WaitlistEntry.cpp \
+    src/model/MarketSchedule.cpp
 
 HEADERS += \
     headers/control/WaitlistControl.h \
@@ -27,6 +28,7 @@ HEADERS += \
     headers/model/VendorCategory.h \
     headers/model/WaitlistEntry.h \
     mainwindow.h \
+    headers/model/MarketSchedule.h
 
 FORMS += \
     mainwindow.ui
