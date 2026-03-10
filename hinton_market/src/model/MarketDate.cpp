@@ -1,4 +1,4 @@
-#include "./headers/model/MarketDate.h"
+#include "./../../headers/model/MarketDate.h"
 
 MarketDate::MarketDate(const QString& date, int num_foodStalls, int num_artisanStalls)
     : date(date), num_foodStalls(num_foodStalls), num_artisanStalls(num_artisanStalls)
@@ -48,10 +48,62 @@ void MarketDate::incrementArtisanStalls() {
     ++num_artisanStalls;
 }
 
-bool MarketDate::isStallSpotsAvailable(VendorCategory::Artisan){
-    return MarketDate.getArtisanSpotsAvailable>0
+bool MarketDate::isStallSpotsAvailable(VendorCategory category){
+    if (category == VendorCategory::Artisan) {
+        return (getArtisanSpotsAvailable()>0);
+    } else if (category == VendorCategory::Food) {
+        return (getFoodSpotsAvailable()>0);
+    }
+    return false; //wasnt artisan or food
 }
 
-bool MarketDate::isStallSpotsAvailable(VendorCategory::Food){
-    return MarketDate.getFoodSpotsAvailable>0
+
+const QVector<Stall*>& MarketDate::getFoodStalls() const {
+    return foodStalls;
+}
+
+const QVector<Stall*>& MarketDate::getArtisanStalls() const {
+    return artisanStalls;
+}
+
+bool MarketDate::addFoodStall(Stall* stall) {
+    if (stall == nullptr)
+        return false;
+
+    if (!decrementFoodStalls())
+        return false;
+
+    foodStalls.append(stall);
+    return true;
+}
+
+bool MarketDate::addArtisanStall(Stall* stall) {
+    if (stall == nullptr)
+        return false;
+
+    if (!decrementArtisanStalls())
+        return false;
+
+    artisanStalls.append(stall);
+    return true;
+}
+
+bool MarketDate::removeFoodStall(Stall* stall) {
+    int index = foodStalls.indexOf(stall);
+    if (index == -1)
+        return false;
+
+    foodStalls.removeAt(index);
+    incrementFoodStalls();
+    return true;
+}
+
+bool MarketDate::removeArtisanStall(Stall* stall) {
+    int index = artisanStalls.indexOf(stall);
+    if (index == -1)
+        return false;
+
+    artisanStalls.removeAt(index);
+    incrementArtisanStalls();
+    return true;
 }

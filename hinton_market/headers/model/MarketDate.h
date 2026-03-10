@@ -2,6 +2,9 @@
 #define MARKETDATE_H
 
 #include <QString>
+#include <QVector>
+
+class Stall;
 #include "VendorCategory.h"
 
 
@@ -14,17 +17,31 @@ public:
     int getFoodSpotsAvailable() const;
     int getArtisanSpotsAvailable() const;
      //overloading over here
-    bool isStallSpotsAvailable(VendorCategory::Artisan); //const maybe??
-    bool isStallSpotsAvailable(VendorCategory::Food); //const maybe??
+    bool isStallSpotsAvailable(VendorCategory category); //const maybe??
+    // bool isStallSpotsAvailable(VendorCategory::Artisan); //const maybe??
+    // bool isStallSpotsAvailable(VendorCategory::Food); //const maybe??
     bool decrementFoodStalls();
     bool decrementArtisanStalls();
     void incrementFoodStalls();
     void incrementArtisanStalls();
 
+    const QVector<Stall*>& getFoodStalls() const;
+    const QVector<Stall*>& getArtisanStalls() const;
+
+    bool addFoodStall(Stall* stall);
+    bool addArtisanStall(Stall* stall);
+
+    bool removeFoodStall(Stall* stall);
+    bool removeArtisanStall(Stall* stall);
+
 private:
     QString date; //ISO-format constraint: YYYY-MM-DD
     int num_foodStalls;
     int num_artisanStalls;
+
+
+    QVector<Stall*> foodStalls;
+    QVector<Stall*> artisanStalls;
 };
 
 #endif
