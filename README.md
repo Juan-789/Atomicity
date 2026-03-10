@@ -1,4 +1,9 @@
-![Logo](banner.png) 
+<div style="align-items: center;">
+  <img  src="banner.png" alt="Logo" style="max-width: 100%; height: auto;">
+  <img align="right"; src="hero.png"   alt="Logo" style="max-width: 100%; height: auto;">
+</div>
+<br />
+
 
 # Hinton Farmers Market Management System
 
