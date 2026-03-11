@@ -24,7 +24,8 @@ SOURCES += \
     src/model/MarketSchedule.cpp \
     src/view/DashboardView.cpp \
     src/repository/InMemoryRepositoryImplementor.cpp \
-    src/repository/DataRepository.cpp
+    src/repository/DataRepository.cpp \
+    src/control/SessionControl.cpp
 
 
 HEADERS += \
@@ -44,7 +45,8 @@ HEADERS += \
     headers/model/MarketSchedule.h \
     headers/repository/RepositoryImplementor.h \
     headers/repository/InMemoryRepositoryImplementor.h \
-    headers/repository/DataRepository.h
+    headers/repository/DataRepository.h \
+    headers/control/SessionControl.h
 
 FORMS += \
     bookingscreen.ui \
