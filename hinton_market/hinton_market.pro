@@ -23,7 +23,6 @@ SOURCES += \
     src/model/WaitlistEntry.cpp \
     src/model/MarketSchedule.cpp \
     src/view/DashboardView.cpp \
-    src/view/DataRepository.cpp \
     src/repository/InMemoryRepositoryImplementor.cpp \
     src/repository/DataRepository.cpp
 
