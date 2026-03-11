@@ -10,7 +10,7 @@ int WaitlistEntry::getPos() const {
 }
 
 
-const Vendor* WaitlistEntry::getVendor() const {
+Vendor* WaitlistEntry::getVendor() const {
     return vendor;
 }
 
