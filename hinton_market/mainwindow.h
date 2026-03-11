@@ -6,6 +6,9 @@
 #include <QLineEdit>
 #include <QPushButton>
 
+#include "headers/control/SessionControl.h"
+#include "headers/view/DashboardView.h"
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
@@ -15,7 +18,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
+    MainWindow(SessionControl* sessionControl, QWidget *parent = nullptr);
     ~MainWindow();
 
 private slots:
@@ -23,18 +26,20 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
+    SessionControl* sessionControl;
+    DashboardView* dashboardView;
 
     // Left panel
-    QLabel*      appLogoLabel;
-    QLabel*      appBy;
-    QLabel*      appTitleLabel;
-    QLabel*      appSubtitleLabel;
-    QLabel*      taglineLabel;
+    QLabel* appLogoLabel;
+    QLabel* appBy;
+    QLabel* appTitleLabel;
+    QLabel* appSubtitleLabel;
+    QLabel* taglineLabel;
 
     // Right panel
-    QLabel*      imageLabel;
-    QLabel*      greetingLabel;
-    QLineEdit*   nameInput;
+    QLabel* imageLabel;
+    QLabel* greetingLabel;
+    QLineEdit* nameInput;
     QPushButton* enterButton;
 };
 

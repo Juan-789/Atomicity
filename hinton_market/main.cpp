@@ -4,6 +4,10 @@
 #include <QLocale>
 #include <QTranslator>
 
+#include "headers/repository/InMemoryRepositoryImplementor.h"
+#include "headers/repository/DataRepository.h"
+#include "headers/control/SessionControl.h"
+
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
@@ -17,7 +21,18 @@ int main(int argc, char *argv[])
             break;
         }
     }
-    MainWindow w;
+
+    RepositoryImplementor* implementor = new InMemoryRepositoryImplementor();
+    DataRepository* dataRepository = new DataRepository(implementor);
+    SessionControl* sessionControl = new SessionControl(dataRepository);
+
+    MainWindow w(sessionControl);
     w.show();
-    return a.exec();
+
+    int result = a.exec();
+
+    delete sessionControl;
+    delete dataRepository;
+
+    return result;
 }
