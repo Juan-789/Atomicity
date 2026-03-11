@@ -40,3 +40,7 @@ QString SessionControl::getCurrentVendorName() const {
 
     return currentVendor->getName();
 }
+
+DataRepository* SessionControl::getDataRepository() const {
+    return dataRepository;
+}

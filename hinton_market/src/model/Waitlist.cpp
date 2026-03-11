@@ -25,6 +25,7 @@ int Waitlist::getNumPlacement() const {
  * @brief Waitlist::isInWaitlist : Checks if a user is placed in the waitlist
  * @param username: username of vendor to search
  * @return int i, the position of the vendor in the waitlist otherwise -1 if not found
+ * (1-based index
  */
 int Waitlist::isInWaitlist(const QString& username) {
     auto it = std::find_if(queue.begin(), queue.end(), [&](const std::unique_ptr<WaitlistEntry>& entry) {
@@ -33,7 +34,7 @@ int Waitlist::isInWaitlist(const QString& username) {
 
     // Iterators aren't integers, so we can't just return it. We need to convert that "pointer" back into an index
     // This counts how many steps are between the start of the queue and the item we found. That count is the index
-    return (it != queue.end()) ? std::distance(queue.begin(), it) : -1;
+    return (it != queue.end()) ? std::distance(queue.begin(), it) + 1 : -1;
 }
 
 

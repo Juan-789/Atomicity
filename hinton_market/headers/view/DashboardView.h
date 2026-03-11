@@ -4,6 +4,8 @@
 #include "./headers/model/Vendor.h"
 #include "bookingscreen.h"
 #include "./headers/control/SessionControl.h"
+#include "./headers/control/WaitlistControl.h"
+#include "./headers/repository/DataRepository.h"
 
 #include <QLabel>
 #include <QTableWidget>
@@ -36,7 +38,7 @@ public slots:
                        const QString& confirmationDetails);
 
 public:
-    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, QWidget *parent = nullptr);
+    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, QWidget *parent = nullptr);
 
     void refreshVendorInfo();
 
@@ -54,6 +56,8 @@ public:
     void addNotificationItem(const QString& message,
                              const QDateTime& timestamp);
 
+    void loadVendorNotifications();
+
     void clearDashboardData();
 
 private slots:
@@ -66,9 +70,11 @@ private:
 
     Vendor* vendor;
     SessionControl* sessionControl;
+    DataRepository* dataRepository;
 
     QPushButton* bookStallButton;
     QPushButton* logoutButton;
+    void onWaitlistButtonClicked();   // one slot handles both cases
 
     // Business info labels
     QLabel* businessNameValue;
@@ -83,6 +89,13 @@ private:
     QTableWidget* bookingsTable;
     QTableWidget* waitlistTable;
     QListWidget* notificationsList;
+
+    // just for testing
+    WaitlistControl* testWaitlistControl;
+    QPushButton* waitlistButton;      // one button, two states
+    bool         isInWaitlist;        // tracks current state
+    void setWaitlistButtonJoinState();
+    void setWaitlistButtonOptOutState();
 };
 
 #endif // DASHBOARDVIEW_H

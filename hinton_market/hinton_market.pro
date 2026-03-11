@@ -25,7 +25,8 @@ SOURCES += \
     src/view/DashboardView.cpp \
     src/repository/InMemoryRepositoryImplementor.cpp \
     src/repository/DataRepository.cpp \
-    src/control/SessionControl.cpp
+    src/control/SessionControl.cpp \
+    src/view/MarketScheduleView.cpp
 
 
 HEADERS += \
@@ -33,6 +34,7 @@ HEADERS += \
     headers/control/BookingControl.h \
     headers/control/WaitlistControl.h \
     headers/model/ComplianceDocument.h \
+    headers/model/Notification.h \
     headers/model/Stall.h \
     headers/model/User.h \
     headers/model/Waitlist.h \
@@ -46,7 +48,8 @@ HEADERS += \
     headers/repository/RepositoryImplementor.h \
     headers/repository/InMemoryRepositoryImplementor.h \
     headers/repository/DataRepository.h \
-    headers/control/SessionControl.h
+    headers/control/SessionControl.h \
+    headers/view/MarketScheduleView.h
 
 FORMS += \
     bookingscreen.ui \
