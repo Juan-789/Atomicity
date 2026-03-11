@@ -1,11 +1,16 @@
 #include "bookingscreen.h"
 #include "ui_bookingscreen.h"
 #include "./headers/control/BookingControl.h"
+
+
+
 BookingScreen::BookingScreen(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::BookingScreen)
 {
     ui->setupUi(this);
+
+    this->setWindowTitle("Book a Market Stall");
 }
 
 BookingScreen::~BookingScreen()
@@ -25,11 +30,20 @@ void BookingScreen::on_BookStall_clicked()
     }
     BookingControl controller;
 
-    StallBookingErrors status = controller.bookStall(*vendor, *market_date);
+    int status = controller.bookStall(*vendor, *market_date);
 
-    if (status == StallBookingErrors::SUCCESS) {
-        // send notification
+    if (status == 0) {
+        QDateTime currentTime = QDateTime::currentDateTime();
+        QString timeString = currentTime.toString("yyyy-MM-dd hh:mm AP");
+        ui->statusLabel->setStyleSheet("background-color: #d4edda; color: #155724;"); // Green box
+        ui->statusLabel->setText("Success!, your stall was booked on "+ timeString);
+        emit bookingSuccessful("2026-06-15", "Pending", "Booked at:" +timeString);
+        // send notification and that updates the stallbookings?
+        //or do here directly
+        
     } else{
+        ui->statusLabel->setStyleSheet("background-color: #f8d7da; color: #721c24;"); // Red box
+        ui->statusLabel->setText("Error at booking stall");
         //send the error notifications
     }
     // //TODO: DELETE THESE AFTER THE MARKED DOES THE SCREEN DATE

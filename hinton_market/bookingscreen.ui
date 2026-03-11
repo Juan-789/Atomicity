@@ -32,8 +32,14 @@
     </item>
     <item>
      <widget class="QLabel" name="statusLabel">
+      <property name="frameShape">
+       <enum>QFrame::Box</enum>
+      </property>
       <property name="text">
        <string>status...</string>
+      </property>
+      <property name="wordWrap">
+       <bool>true</bool>
       </property>
      </widget>
     </item>

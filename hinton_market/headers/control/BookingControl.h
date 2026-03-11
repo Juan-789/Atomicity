@@ -9,7 +9,7 @@
 
 class BookingControl{
     public:
-        StallBookingErrors bookStall(Vendor&, MarketDate&);
+        int bookStall(Vendor&, MarketDate&);
 };
 
 #endif

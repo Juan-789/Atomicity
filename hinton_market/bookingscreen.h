@@ -4,6 +4,7 @@
 #include <QWidget>
 #include "./headers/model/Vendor.h"
 #include "./headers/model/MarketDate.h"
+#include <QDateTime>
 
 namespace Ui {
 class BookingScreen;
@@ -28,6 +29,9 @@ private:
     //variables to hold the context
     Vendor* vendor;
     MarketDate* market_date;
+
+signals:
+void bookingSuccessful(const QString& marketDate, const QString& paymentStatus, const QString& confirmationDetails);
 };
 
 #endif // BOOKINGSCREEN_H
