@@ -25,8 +25,11 @@ MarketDate* DataRepository::getMarketDate(const QString& date) const {
 }
 
 void DataRepository::initializeMarketSchedule() {
-    schedule->addMarketDate(new MarketDate("2026-05-04", 2, 2));
-    schedule->addMarketDate(new MarketDate("2026-05-11", 2, 2));
-    schedule->addMarketDate(new MarketDate("2026-05-18", 2, 2));
-    schedule->addMarketDate(new MarketDate("2026-05-25", 2, 2));
+    int numFoodStalls = 2;
+    int numArtisanStalls = 2;
+
+    schedule->addMarketDate(new MarketDate("2026-05-04", numFoodStalls, numArtisanStalls));
+    schedule->addMarketDate(new MarketDate("2026-05-11", numFoodStalls, numArtisanStalls));
+    schedule->addMarketDate(new MarketDate("2026-05-18", numFoodStalls, numArtisanStalls));
+    schedule->addMarketDate(new MarketDate("2026-05-25", numFoodStalls, numArtisanStalls));
 }

@@ -68,6 +68,8 @@ private slots:
     void onLogoutClicked();
 
 private:
+    QString teamName = "✦ Atomicity ✦";
+
     void buildUI();
     QString categoryToString() const;
 
