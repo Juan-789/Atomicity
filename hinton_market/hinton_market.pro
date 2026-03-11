@@ -14,27 +14,31 @@ SOURCES += \
     mainwindow.cpp \
     src/control/WaitlistControl.cpp \
     src/control/BookingControl.cpp \
+    src/model/ComplianceDocument.cpp \
+    src/model/Stall.cpp \
     src/model/User.cpp \
     src/model/Waitlist.cpp \
     src/model/MarketDate.cpp \
     src/model/Vendor.cpp \
-    src/model/VendorDashboardWidget.cpp \
     src/model/WaitlistEntry.cpp \
-    src/model/MarketSchedule.cpp
+    src/model/MarketSchedule.cpp \
+    src/view/DashboardView.cpp
 
 HEADERS += \
     bookingscreen.h \
+    headers/control/BookingControl.h \
     headers/control/WaitlistControl.h \
+    headers/model/ComplianceDocument.h \
+    headers/model/Stall.h \
     headers/model/User.h \
     headers/model/Waitlist.h \
     headers/model/MarketDate.h \
     headers/model/Vendor.h \
     headers/model/VendorCategory.h \
-    headers/model/VendorDashboardWidget.h \
     headers/model/WaitlistEntry.h \
+    headers/view/DashboardView.h \
     mainwindow.h \
-    headers/model/MarketSchedule.h \
-    headers/repository/RepositoryImplementor.h
+    headers/model/MarketSchedule.h
 
 FORMS += \
     bookingscreen.ui \
