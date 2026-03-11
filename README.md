@@ -136,10 +136,10 @@ Following the successful deployment of the Hintonville Library Information and B
 - [ ] Coupling/cohesion explanation written
 
 *Team Integration Checklist:*
-- [ ] DataRepository singleton implemented
+- [x] DataRepository singleton implemented
 - [ ] All entity classes defined and working
-- [ ] 10 user accounts loaded at startup (4 Food, 4 Artisan, 1 Operator, 1 Admin)
-- [ ] 4 weeks of market dates initialized
+- [x] 10 user accounts loaded at startup (4 Food, 4 Artisan, 1 Operator, 1 Admin)
+- [x] 4 weeks of market dates initialized
 - [ ] Default compliance documentation for all vendors
 - [ ] Browse → Book → Confirm flow works end-to-end
 - [ ] Book → Cancel → Waitlist notification flow works
