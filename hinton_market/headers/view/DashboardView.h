@@ -3,6 +3,7 @@
 
 #include "./headers/model/Vendor.h"
 #include "bookingscreen.h"
+#include "./headers/control/SessionControl.h"
 
 #include <QLabel>
 #include <QTableWidget>
@@ -30,7 +31,7 @@ class DashboardView : public QWidget
     Q_OBJECT
 
 public:
-    explicit DashboardView(Vendor* vendor, QWidget *parent = nullptr);
+    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, QWidget *parent = nullptr);
 
     void refreshVendorInfo();
 
@@ -54,14 +55,17 @@ public:
 
 private slots:
     void onBookStallClicked();
+    void onLogoutClicked();
 
 private:
     void buildUI();
     QString categoryToString() const;
 
     Vendor* vendor;
+    SessionControl* sessionControl;
 
     QPushButton* bookStallButton;
+    QPushButton* logoutButton;
 
     // Business info labels
     QLabel* businessNameValue;

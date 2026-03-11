@@ -1,7 +1,8 @@
 #include "./headers/view/DashboardView.h"
+#include "mainwindow.h"
 
-DashboardView::DashboardView(Vendor* vendor, QWidget *parent)
-    : QWidget(parent), vendor(vendor)
+DashboardView::DashboardView(Vendor* vendor, SessionControl* sessionControl, QWidget *parent)
+    : QWidget(parent), vendor(vendor), sessionControl(sessionControl)
 {
     buildUI();
     refreshVendorInfo();
@@ -92,8 +93,31 @@ void DashboardView::buildUI()
         "}"
     );
 
+    logoutButton = new QPushButton("Logout");
+    logoutButton->setCursor(Qt::PointingHandCursor);
+    logoutButton->setFixedHeight(42);
+    logoutButton->setStyleSheet(
+        "QPushButton {"
+        "   background-color: white;"
+        "   color: #6D28D9;"
+        "   border: 2px solid #E9D5FF;"
+        "   border-radius: 10px;"
+        "   font-size: 14px;"
+        "   font-weight: bold;"
+        "}"
+        "QPushButton:hover {"
+        "   background-color: #F5F3FF;"
+        "}"
+        "QPushButton:pressed {"
+        "   background-color: #EDE9FE;"
+        "}"
+    );
+
     connect(bookStallButton, &QPushButton::clicked,
             this, &DashboardView::onBookStallClicked);
+    
+    connect(logoutButton, &QPushButton::clicked,
+         this, &DashboardView::onLogoutClicked);
 
     leftLayout->addWidget(logoLabel);
     leftLayout->addSpacing(10);
@@ -101,6 +125,7 @@ void DashboardView::buildUI()
     leftLayout->addWidget(subtitleLabel);
     leftLayout->addSpacing(25);
     leftLayout->addWidget(bookStallButton);
+    leftLayout->addWidget(logoutButton);
     leftLayout->addStretch();
 
     // RIGHT CONTENT
@@ -377,4 +402,16 @@ void DashboardView::onBookStallClicked()
 {
     BookingScreen* bookingScreen = new BookingScreen();
     bookingScreen->show();
+}
+
+void DashboardView::onLogoutClicked()
+{
+    if (sessionControl != nullptr) {
+        sessionControl->logout();
+    }
+
+    MainWindow* loginWindow = new MainWindow(sessionControl);
+    loginWindow->show();
+
+    this->close();
 }
