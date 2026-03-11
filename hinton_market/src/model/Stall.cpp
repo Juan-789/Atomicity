@@ -1,28 +1,5 @@
-#include "Stall.h"
+#include "./../../Stall.h"
 
-int main(void) {
-    // i should book a stall as a user and then that should be owned by me
-    bool bookStall(user, date)
-
-    return 0;
-}
-
-bool bookStall(&user, &date){
-    //check if stall is full
-    if (date.isQueueFull(user.category)) {//could override this
-        return false;
-        //join waitlist instead>????
-    }
-    if (!user.documentation){ // could make the above if into an or
-        return false;
-    }
-    //make a stall entity,
-                                //not sure if this a reference tho
-    Stall s = Stall(user.name, user.category);
-    date.addStall(user.category, &s); //addStall should be
-    //  a function that's overloaded and add the stall object to the queue, where 
-
-}
 
 Stall(&user, &date) {
     this.vendor = user.name;

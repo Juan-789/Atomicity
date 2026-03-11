@@ -25,9 +25,10 @@ void BookingScreen::on_BookStall_clicked()
     }
     BookingControl controller;
 
-    StallBookingErrors status = controller.bookStall(*vendor, *market_date);
+    int status = controller.bookStall(*vendor, *market_date);
 
-    if (status == StallBookingErrors::SUCCESS) {
+    if (status == 0) {
+        ui->statusLabel->setText("Success!, your stall was booked");
         // send notification
     } else{
         //send the error notifications
