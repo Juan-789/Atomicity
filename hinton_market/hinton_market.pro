@@ -33,7 +33,8 @@ HEADERS += \
     headers/model/VendorDashboardWidget.h \
     headers/model/WaitlistEntry.h \
     mainwindow.h \
-    headers/model/MarketSchedule.h
+    headers/model/MarketSchedule.h \
+    headers/repository/RepositoryImplementor.h
 
 FORMS += \
     bookingscreen.ui \
