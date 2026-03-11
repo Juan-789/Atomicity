@@ -96,9 +96,9 @@ Following the successful deployment of the Hintonville Library Information and B
 *Izu Checklist:*
 - [x] LoginView implemented and functional
 - [x] SessionControl validates vendor names
-- [ ] Logout clears session data correctly
-- [ ] MarketScheduleView displays 4 weeks of dates
-- [ ] Stall availability shown by category
+- [x] Logout clears session data correctly
+- [x] MarketScheduleView displays 4 weeks of dates
+- [x] Stall availability shown by category
 - [ ] MarketScheduleControl retrieves data from DataRepository
 
 *Juan Checklist:*
