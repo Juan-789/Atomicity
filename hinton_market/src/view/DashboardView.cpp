@@ -15,7 +15,7 @@ DashboardView::DashboardView(Vendor* vendor,
     refreshVendorInfo();
     clearDashboardData();
 
-//    loadVendorNotifications();
+    loadVendorNotifications();
     // --- temporary test waitlistControl - TO BE DELETED -----
    testWaitlistControl = new WaitlistControl();
 
