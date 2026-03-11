@@ -1,23 +1,36 @@
-#ifndef VENDORDASHBOARDWIDGET_H
-#define VENDORDASHBOARDWIDGET_H
+#ifndef DASHBOARDVIEW_H
+#define DASHBOARDVIEW_H
 
+#include "./headers/model/Vendor.h"
+#include "bookingscreen.h"
+
+#include <QLabel>
+#include <QTableWidget>
+#include <QListWidget>
+#include <QPushButton>
+#include <QMessageBox>
+#include <QHeaderView>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QScrollArea>
+#include <QTableWidgetItem>
+#include <QAbstractItemView>
+#include <QFrame>
+#include <QGraphicsDropShadowEffect>
+#include <QColor>
 #include <QWidget>
 #include <QString>
 #include <QDate>
 #include <QDateTime>
 
-class QLabel;
-class QTableWidget;
-class QListWidget;
-class QPushButton;
-class Vendor;
-
-class VendorDashboardWidget : public QWidget
+class DashboardView : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit VendorDashboardWidget(Vendor* vendor, QWidget *parent = nullptr);
+    explicit DashboardView(Vendor* vendor, QWidget *parent = nullptr);
 
     void refreshVendorInfo();
 
@@ -65,4 +78,4 @@ private:
     QListWidget* notificationsList;
 };
 
-#endif // VENDORDASHBOARDWIDGET_H
+#endif // DASHBOARDVIEW_H

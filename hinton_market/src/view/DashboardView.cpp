@@ -1,32 +1,13 @@
-#include "./headers/model/VendorDashboardWidget.h"
-#include "./headers/model/Vendor.h"
-#include "bookingscreen.h"
+#include "./headers/view/DashboardView.h"
 
-#include <QLabel>
-#include <QTableWidget>
-#include <QListWidget>
-#include <QPushButton>
-#include <QMessageBox>
-#include <QHeaderView>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QFormLayout>
-#include <QGroupBox>
-#include <QScrollArea>
-#include <QTableWidgetItem>
-#include <QAbstractItemView>
-#include <QFrame>
-#include <QGraphicsDropShadowEffect>
-#include <QColor>
-
-VendorDashboardWidget::VendorDashboardWidget(Vendor* vendor, QWidget *parent)
+DashboardView::DashboardView(Vendor* vendor, QWidget *parent)
     : QWidget(parent), vendor(vendor)
 {
     buildUI();
     refreshVendorInfo();
 }
 
-QString VendorDashboardWidget::categoryToString() const
+QString DashboardView::categoryToString() const
 {
     if (!vendor) return "-";
 
@@ -35,7 +16,7 @@ QString VendorDashboardWidget::categoryToString() const
     return QString::number(static_cast<int>(vendor->getCategory()));
 }
 
-void VendorDashboardWidget::buildUI()
+void DashboardView::buildUI()
 {
     setWindowTitle("Vendor Dashboard");
     resize(1100, 750);
@@ -103,7 +84,7 @@ void VendorDashboardWidget::buildUI()
     );
 
     connect(bookStallButton, &QPushButton::clicked,
-            this, &VendorDashboardWidget::onBookStallClicked);
+            this, &DashboardView::onBookStallClicked);
 
     leftLayout->addWidget(logoLabel);
     leftLayout->addSpacing(10);
@@ -319,7 +300,7 @@ void VendorDashboardWidget::buildUI()
     rootLayout->addWidget(rightPanel, 1);
 }
 
-void VendorDashboardWidget::refreshVendorInfo()
+void DashboardView::refreshVendorInfo()
 {
     if (!vendor) return;
 
@@ -331,7 +312,7 @@ void VendorDashboardWidget::refreshVendorInfo()
     categoryValue->setText(categoryToString());
 }
 
-void VendorDashboardWidget::addComplianceDocumentRow(const QString& type,
+void DashboardView::addComplianceDocumentRow(const QString& type,
                                                      const QString& documentNumber,
                                                      const QString& details,
                                                      const QDate& expiryDate,
@@ -347,7 +328,7 @@ void VendorDashboardWidget::addComplianceDocumentRow(const QString& type,
     complianceTable->setItem(row, 4, new QTableWidgetItem(status));
 }
 
-void VendorDashboardWidget::addBookingRow(const QString& marketDate,
+void DashboardView::addBookingRow(const QString& marketDate,
                                           const QString& paymentStatus,
                                           const QString& confirmationDetails)
 {
@@ -359,7 +340,7 @@ void VendorDashboardWidget::addBookingRow(const QString& marketDate,
     bookingsTable->setItem(row, 2, new QTableWidgetItem(confirmationDetails));
 }
 
-void VendorDashboardWidget::addWaitlistRow(const QString& marketDate,
+void DashboardView::addWaitlistRow(const QString& marketDate,
                                            int queuePosition)
 {
     int row = waitlistTable->rowCount();
@@ -369,13 +350,13 @@ void VendorDashboardWidget::addWaitlistRow(const QString& marketDate,
     waitlistTable->setItem(row, 1, new QTableWidgetItem(QString::number(queuePosition)));
 }
 
-void VendorDashboardWidget::addNotificationItem(const QString& message,
+void DashboardView::addNotificationItem(const QString& message,
                                                 const QDateTime& timestamp)
 {
     notificationsList->addItem(timestamp.toString("yyyy-MM-dd hh:mm") + " - " + message);
 }
 
-void VendorDashboardWidget::clearDashboardData()
+void DashboardView::clearDashboardData()
 {
     complianceTable->setRowCount(0);
     bookingsTable->setRowCount(0);
@@ -383,7 +364,7 @@ void VendorDashboardWidget::clearDashboardData()
     notificationsList->clear();
 }
 
-void VendorDashboardWidget::onBookStallClicked()
+void DashboardView::onBookStallClicked()
 {
     BookingScreen* bookingScreen = new BookingScreen();
     bookingScreen->show();
