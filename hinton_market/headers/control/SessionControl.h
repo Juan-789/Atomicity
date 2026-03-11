@@ -15,6 +15,7 @@ public:
     Vendor* getCurrentVendor() const;
     bool isLoggedIn() const;
     QString getCurrentVendorName() const;
+    DataRepository* getDataRepository() const;
 
 private:
     DataRepository* dataRepository;

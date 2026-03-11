@@ -210,7 +210,7 @@ void MainWindow::onEnterClicked()
         return;
     }
 
-    dashboardView = new DashboardView(sessionControl->getCurrentVendor(), sessionControl);
+    dashboardView = new DashboardView(sessionControl->getCurrentVendor(), sessionControl, sessionControl->getDataRepository());
     dashboardView->show();
     this->hide();
 }

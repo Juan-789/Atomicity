@@ -1,8 +1,15 @@
 #include "./headers/view/DashboardView.h"
+#include "../../headers/view/MarketScheduleView.h"
 #include "mainwindow.h"
 
-DashboardView::DashboardView(Vendor* vendor, SessionControl* sessionControl, QWidget *parent)
-    : QWidget(parent), vendor(vendor), sessionControl(sessionControl)
+DashboardView::DashboardView(Vendor* vendor,
+                             SessionControl* sessionControl,
+                             DataRepository* dataRepository,
+                             QWidget *parent)
+    : QWidget(parent),
+      vendor(vendor),
+      sessionControl(sessionControl),
+      dataRepository(dataRepository)
 {
     buildUI();
     refreshVendorInfo();
@@ -83,7 +90,7 @@ void DashboardView::buildUI()
         "font-size: 13px;"
     );
 
-    bookStallButton = new QPushButton("Book Stall", leftPanel);
+    bookStallButton = new QPushButton("View Market Dates", leftPanel);
     bookStallButton->setMinimumHeight(42);
     bookStallButton->setCursor(Qt::PointingHandCursor);
     bookStallButton->setStyleSheet(
@@ -458,8 +465,9 @@ void DashboardView::clearDashboardData()
 
 void DashboardView::onBookStallClicked()
 {
-    BookingScreen* bookingScreen = new BookingScreen();
-    bookingScreen->show();
+    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, dataRepository);
+    marketScheduleView->show();
+    this->close();
 }
 
 void DashboardView::onLogoutClicked()

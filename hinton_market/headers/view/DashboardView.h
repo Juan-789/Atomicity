@@ -5,6 +5,7 @@
 #include "bookingscreen.h"
 #include "./headers/control/SessionControl.h"
 #include "./headers/control/WaitlistControl.h"
+#include "./headers/repository/DataRepository.h"
 
 #include <QLabel>
 #include <QTableWidget>
@@ -32,7 +33,7 @@ class DashboardView : public QWidget
     Q_OBJECT
 
 public:
-    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, QWidget *parent = nullptr);
+    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, QWidget *parent = nullptr);
 
     void refreshVendorInfo();
 
@@ -66,6 +67,7 @@ private:
 
     Vendor* vendor;
     SessionControl* sessionControl;
+    DataRepository* dataRepository;
 
     QPushButton* bookStallButton;
     QPushButton* logoutButton;
