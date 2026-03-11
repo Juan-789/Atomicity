@@ -7,6 +7,7 @@
 #include "./headers/model/Vendor.h"
 #include "./headers/repository/DataRepository.h"
 #include "./headers/model/MarketDate.h"
+#include "./headers/control/SessionControl.h"
 
 class QVBoxLayout;
 
@@ -16,8 +17,12 @@ class MarketScheduleView : public QWidget
 
 public:
     explicit MarketScheduleView(Vendor* vendor,
+                                SessionControl* sessionControl,
                                 DataRepository* dataRepository,
                                 QWidget *parent = nullptr);
+
+private slots:
+    void onBackToDashboardClicked();
 
 private:
     void buildUI();
@@ -25,6 +30,7 @@ private:
     QWidget* createDateCard(MarketDate* marketDate);
 
     Vendor* vendor;
+    SessionControl* sessionControl;
     DataRepository* dataRepository;
     QVBoxLayout* cardsLayout;
 };

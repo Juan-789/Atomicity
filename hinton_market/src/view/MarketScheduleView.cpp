@@ -1,4 +1,5 @@
 #include "../../headers/view/MarketScheduleView.h"
+#include "../../headers/view/DashboardView.h"
 
 #include "bookingscreen.h"
 
@@ -12,9 +13,14 @@
 #include <QMessageBox>
 
 MarketScheduleView::MarketScheduleView(Vendor* vendor,
+                                       SessionControl* sessionControl,
                                        DataRepository* dataRepository,
                                        QWidget *parent)
-    : QWidget(parent), vendor(vendor), dataRepository(dataRepository), cardsLayout(nullptr)
+    : QWidget(parent),
+      vendor(vendor),
+      sessionControl(sessionControl),
+      dataRepository(dataRepository),
+      cardsLayout(nullptr)
 {
     buildUI();
     loadMarketDates();
@@ -45,6 +51,29 @@ void MarketScheduleView::buildUI()
 
     rootLayout->addWidget(titleLabel);
     rootLayout->addWidget(subtitleLabel);
+
+    QPushButton* backButton = new QPushButton("Back to Dashboard");
+    backButton->setFixedSize(180, 40);
+    backButton->setStyleSheet(
+        "QPushButton {"
+        "   background-color: white;"
+        "   color: #6D28D9;"
+        "   border: 2px solid #DDD6FE;"
+        "   border-radius: 10px;"
+        "   font-size: 14px;"
+        "   font-weight: bold;"
+        "}"
+        "QPushButton:hover {"
+        "   background-color: #F5F3FF;"
+        "}"
+        "QPushButton:pressed {"
+        "   background-color: #EDE9FE;"
+        "}"
+    );
+
+    connect(backButton, &QPushButton::clicked, this, &MarketScheduleView::onBackToDashboardClicked);
+
+    rootLayout->addWidget(backButton, 0, Qt::AlignLeft);
 
     QScrollArea* scrollArea = new QScrollArea(this);
     scrollArea->setWidgetResizable(true);
@@ -158,4 +187,11 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     cardLayout->addWidget(bookButton, 0, Qt::AlignCenter);
 
     return card;
+}
+
+void MarketScheduleView::onBackToDashboardClicked()
+{
+    DashboardView* dashboardView = new DashboardView(vendor, sessionControl, dataRepository);
+    dashboardView->show();
+    this->close();
 }

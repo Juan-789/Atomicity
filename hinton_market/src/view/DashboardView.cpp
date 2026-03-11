@@ -465,7 +465,7 @@ void DashboardView::clearDashboardData()
 
 void DashboardView::onBookStallClicked()
 {
-    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, dataRepository);
+    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository);
     marketScheduleView->show();
     this->close();
 }
