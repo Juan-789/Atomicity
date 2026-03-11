@@ -33,6 +33,7 @@ HEADERS += \
     headers/control/BookingControl.h \
     headers/control/WaitlistControl.h \
     headers/model/ComplianceDocument.h \
+    headers/model/Notification.h \
     headers/model/Stall.h \
     headers/model/User.h \
     headers/model/Waitlist.h \

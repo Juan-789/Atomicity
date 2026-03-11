@@ -3,7 +3,9 @@
 
 #include "User.h"
 #include "VendorCategory.h"
+#include "Notification.h"
 #include <QString>
+#include <QList>
 
 class ComplianceDocumentation;  // Forward declaration
 
@@ -24,6 +26,9 @@ public:
     VendorCategory getCategory() const;
     ComplianceDocumentation* getCompliance() const;
     bool isComplianceGood();
+    void addNotification(Notification* notification);
+    QList<Notification*> getNotifications();
+
 
 
 private:
@@ -31,6 +36,7 @@ private:
     QString mailingAddress;                     // Mailing/business address
     VendorCategory category;                    // Food or Artisan
     ComplianceDocumentation* compliance;        // Related compliance record
+    QList<Notification*> notifications;         // Notification
 };
 
 #endif

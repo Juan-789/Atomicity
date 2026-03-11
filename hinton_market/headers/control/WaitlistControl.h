@@ -20,7 +20,9 @@ public:
     int getPosition(Vendor* vendor, MarketDate* marketDate);
 
     // Returns the full waitlist for a given date + category (for dashboard view)
-    Waitlist* getWaitlist(VendorCategory category, const QString& date);
+    Waitlist* getDateWaitlist(VendorCategory category, const QString& date);
+
+    QList<Waitlist*> getVendorWaitlists(Vendor* vendor);
 
 private:
     // contains the 8 total waitlists
