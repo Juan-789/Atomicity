@@ -29,6 +29,11 @@
 class DashboardView : public QWidget
 {
     Q_OBJECT
+    
+public slots:
+    void addBookingRow(const QString& marketDate,
+                       const QString& paymentStatus,
+                       const QString& confirmationDetails);
 
 public:
     explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, QWidget *parent = nullptr);
@@ -41,9 +46,7 @@ public:
                                   const QDate& expiryDate,
                                   const QString& status);
 
-    void addBookingRow(const QString& marketDate,
-                       const QString& paymentStatus,
-                       const QString& confirmationDetails);
+
 
     void addWaitlistRow(const QString& marketDate,
                         int queuePosition);

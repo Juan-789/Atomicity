@@ -92,6 +92,26 @@ void DashboardView::buildUI()
         "   background-color: rgba(255,255,255,0.35);"
         "}"
     );
+    // cancelBookStallButton = new QPushButton("Cancel Stall", leftPanel);
+    // cancelBookStallButton->setMinimumHeight(42);
+    // cancelBookStallButton->setCursor(Qt::PointingHandCursor);
+    // cancelBookStallButton->setStyleSheet(
+    //     "QPushButton {"
+    //     "   background-color: rgba(255,255,255,0.18);"
+    //     "   color: white;"
+    //     "   border: none;"
+    //     "   border-radius: 10px;"
+    //     "   font-size: 14px;"
+    //     "   font-weight: bold;"
+    //     "   padding: 10px 14px;"
+    //     "}"
+    //     "QPushButton:hover {"
+    //     "   background-color: rgba(255,255,255,0.28);"
+    //     "}"
+    //     "QPushButton:pressed {"
+    //     "   background-color: rgba(255,255,255,0.35);"
+    //     "}"
+    // );
 
     logoutButton = new QPushButton("Logout");
     logoutButton->setCursor(Qt::PointingHandCursor);
@@ -401,7 +421,14 @@ void DashboardView::clearDashboardData()
 void DashboardView::onBookStallClicked()
 {
     BookingScreen* bookingScreen = new BookingScreen();
+
+    bookingScreen->setAttribute(Qt::WA_DeleteOnClose);
+
+    MarketDate* placeHolderDate = new MarketDate("2026-06-15", 5, 10);
+    bookingScreen->setBookingContext(this->vendor, placeHolderDate);
+    connect(bookingScreen, &BookingScreen::bookingSuccessful, this, &DashboardView::addBookingRow);
     bookingScreen->show();
+    //if succesfull should put the stall in upcoming stall bookings
 }
 
 void DashboardView::onLogoutClicked()
