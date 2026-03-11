@@ -5,6 +5,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QString>
 
 #include "headers/control/SessionControl.h"
 #include "headers/view/DashboardView.h"
