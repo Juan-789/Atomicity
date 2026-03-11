@@ -122,7 +122,7 @@ MainWindow::MainWindow(SessionControl* sessionControl, QWidget *parent)
         "color: #3730A3;"
     );
 
-    QLabel* hintLabel = new QLabel("Enter your name to get started", rightPanel);
+    QLabel* hintLabel = new QLabel("Enter your name or username to get started", rightPanel);
     hintLabel->setAlignment(Qt::AlignCenter);
     hintLabel->setStyleSheet(
         "font-size: 12px;"
@@ -199,7 +199,7 @@ void MainWindow::onEnterClicked()
     QString name = nameInput->text().trimmed();
 
     if (name.isEmpty()) {
-        QMessageBox::warning(this, "Oops!", "Please enter your name to continue.");
+        QMessageBox::warning(this, "Oops!", "Please enter your name or username to continue.");
         return;
     }
 

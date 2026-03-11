@@ -28,7 +28,7 @@ void InMemoryRepositoryImplementor::loadDefaultVendors() {
         return;
     }
 
-    vendors.append(new Vendor("Raphael Onana", "rahpa-pro", "555-1001", "raphael@market.com",
+    vendors.append(new Vendor("Raphael Onana", "rapha-pro", "555-1001", "raphael@market.com",
                               "Raphael Fresh Foods", "12 Maple Street", VendorCategory::Food));
 
     vendors.append(new Vendor("Izuchukwu Amadi", "izuamadi", "555-1002", "izuchukwu@market.com",
