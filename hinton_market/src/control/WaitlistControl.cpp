@@ -122,6 +122,24 @@ int WaitlistControl::getPosition(Vendor* vendor, MarketDate* marketDate) {
  * @param date: ISO date string
  * @return Waitlist* if found, nullptr otherwise
  */
-Waitlist* WaitlistControl::getWaitlist(VendorCategory category, const QString& date) {
+Waitlist* WaitlistControl::getDateWaitlist(VendorCategory category, const QString& date) {
     return findWaitlist(category, date);
+}
+
+
+
+/**
+ * @brief WaitlistControl::getVendorWaitlists
+ * Returns all waitlists a vendor is currently enrolled in.
+ * @param vendor: vendor to search for
+ * @return QList of Waitlist* the vendor appears in
+ */
+QList<Waitlist*> WaitlistControl::getVendorWaitlists(Vendor* vendor) {
+    QList<Waitlist*> result;
+
+    for (Waitlist* w : this->waitlists) {
+        if (w->isInWaitlist(vendor->getUsername()) != -1)
+            result.append(w);
+    }
+    return result;
 }

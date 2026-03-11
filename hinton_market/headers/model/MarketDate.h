@@ -11,7 +11,7 @@
 class MarketDate {
 
 public:
-    MarketDate(const QString& date, int num_foodStalls, int num_artisanStalls);
+    MarketDate(const QString& date, int num_foodStalls = 2, int num_artisanStalls = 2);
 
     QString getDate() const;
     int getFoodSpotsAvailable() const;
