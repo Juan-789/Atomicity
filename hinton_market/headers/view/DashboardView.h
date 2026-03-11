@@ -1,0 +1,85 @@
+#ifndef DASHBOARDVIEW_H
+#define DASHBOARDVIEW_H
+
+#include "./headers/model/Vendor.h"
+#include "bookingscreen.h"
+#include "./headers/control/SessionControl.h"
+
+#include <QLabel>
+#include <QTableWidget>
+#include <QListWidget>
+#include <QPushButton>
+#include <QMessageBox>
+#include <QHeaderView>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QScrollArea>
+#include <QTableWidgetItem>
+#include <QAbstractItemView>
+#include <QFrame>
+#include <QGraphicsDropShadowEffect>
+#include <QColor>
+#include <QWidget>
+#include <QString>
+#include <QDate>
+#include <QDateTime>
+
+class DashboardView : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, QWidget *parent = nullptr);
+
+    void refreshVendorInfo();
+
+    void addComplianceDocumentRow(const QString& type,
+                                  const QString& documentNumber,
+                                  const QString& details,
+                                  const QDate& expiryDate,
+                                  const QString& status);
+
+    void addBookingRow(const QString& marketDate,
+                       const QString& paymentStatus,
+                       const QString& confirmationDetails);
+
+    void addWaitlistRow(const QString& marketDate,
+                        int queuePosition);
+
+    void addNotificationItem(const QString& message,
+                             const QDateTime& timestamp);
+
+    void clearDashboardData();
+
+private slots:
+    void onBookStallClicked();
+    void onLogoutClicked();
+
+private:
+    void buildUI();
+    QString categoryToString() const;
+
+    Vendor* vendor;
+    SessionControl* sessionControl;
+
+    QPushButton* bookStallButton;
+    QPushButton* logoutButton;
+
+    // Business info labels
+    QLabel* businessNameValue;
+    QLabel* ownerNameValue;
+    QLabel* emailValue;
+    QLabel* phoneValue;
+    QLabel* addressValue;
+    QLabel* categoryValue;
+
+    // Tables / lists
+    QTableWidget* complianceTable;
+    QTableWidget* bookingsTable;
+    QTableWidget* waitlistTable;
+    QListWidget* notificationsList;
+};
+
+#endif // DASHBOARDVIEW_H
