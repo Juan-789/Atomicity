@@ -15,6 +15,7 @@ DashboardView::DashboardView(Vendor* vendor,
     refreshVendorInfo();
     clearDashboardData();
 
+    loadVendorNotifications();
     // --- temporary test waitlistControl - TO BE DELETED -----
    testWaitlistControl = new WaitlistControl();
 
@@ -68,7 +69,7 @@ void DashboardView::buildUI()
     leftLayout->setContentsMargins(30, 50, 30, 40);
     leftLayout->setSpacing(14);
 
-    QLabel* logoLabel = new QLabel("✦ Atomicity ✦", leftPanel);
+    QLabel* logoLabel = new QLabel(teamName, leftPanel);
     logoLabel->setStyleSheet(
         "color: white;"
         "font-size: 15px;"
@@ -76,7 +77,7 @@ void DashboardView::buildUI()
         "letter-spacing: 2px;"
     );
 
-    QLabel* titleLabel = new QLabel("Vendor\nDashboard", leftPanel);
+    QLabel* titleLabel = new QLabel("Dashboard", leftPanel);
     titleLabel->setStyleSheet(
         "color: white;"
         "font-size: 28px;"
@@ -203,7 +204,7 @@ void DashboardView::buildUI()
         "color: #3730A3;"
     );
 
-    QLabel* subHeaderLabel = new QLabel("Here is your vendor overview and current market status.");
+    QLabel* subHeaderLabel = new QLabel("Welcome to your dashboard. All in one view");
     subHeaderLabel->setStyleSheet(
         "font-size: 13px;"
         "color: #6B7280;"
@@ -555,7 +556,7 @@ void DashboardView::onWaitlistButtonClicked()
 
         Notification* n = new Notification(
             "You joined the waitlist for " + dummyDateStr
-            + " — position " + QString::number(position),
+            + " at position " + QString::number(position),
             NotificationCategory::System
         );
         vendor->addNotification(n);
