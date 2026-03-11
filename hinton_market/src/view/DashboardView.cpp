@@ -5,15 +5,24 @@ DashboardView::DashboardView(Vendor* vendor, QWidget *parent)
 {
     buildUI();
     refreshVendorInfo();
+    clearDashboardData();
 }
 
 QString DashboardView::categoryToString() const
 {
-    if (!vendor) return "-";
+    if (!vendor) {
+        return "-";
+    }
 
-    // Safe fallback since your enum definition was not included here.
-    // If you want prettier labels later, replace this with a switch on your enum values.
-    return QString::number(static_cast<int>(vendor->getCategory()));
+    if (vendor->getCategory() == VendorCategory::Food) {
+        return "Food";
+    }
+
+    if (vendor->getCategory() == VendorCategory::Artisan) {
+        return "Artisan";
+    }
+
+    return "-";
 }
 
 void DashboardView::buildUI()
