@@ -78,13 +78,20 @@ int Waitlist::optOutOfWaitlist(const Vendor* targetVendor) {
     // update the position for everyone behind the removed person
     while (nextIt != queue.end()) {
         (*nextIt)->setPos((*nextIt)->getPos() - 1);
+
+        Vendor* movedVendor = (*nextIt)->getVendor();
+        int     newPosition = (*nextIt)->getPos();
+
+        movedVendor->addNotification(new Notification(
+            "Good news! Your waitlist position for "
+            + marketDate->getDate()
+            + " improved to position "
+            + QString::number(newPosition),
+            NotificationCategory::System
+        ));
+
         ++nextIt;
     }
-
-
-    // A signal like 'positionChanged()',
-    // we would emit it here to update a UI/View.
-    // emit entry->positionChanged(entry->getPos());
 
     return 0;
 }

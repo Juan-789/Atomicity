@@ -11,7 +11,7 @@ public:
 
     int getPos() const;
     void setPos(int newPos);
-    const Vendor* getVendor() const;
+    Vendor* getVendor() const;
     const MarketDate* getMarketDate() const;
 
 private:
