@@ -486,16 +486,22 @@ void DashboardView::clearDashboardData()
 void DashboardView::onBookStallClicked()
 {
     MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository);
+    marketScheduleView->setAttribute(Qt::WA_DeleteOnClose);
+
+    connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
+        this, &DashboardView::addBookingRow);
+    connect(marketScheduleView, &MarketScheduleView::backRequested, 
+        this, &DashboardView::show);
     marketScheduleView->show();
-    this->close();
-    BookingScreen* bookingScreen = new BookingScreen();
+    this->hide();
+    // BookingScreen* bookingScreen = new BookingScreen();
 
-    bookingScreen->setAttribute(Qt::WA_DeleteOnClose);
+    // bookingScreen->setAttribute(Qt::WA_DeleteOnClose);
 
-    MarketDate* placeHolderDate = new MarketDate("2026-06-15", 5, 10);
-    bookingScreen->setBookingContext(this->vendor, placeHolderDate);
-    connect(bookingScreen, &BookingScreen::bookingSuccessful, this, &DashboardView::addBookingRow);
-    bookingScreen->show();
+    // MarketDate* placeHolderDate = new MarketDate("2026-06-15", 5, 10);
+    // bookingScreen->setBookingContext(this->vendor, placeHolderDate);
+    // connect(bookingScreen, &BookingScreen::bookingSuccessful, this, &DashboardView::addBookingRow);
+    // bookingScreen->show();
     //if succesfull should put the stall in upcoming stall bookings
 }
 

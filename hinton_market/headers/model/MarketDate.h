@@ -18,12 +18,11 @@ public:
     int getArtisanSpotsAvailable() const;
      //overloading over here
     bool isStallSpotsAvailable(VendorCategory category); //const maybe??
-    // bool isStallSpotsAvailable(VendorCategory::Artisan); //const maybe??
-    // bool isStallSpotsAvailable(VendorCategory::Food); //const maybe??
     bool decrementFoodStalls();
     bool decrementArtisanStalls();
     void incrementFoodStalls();
     void incrementArtisanStalls();
+    bool isVendorBooked(VendorCategory category, const QString& vendorName); //slow could be faster on storing the vendor and checking if the date there
 
     const QVector<Stall*>& getFoodStalls() const;
     const QVector<Stall*>& getArtisanStalls() const;

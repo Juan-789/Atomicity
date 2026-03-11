@@ -1,7 +1,7 @@
 #include "../../headers/view/MarketScheduleView.h"
 #include "../../headers/view/DashboardView.h"
-
-#include "bookingscreen.h"
+#include "../../headers/control/BookingControl.h"
+// #include "bookingscreen.h"
 
 #include <QLabel>
 #include <QPushButton>
@@ -106,6 +106,7 @@ void MarketScheduleView::loadMarketDates()
 
 QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 {
+    bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
     QFrame* card = new QFrame();
     card->setStyleSheet(
         "QFrame {"
@@ -145,8 +146,9 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         "font-size: 14px;"
         "color: #374151;"
     );
-
     QLabel* bookingStatusLabel = new QLabel("Current Booking Status: Not Booked");
+
+    
     bookingStatusLabel->setStyleSheet(
         "font-size: 14px;"
         "color: #6D28D9;"
@@ -175,12 +177,64 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         "   background-color: #4C1D95;"
         "}"
     );
+    if (isBooked) {
+        bookingStatusLabel->setText("Current Booking Status: Booked");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
+        
+        bookButton->setEnabled(false);
+        bookButton->setText("Booked");
+        bookButton->setStyleSheet("background-color: gray; color: white; border-radius: 10px; font-weight: bold;");
+    } else {
+        // Set the standard "Not Booked" state
+        bookingStatusLabel->setText("Current Booking Status: Not Booked");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;");
+        
+        // ONLY connect the click event if it's not booked!
+        connect(bookButton, &QPushButton::clicked, this, [=]() {
+            // ... (Your existing booking lambda code goes here!) ...
+        });
+    }
 
     connect(bookButton, &QPushButton::clicked, this, [=]() {
-        BookingScreen* bookingScreen = new BookingScreen();
-        bookingScreen->setBookingContext(vendor, marketDate);
-        bookingScreen->show();
-        this->close();
+        // BookingScreen* bookingScreen = new BookingScreen();
+        // bookingScreen->setBookingContext(vendor, marketDate);
+        // bookingScreen->show();
+        // this->close();
+        if (vendor == nullptr || marketDate == nullptr) {
+            QMessageBox::critical(this, "Error", "Missing user or date information.");
+            return;
+        }
+
+        // 2. Run the backend logic directly!
+        BookingControl controller;
+        // Since vendor and marketDate are pointers (*), we dereference them for the function
+        int status = (int)controller.bookStall(*vendor, *marketDate); 
+
+        // 3. Handle the result
+        if (status == 0) { // SUCCESS
+            // Pop up a nice success alert
+            QMessageBox::information(this, "Success", "Your stall was successfully booked!");
+            
+            // Update the card UI so they know they booked it
+            bookingStatusLabel->setText("Current Booking Status: Booked");
+            bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;"); // Green text
+            
+            // Disable the button so they don't spam book the same date!
+            bookButton->setEnabled(false);
+            bookButton->setText("Booked");
+            // update by --1 the available stalls
+            //update upcoming stall bookings
+            bookButton->setStyleSheet("background-color: gray; color: white; border-radius: 10px; font-weight: bold;");
+            QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
+            emit bookingSuccessful(marketDate->getDate(), "Pending", "Booked at: " + timeString);
+
+        } else if (status == 1) { // STALLS_ARE_FULL
+            QMessageBox::warning(this, "Booking Failed", "Sorry, no stalls of your category are available on this date.");
+        } else if (status == 2) { // BAD_DOCUMENTATION
+            QMessageBox::warning(this, "Booking Failed", "Your compliance documentation is incomplete or expired.");
+        } else {
+            QMessageBox::critical(this, "Error", "An unknown error occurred while booking.");
+        }
     });
 
     cardLayout->addLayout(infoLayout, 1);
@@ -191,7 +245,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
 void MarketScheduleView::onBackToDashboardClicked()
 {
-    DashboardView* dashboardView = new DashboardView(vendor, sessionControl, dataRepository);
-    dashboardView->show();
+    // DashboardView* dashboardView = new DashboardView(vendor, sessionControl, dataRepository);
+    emit backRequested();
+    // dashboardView->show();
     this->close();
 }

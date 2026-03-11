@@ -33,6 +33,10 @@ private:
     SessionControl* sessionControl;
     DataRepository* dataRepository;
     QVBoxLayout* cardsLayout;
+
+signals:
+    void bookingSuccessful(const QString& marketDate, const QString& paymentStatus, const QString confirmationDetails);
+    void backRequested();
 };
 
 #endif // MARKETSCHEDULEVIEW_H
