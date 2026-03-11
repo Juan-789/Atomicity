@@ -4,7 +4,7 @@
 #include <QVector>
 #include <QString>
 
-class MarketDate;
+#include "MarketDate.h"
 
 class MarketSchedule {
 public:
