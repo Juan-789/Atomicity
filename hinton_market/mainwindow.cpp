@@ -1,5 +1,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "headers/model/VendorDashboardWidget.h"
+#include "headers/model/Vendor.h"
+#include "headers/model/VendorCategory.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -224,9 +227,37 @@ void MainWindow::onEnterClicked() {
         return;
     }
 
-    QMessageBox::information(
-        this,
-        "Welcome!",
-        "Welcome, " + name + "! 🎉\nReady to explore Hinton Farmers Market."
-    );
+    Vendor* v = new Vendor(
+        name,                        // username
+        "vendor1",                   // owner name
+        "613-123-4567",              // phone
+        "alice@example.com",         // email
+        "Best Bakery",               // business name
+        "123 Market St, Ottawa, ON", // address
+        VendorCategory::Food         // enum
+        );
+
+    VendorDashboardWidget* dashboard = new VendorDashboardWidget(v);
+    dashboard->show();
+
+    dashboard->addComplianceDocumentRow(
+        "Food Handling License",
+        "FH-12345",
+        "Municipal food permit",
+        QDate(2026, 12, 31),
+        "Valid"
+        );
+
+    dashboard->addBookingRow(
+        "2026-04-12",
+        "Paid",
+        "Booking confirmed"
+        );
+
+    dashboard->addNotificationItem(
+        "Booking confirmed for 2026-04-12",
+        QDateTime::currentDateTime()
+        );
+
+    this->close();
 }
