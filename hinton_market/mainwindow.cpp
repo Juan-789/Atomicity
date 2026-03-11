@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
-#include "headers/model/VendorDashboardWidget.h"
+#include "headers/view/DashboardView.h"
 #include "headers/model/Vendor.h"
 #include "headers/model/VendorCategory.h"
 
@@ -237,7 +237,7 @@ void MainWindow::onEnterClicked() {
         VendorCategory::Food         // enum
         );
 
-    VendorDashboardWidget* dashboard = new VendorDashboardWidget(v);
+    DashboardView* dashboard = new DashboardView(v);
     dashboard->show();
 
     dashboard->addComplianceDocumentRow(
