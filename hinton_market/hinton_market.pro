@@ -22,7 +22,9 @@ SOURCES += \
     src/model/Vendor.cpp \
     src/model/WaitlistEntry.cpp \
     src/model/MarketSchedule.cpp \
-    src/view/DashboardView.cpp
+    src/view/DashboardView.cpp \
+    src/view/DataRepository.cpp \
+
 
 HEADERS += \
     bookingscreen.h \
