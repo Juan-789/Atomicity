@@ -10,6 +10,7 @@
 class BookingControl{
     public:
         int bookStall(Vendor&, MarketDate&);
+        int cancelStall(Vendor&, MarketDate&);
 };
 
 #endif

@@ -444,6 +444,23 @@ void DashboardView::addBookingRow(const QString& marketDate,
     bookingsTable->setItem(row, 2, new QTableWidgetItem(confirmationDetails));
 }
 
+void DashboardView::removeBookingRow(const QString& marketDate,
+                                          const QString& paymentStatus,
+                                          const QString& confirmationDetails)
+{
+    for (int row = 0; row < bookingsTable->rowCount(); ++row) {
+        
+        // Grab the item sitting in Column 0 (which is the Market Date column)
+        QTableWidgetItem* dateItem = bookingsTable->item(row, 0);
+
+        //  make sure the row isn't empty, then check if the text matches
+        if (dateItem != nullptr && dateItem->text() == marketDate) { 
+            bookingsTable->removeRow(row);
+            break; 
+        }
+    }
+}
+
 void DashboardView::addWaitlistRow(const QString& marketDate,
                                            int queuePosition)
 {
@@ -490,6 +507,8 @@ void DashboardView::onBookStallClicked()
 
     connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
         this, &DashboardView::addBookingRow);
+    connect(marketScheduleView, &MarketScheduleView::cancelBooking,
+        this, &DashboardView::removeBookingRow);
     connect(marketScheduleView, &MarketScheduleView::backRequested, 
         this, &DashboardView::show);
     marketScheduleView->show();

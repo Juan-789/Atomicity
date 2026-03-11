@@ -36,6 +36,8 @@ private:
 
 signals:
     void bookingSuccessful(const QString& marketDate, const QString& paymentStatus, const QString confirmationDetails);
+    void cancelBooking(const QString& marketDate, const QString& paymentStatus, const QString confirmationDetails);
+    
     void backRequested();
 };
 

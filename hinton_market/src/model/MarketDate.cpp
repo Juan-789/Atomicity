@@ -43,13 +43,13 @@ void MarketDate::incrementArtisanStalls() {
 bool MarketDate::isVendorBooked(VendorCategory category, const QString& vendorName) {
     // check if the vendor already booked in this market date
     if (category == VendorCategory::Artisan) {
-        for (Stall* stall : artisanStalls) {
+        for (Stall* stall : getArtisanStalls()) {
             if (stall->getVendor() == vendorName) {
                 return true;
             }
         }
     } else if (category == VendorCategory::Food){
-        for (Stall* stall : foodStalls) {
+        for (Stall* stall : getFoodStalls()) {
             if (stall->getVendor() == vendorName) {
                 return true;
             }

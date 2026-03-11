@@ -181,9 +181,9 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         bookingStatusLabel->setText("Current Booking Status: Booked");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
         
-        bookButton->setEnabled(false);
-        bookButton->setText("Booked");
-        bookButton->setStyleSheet("background-color: gray; color: white; border-radius: 10px; font-weight: bold;");
+        bookButton->setText("Cancel");
+        bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
+    
     } else {
         // Set the standard "Not Booked" state
         bookingStatusLabel->setText("Current Booking Status: Not Booked");
@@ -207,34 +207,59 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
         // 2. Run the backend logic directly!
         BookingControl controller;
-        // Since vendor and marketDate are pointers (*), we dereference them for the function
-        int status = (int)controller.bookStall(*vendor, *marketDate); 
+        bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
+       
+        if (isBooked) {
+            //cancel logic
+            int cancelStatus = (int)controller.cancelStall(*vendor, *marketDate); 
 
-        // 3. Handle the result
-        if (status == 0) { // SUCCESS
-            // Pop up a nice success alert
-            QMessageBox::information(this, "Success", "Your stall was successfully booked!");
-            
-            // Update the card UI so they know they booked it
-            bookingStatusLabel->setText("Current Booking Status: Booked");
-            bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;"); // Green text
-            
-            // Disable the button so they don't spam book the same date!
-            bookButton->setEnabled(false);
-            bookButton->setText("Booked");
-            // update by --1 the available stalls
-            //update upcoming stall bookings
-            bookButton->setStyleSheet("background-color: gray; color: white; border-radius: 10px; font-weight: bold;");
-            QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
-            emit bookingSuccessful(marketDate->getDate(), "Pending", "Booked at: " + timeString);
+            if (cancelStatus == 0) { // Success
+                QMessageBox::information(this, "Cancelled", "Your stall booking has been cancelled.");
+                
+                // Flip UI back to Bookable State
+                bookingStatusLabel->setText("Current Booking Status: Not Booked");
+                bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;"); 
+                
+                bookButton->setText("Book Stall");
+                bookButton->setStyleSheet(
+                    "background-color: #6D28D9; color: white; border-radius: 10px; font-weight: bold;"
+                );
 
-        } else if (status == 1) { // STALLS_ARE_FULL
-            QMessageBox::warning(this, "Booking Failed", "Sorry, no stalls of your category are available on this date.");
-        } else if (status == 2) { // BAD_DOCUMENTATION
-            QMessageBox::warning(this, "Booking Failed", "Your compliance documentation is incomplete or expired.");
+                //  UPDATE STALL COUNT LABELS 
+                foodLabel->setText("Food Stalls Available: " + QString::number(marketDate->getFoodSpotsAvailable()));
+                artisanLabel->setText("Artisan Stalls Available: " + QString::number(marketDate->getArtisanSpotsAvailable()));
+                
+                emit cancelBooking(marketDate->getDate(), "Pending", "random details?");
+            } else {
+                QMessageBox::critical(this, "Error", "Could not cancel the booking.");
+            }
         } else {
-            QMessageBox::critical(this, "Error", "An unknown error occurred while booking.");
+            //booking logic
+            int status = (int)controller.bookStall(*vendor, *marketDate); 
+
+            if (status == 0) { // SUCCESS
+                // Pop up success alert
+                QMessageBox::information(this, "Success", "Your stall was successfully booked!");
+                
+                // Update the card UI so they know they booked it
+                bookingStatusLabel->setText("Current Booking Status: Booked");
+                bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;"); // Green text
+                
+                bookButton->setText("Cancel");
+                bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
+
+                QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
+                emit bookingSuccessful(marketDate->getDate(), "Pending", "Booked at: " + timeString);
+
+            } else if (status == 1) { // STALLS_ARE_FULL
+                QMessageBox::warning(this, "Booking Failed", "Sorry, no stalls of your category are available on this date.");
+            } else if (status == 2) { // BAD_DOCUMENTATION
+                QMessageBox::warning(this, "Booking Failed", "Your compliance documentation is incomplete or expired.");
+            } else {
+                QMessageBox::critical(this, "Error", "An unknown error occurred while booking.");
+            }
         }
+
     });
 
     cardLayout->addLayout(infoLayout, 1);
