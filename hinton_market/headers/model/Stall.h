@@ -1,5 +1,6 @@
 #ifndef STALL_H
 #define STALL_H
+
 #include <QString>
 #include "Vendor.h"
 //who owns this? should i say the owner of this stall?
