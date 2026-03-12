@@ -2,9 +2,9 @@
 #define DASHBOARDVIEW_H
 
 #include "./headers/model/Vendor.h"
-#include "bookingscreen.h"
 #include "./headers/control/SessionControl.h"
 #include "./headers/control/WaitlistControl.h"
+#include "./headers/control/BookingControl.h"
 #include "./headers/repository/DataRepository.h"
 
 #include <QLabel>
@@ -41,7 +41,7 @@ public slots:
                        const QString& confirmationDetails);
 
 public:
-    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, QWidget *parent = nullptr);
+    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, QWidget *parent = nullptr);
 
     void refreshVendorInfo();
 
@@ -76,6 +76,8 @@ private:
     Vendor* vendor;
     SessionControl* sessionControl;
     DataRepository* dataRepository;
+    BookingControl* bookingControl;
+
 
     QPushButton* bookStallButton;
     QPushButton* logoutButton;

@@ -1,7 +1,6 @@
 #include "../../headers/view/MarketScheduleView.h"
 #include "../../headers/view/DashboardView.h"
 #include "../../headers/control/BookingControl.h"
-// #include "bookingscreen.h"
 
 #include <QLabel>
 #include <QPushButton>
@@ -11,15 +10,18 @@
 #include <QFrame>
 #include <QGraphicsDropShadowEffect>
 #include <QMessageBox>
+#include <iostream>
 
 MarketScheduleView::MarketScheduleView(Vendor* vendor,
                                        SessionControl* sessionControl,
                                        DataRepository* dataRepository,
+                                       BookingControl* bookingControl,
                                        QWidget *parent)
     : QWidget(parent),
       vendor(vendor),
       sessionControl(sessionControl),
       dataRepository(dataRepository),
+      bookingControl(bookingControl),
       cardsLayout(nullptr)
 {
     buildUI();
@@ -107,6 +109,7 @@ void MarketScheduleView::loadMarketDates()
 QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 {
     bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
+    bool isDateAvailable = marketDate->isStallSpotsAvailable(vendor->getCategory());
     QFrame* card = new QFrame();
     card->setStyleSheet(
         "QFrame {"
@@ -184,28 +187,26 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         bookButton->setText("Cancel");
         bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
     
-    } else {
+    } else if (!isDateAvailable) {
+        bookingStatusLabel->setText("Current Booking Status: Full");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
+        
+        bookButton->setText("Full");
+        bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
+    }
+    else {
         // Set the standard "Not Booked" state
         bookingStatusLabel->setText("Current Booking Status: Not Booked");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;");
-        
-        // ONLY connect the click event if it's not booked!
-        connect(bookButton, &QPushButton::clicked, this, [=]() {
-            // ... (Your existing booking lambda code goes here!) ...
-        });
     }
 
     connect(bookButton, &QPushButton::clicked, this, [=]() {
-        // BookingScreen* bookingScreen = new BookingScreen();
-        // bookingScreen->setBookingContext(vendor, marketDate);
-        // bookingScreen->show();
-        // this->close();
+
         if (vendor == nullptr || marketDate == nullptr) {
             QMessageBox::critical(this, "Error", "Missing user or date information.");
             return;
         }
 
-        // 2. Run the backend logic directly!
         BookingControl controller;
         bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
        
@@ -233,6 +234,9 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             } else {
                 QMessageBox::critical(this, "Error", "Could not cancel the booking.");
             }
+        } else if (!isDateAvailable) {
+            //join waitlist
+            std::cout<<"join waitlist"<<std::endl;
         } else {
             //booking logic
             int status = (int)controller.bookStall(*vendor, *marketDate); 

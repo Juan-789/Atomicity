@@ -10,6 +10,7 @@
 #include "./headers/control/SessionControl.h"
 
 class QVBoxLayout;
+class BookingControl;
 
 class MarketScheduleView : public QWidget
 {
@@ -19,6 +20,7 @@ public:
     explicit MarketScheduleView(Vendor* vendor,
                                 SessionControl* sessionControl,
                                 DataRepository* dataRepository,
+                                BookingControl* bookingControl,
                                 QWidget *parent = nullptr);
 
 private slots:
@@ -32,6 +34,7 @@ private:
     Vendor* vendor;
     SessionControl* sessionControl;
     DataRepository* dataRepository;
+    BookingControl* bookingControl;
     QVBoxLayout* cardsLayout;
 
 signals:
