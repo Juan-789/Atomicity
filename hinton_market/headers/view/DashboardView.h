@@ -2,9 +2,9 @@
 #define DASHBOARDVIEW_H
 
 #include "./headers/model/Vendor.h"
-#include "bookingscreen.h"
 #include "./headers/control/SessionControl.h"
 #include "./headers/control/WaitlistControl.h"
+#include "./headers/control/BookingControl.h"
 #include "./headers/repository/DataRepository.h"
 
 #include <QLabel>
@@ -31,9 +31,17 @@
 class DashboardView : public QWidget
 {
     Q_OBJECT
+    
+public slots:
+    void addBookingRow(const QString& marketDate,
+                       const QString& paymentStatus,
+                       const QString& confirmationDetails);
+    void removeBookingRow(const QString& marketDate,
+                       const QString& paymentStatus,
+                       const QString& confirmationDetails);
 
 public:
-    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, QWidget *parent = nullptr);
+    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, QWidget *parent = nullptr);
 
     void refreshVendorInfo();
 
@@ -43,9 +51,7 @@ public:
                                   const QDate& expiryDate,
                                   const QString& status);
 
-    void addBookingRow(const QString& marketDate,
-                       const QString& paymentStatus,
-                       const QString& confirmationDetails);
+
 
     void addWaitlistRow(const QString& marketDate,
                         int queuePosition);
@@ -63,6 +69,9 @@ public:
 public slots:
     void onWaitlistJoined(const QString& marketDate, int position);
     void onWaitlistOptedOut(const QString& marketDate);
+    void loadVendorBookings();
+
+private slots:
     void onBookStallClicked();
     void onLogoutClicked();
 
@@ -75,6 +84,9 @@ private:
     Vendor* vendor;
     SessionControl* sessionControl;
     DataRepository* dataRepository;
+    BookingControl* bookingControl;
+
+
     QPushButton* bookStallButton;
     QPushButton* logoutButton;
 

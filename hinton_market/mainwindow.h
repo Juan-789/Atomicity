@@ -9,6 +9,7 @@
 
 #include "headers/control/SessionControl.h"
 #include "headers/view/DashboardView.h"
+#include "headers/control/BookingControl.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -19,7 +20,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(SessionControl* sessionControl, QWidget *parent = nullptr);
+    MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, QWidget *parent = nullptr);
     ~MainWindow();
 
 private slots:
@@ -28,6 +29,7 @@ private slots:
 private:
     Ui::MainWindow *ui;
     SessionControl* sessionControl;
+    BookingControl* bookingControl;
     DashboardView* dashboardView;
 
     // Left panel

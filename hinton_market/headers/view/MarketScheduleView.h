@@ -5,7 +5,6 @@
 #include "./headers/model/MarketDate.h"
 #include "./headers/control/SessionControl.h"
 #include "../../headers/view/DashboardView.h"
-#include "bookingscreen.h"
 
 #include <QLabel>
 #include <QPushButton>
@@ -20,6 +19,7 @@
 
 
 class QVBoxLayout;
+class BookingControl;
 
 class MarketScheduleView : public QWidget
 {
@@ -29,6 +29,7 @@ public:
     explicit MarketScheduleView(Vendor* vendor,
                                 SessionControl* sessionControl,
                                 DataRepository* dataRepository,
+                                BookingControl* bookingControl,
                                 QWidget *parent = nullptr);
 
 signals:
@@ -49,7 +50,14 @@ private:
     Vendor* vendor;
     SessionControl* sessionControl;
     DataRepository* dataRepository;
+    BookingControl* bookingControl;
     QVBoxLayout* cardsLayout;
+
+signals:
+    void bookingSuccessful(const QString& marketDate, const QString& paymentStatus, const QString confirmationDetails);
+    void cancelBooking(const QString& marketDate, const QString& paymentStatus, const QString confirmationDetails);
+    
+    void backRequested();
 };
 
 #endif // MARKETSCHEDULEVIEW_H

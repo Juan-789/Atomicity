@@ -40,6 +40,25 @@ void MarketDate::incrementArtisanStalls() {
     ++num_artisanStalls;
 }
 
+bool MarketDate::isVendorBooked(VendorCategory category, const QString& vendorName) {
+    // check if the vendor already booked in this market date
+    if (category == VendorCategory::Artisan) {
+        for (Stall* stall : getArtisanStalls()) {
+            if (stall->getVendor() == vendorName) {
+                return true;
+            }
+        }
+    } else if (category == VendorCategory::Food){
+        for (Stall* stall : getFoodStalls()) {
+            if (stall->getVendor() == vendorName) {
+                return true;
+            }
+        }
+    }
+    
+    return false;
+}
+
 bool MarketDate::isStallSpotsAvailable(VendorCategory category){
     if (category == VendorCategory::Artisan) {
         return (getArtisanSpotsAvailable()>0);
@@ -98,4 +117,22 @@ bool MarketDate::removeArtisanStall(Stall* stall) {
     artisanStalls.removeAt(index);
     incrementArtisanStalls();
     return true;
+}
+
+Stall* MarketDate::getVendorStall(VendorCategory category, const QString& vendorName) {
+    if (category == VendorCategory::Artisan) {
+        for (Stall* stall : artisanStalls) {
+            if (stall->getVendor() == vendorName) {
+                return stall; // Found it! Return the actual object.
+            }
+        }
+    } 
+    else if (category == VendorCategory::Food) {
+        for (Stall* stall : foodStalls) {
+            if (stall->getVendor() == vendorName) {
+                return stall; 
+            }
+        }
+    }
+    return nullptr; // Not found
 }
