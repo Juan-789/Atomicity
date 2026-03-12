@@ -54,10 +54,15 @@ public:
                              const QDateTime& timestamp);
 
     void loadVendorNotifications();
+    void loadWaitlistPositions();
+
 
     void clearDashboardData();
 
-private slots:
+
+public slots:
+    void onWaitlistJoined(const QString& marketDate, int position);
+    void onWaitlistOptedOut(const QString& marketDate);
     void onBookStallClicked();
     void onLogoutClicked();
 
@@ -70,10 +75,8 @@ private:
     Vendor* vendor;
     SessionControl* sessionControl;
     DataRepository* dataRepository;
-
     QPushButton* bookStallButton;
     QPushButton* logoutButton;
-    void onWaitlistButtonClicked();   // one slot handles both cases
 
     // Business info labels
     QLabel* businessNameValue;
@@ -88,13 +91,6 @@ private:
     QTableWidget* bookingsTable;
     QTableWidget* waitlistTable;
     QListWidget* notificationsList;
-
-    // just for testing
-    WaitlistControl* testWaitlistControl;
-    QPushButton* waitlistButton;      // one button, two states
-    bool         isInWaitlist;        // tracks current state
-    void setWaitlistButtonJoinState();
-    void setWaitlistButtonOptOutState();
 };
 
 #endif // DASHBOARDVIEW_H

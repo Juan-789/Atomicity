@@ -7,7 +7,7 @@
 class WaitlistEntry {
 
 public:
-    WaitlistEntry(int pos, Vendor* vendor, MarketDate* marketDate);
+    WaitlistEntry(int pos = 0, Vendor* vendor = nullptr, MarketDate* marketDate = nullptr);
 
     int getPos() const;
     void setPos(int newPos);
