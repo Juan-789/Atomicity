@@ -16,16 +16,7 @@ DashboardView::DashboardView(Vendor* vendor,
     clearDashboardData();
 
     loadVendorNotifications();
-    // --- temporary test waitlistControl - TO BE DELETED -----
-   testWaitlistControl = new WaitlistControl();
-
-   QList<MarketDate*> dummyDates;
-
-   dummyDates.append(new MarketDate("2026-05-04"));
-
-   testWaitlistControl->initializeWaitlists(dummyDates);
-   // --------------------------------------------------------------------------
-
+    loadWaitlistPositions();
 }
 
 QString DashboardView::categoryToString() const
@@ -144,38 +135,6 @@ void DashboardView::buildUI()
     leftLayout->addWidget(subtitleLabel);
     leftLayout->addSpacing(25);
     leftLayout->addWidget(bookStallButton);
-
-    // ---- Test join waitlist ---
-    isInWaitlist = false;   //initial state
-
-    waitlistButton = new QPushButton("Join Waitlist", leftPanel);
-    waitlistButton->setMinimumHeight(42);
-    waitlistButton->setCursor(Qt::PointingHandCursor);
-    waitlistButton->setStyleSheet(
-        "QPushButton {"
-        "   background-color: rgba(255,255,255,0.10);"
-        "   color: rgba(255,255,255,0.90);"
-        "   border: 1px solid rgba(255,255,255,0.35);"
-        "   border-radius: 10px;"
-        "   font-size: 14px;"
-        "   font-weight: bold;"
-        "   padding: 10px 14px;"
-        "}"
-        "QPushButton:hover {"
-        "   background-color: rgba(255,255,255,0.20);"
-        "}"
-        "QPushButton:pressed {"
-        "   background-color: rgba(255,255,255,0.30);"
-        "}"
-    );
-
-    // ONE connect andone slot to handle both join and opt-out
-    connect(waitlistButton, &QPushButton::clicked,
-            this, &DashboardView::onWaitlistButtonClicked);
-
-    leftLayout->addWidget(waitlistButton);
-    // -------------------
-
     leftLayout->addWidget(logoutButton);
     leftLayout->addStretch();
 
@@ -484,119 +443,37 @@ void DashboardView::onLogoutClicked()
 }
 
 
-
-// helpers: two button states
-void DashboardView::setWaitlistButtonJoinState()
+void DashboardView::loadWaitlistPositions()
 {
-    waitlistButton->setText("Join Waitlist");
-    waitlistButton->setStyleSheet(
-        "QPushButton {"
-        "   background-color: rgba(255,255,255,0.10);"
-        "   color: rgba(255,255,255,0.90);"
-        "   border: 1px solid rgba(255,255,255,0.35);"
-        "   border-radius: 10px;"
-        "   font-size: 14px;"
-        "   font-weight: bold;"
-        "   padding: 10px 14px;"
-        "}"
-        "QPushButton:hover {"
-        "   background-color: rgba(255,255,255,0.20);"
-        "}"
-        "QPushButton:pressed {"
-        "   background-color: rgba(255,255,255,0.30);"
-        "}"
-    );
-}
+    if (!vendor) return;
 
-void DashboardView::setWaitlistButtonOptOutState()
-{
-    waitlistButton->setText("Opt Out of Waitlist");
-    waitlistButton->setStyleSheet(
-        "QPushButton {"
-        "   background-color: #F87171;"   // light red
-        "   color: white;"
-        "   border: none;"
-        "   border-radius: 10px;"
-        "   font-size: 14px;"
-        "   font-weight: bold;"
-        "   padding: 10px 14px;"
-        "}"
-        "QPushButton:hover {"
-        "   background-color: #FCA5A5;"   // lighter red on hover
-        "}"
-        "QPushButton:pressed {"
-        "   background-color: #991B1B;"
-        "}"
-    );
-}
+    WaitlistControl* wlControl = dataRepository->getWaitlistControl();
 
+    for (MarketDate* date : dataRepository->getSchedule()->getMarketDates()) {
+        int position = wlControl->getPosition(vendor, date);
 
-void DashboardView::onWaitlistButtonClicked()
-{
-    QString dummyDateStr  = "2026-05-04";
-    MarketDate* dummyDate = new MarketDate(dummyDateStr);
-
-    if (!isInWaitlist) {
-        //-------- JOIN FLOW -----------------
-        bool added = testWaitlistControl->addToWaitlist(vendor, dummyDate);
-
-        if (!added) {
-            Notification* n = new Notification(
-                "Already on the waitlist for " + dummyDateStr,
-                NotificationCategory::System
-            );
-            vendor->addNotification(n);
-            loadVendorNotifications();
-            return;
+        // getPosition returns -1 if vendor is not on this waitlist
+        if (position != -1) {
+            addWaitlistRow(date->getDate(), position);
         }
-
-        int position = testWaitlistControl->getPosition(vendor, dummyDate);
-
-        addWaitlistRow(dummyDateStr, position);
-
-        Notification* n = new Notification(
-            "You joined the waitlist for " + dummyDateStr
-            + " at position " + QString::number(position),
-            NotificationCategory::System
-        );
-        vendor->addNotification(n);
-
-        // flip state + restyle button to red opt-out
-        isInWaitlist = true;
-        setWaitlistButtonOptOutState();
-
-    } else {
-        // --------- OPT OUT FLOW ----------
-        int result = testWaitlistControl->optOutOfWaitlist(vendor, dummyDate);
-
-        if (result == -1) {
-            Notification* n = new Notification(
-                "Could not opt out of waitlist for " + dummyDateStr,
-                NotificationCategory::System
-            );
-            vendor->addNotification(n);
-            loadVendorNotifications();
-            return;
-        }
-
-        // clear the waitlist table row for this date
-        for (int i = 0; i < waitlistTable->rowCount(); i++) {
-            if (waitlistTable->item(i, 0)->text() == dummyDateStr) {
-                waitlistTable->removeRow(i);
-                break;
-            }
-        }
-
-        Notification* n = new Notification(
-            "You opted out of the waitlist for " + dummyDateStr,
-            NotificationCategory::System
-        );
-        vendor->addNotification(n);
-
-        // flip state + restyle button back to purple join
-        isInWaitlist = false;
-        setWaitlistButtonJoinState();
     }
+}
 
+
+void DashboardView::onWaitlistJoined(const QString& marketDate, int position)
+{
+    addWaitlistRow(marketDate, position);
+    loadVendorNotifications();   // refresh notifications panel
+}
+
+void DashboardView::onWaitlistOptedOut(const QString& marketDate)
+{
+    // find and remove the row matching this date
+    for (int i = 0; i < waitlistTable->rowCount(); i++) {
+        if (waitlistTable->item(i, 0)->text() == marketDate) {
+            waitlistTable->removeRow(i);
+            break;
+        }
+    }
     loadVendorNotifications();
 }

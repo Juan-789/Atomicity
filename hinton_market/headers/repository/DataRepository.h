@@ -5,6 +5,7 @@
 #include "RepositoryImplementor.h"
 #include "../model/Vendor.h"
 #include "../model/MarketSchedule.h"
+#include "../control/WaitlistControl.h"
 
 class DataRepository {
 public:
@@ -15,12 +16,14 @@ public:
 
     MarketSchedule* getSchedule() const;
     MarketDate* getMarketDate(const QString& date) const;
+    WaitlistControl* getWaitlistControl() const;
 
 private:
     void initializeMarketSchedule();
 
     RepositoryImplementor* implementor;
     MarketSchedule* schedule;
+    WaitlistControl* waitlistControl;
 };
 
 #endif
