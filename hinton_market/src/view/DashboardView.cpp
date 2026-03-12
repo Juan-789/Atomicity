@@ -5,11 +5,13 @@
 DashboardView::DashboardView(Vendor* vendor,
                              SessionControl* sessionControl,
                              DataRepository* dataRepository,
+                             BookingControl* bookingControl,
                              QWidget *parent)
     : QWidget(parent),
       vendor(vendor),
       sessionControl(sessionControl),
-      dataRepository(dataRepository)
+      dataRepository(dataRepository),
+      bookingControl(bookingControl)
 {
     buildUI();
     refreshVendorInfo();
@@ -17,6 +19,19 @@ DashboardView::DashboardView(Vendor* vendor,
 
     loadVendorNotifications();
     loadWaitlistPositions();
+    // --- temporary test waitlistControl - TO BE DELETED -----
+
+    loadVendorBookings();
+
+    testWaitlistControl = new WaitlistControl();
+
+   QList<MarketDate*> dummyDates;
+
+   dummyDates.append(new MarketDate("2026-05-04"));
+
+   testWaitlistControl->initializeWaitlists(dummyDates);
+   // --------------------------------------------------------------------------
+
 }
 
 QString DashboardView::categoryToString() const
@@ -384,6 +399,23 @@ void DashboardView::addBookingRow(const QString& marketDate,
     bookingsTable->setItem(row, 2, new QTableWidgetItem(confirmationDetails));
 }
 
+void DashboardView::removeBookingRow(const QString& marketDate,
+                                          const QString& paymentStatus,
+                                          const QString& confirmationDetails)
+{
+    for (int row = 0; row < bookingsTable->rowCount(); ++row) {
+        
+        // Grab the item sitting in Column 0 (which is the Market Date column)
+        QTableWidgetItem* dateItem = bookingsTable->item(row, 0);
+
+        //  make sure the row isn't empty, then check if the text matches
+        if (dateItem != nullptr && dateItem->text() == marketDate) { 
+            bookingsTable->removeRow(row);
+            break; 
+        }
+    }
+}
+
 void DashboardView::addWaitlistRow(const QString& marketDate,
                                            int queuePosition)
 {
@@ -425,9 +457,17 @@ void DashboardView::clearDashboardData()
 
 void DashboardView::onBookStallClicked()
 {
-    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository);
+    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository, this->bookingControl);
+    marketScheduleView->setAttribute(Qt::WA_DeleteOnClose);
+
+    connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
+        this, &DashboardView::addBookingRow);
+    connect(marketScheduleView, &MarketScheduleView::cancelBooking,
+        this, &DashboardView::removeBookingRow);
+    connect(marketScheduleView, &MarketScheduleView::backRequested, 
+        this, &DashboardView::show);
     marketScheduleView->show();
-    this->close();
+    this->hide();
 }
 
 void DashboardView::onLogoutClicked()
@@ -436,7 +476,7 @@ void DashboardView::onLogoutClicked()
         sessionControl->logout();
     }
 
-    MainWindow* loginWindow = new MainWindow(sessionControl);
+    MainWindow* loginWindow = new MainWindow(sessionControl, bookingControl);
     loginWindow->show();
 
     this->close();
@@ -476,4 +516,22 @@ void DashboardView::onWaitlistOptedOut(const QString& marketDate)
         }
     }
     loadVendorNotifications();
+}
+
+void DashboardView::loadVendorBookings() {
+    if (!vendor || !dataRepository || !dataRepository->getSchedule()) {
+        return; 
+    }
+
+    QVector<MarketDate*> allDates = dataRepository->getSchedule()->getMarketDates();
+
+    for (MarketDate* date : allDates) {
+        Stall* vendorStall = date->getVendorStall(vendor->getCategory(), vendor->getBusinessName());
+        // check if the logged-in vendor owns a stall on this date
+        if (vendorStall != nullptr) {
+            QString timeString = vendorStall->getBookingTime();
+            // ff they do, add it to the table
+            addBookingRow(date->getDate(), "Pending", "Booked at: "+timeString);
+        }
+    }
 }

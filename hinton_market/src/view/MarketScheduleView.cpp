@@ -1,13 +1,27 @@
 #include "../../headers/view/MarketScheduleView.h"
+#include "../../headers/view/DashboardView.h"
+#include "../../headers/control/BookingControl.h"
+
+#include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QScrollArea>
+#include <QFrame>
+#include <QGraphicsDropShadowEffect>
+#include <QMessageBox>
+#include <iostream>
 
 MarketScheduleView::MarketScheduleView(Vendor* vendor,
                                        SessionControl* sessionControl,
                                        DataRepository* dataRepository,
+                                       BookingControl* bookingControl,
                                        QWidget *parent)
     : QWidget(parent),
       vendor(vendor),
       sessionControl(sessionControl),
       dataRepository(dataRepository),
+      bookingControl(bookingControl),
       cardsLayout(nullptr)
 {
     buildUI();
@@ -94,6 +108,8 @@ void MarketScheduleView::loadMarketDates()
 
 QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 {
+    bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
+    bool isDateAvailable = marketDate->isStallSpotsAvailable(vendor->getCategory());
     QFrame* card = new QFrame();
     card->setStyleSheet(
         "QFrame {"
@@ -132,6 +148,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     artisanLabel->setStyleSheet("font-size: 14px; color: #374151;");
 
     QLabel* bookingStatusLabel = new QLabel("Current Booking Status: Not Booked");
+
+    
     bookingStatusLabel->setStyleSheet(
         "font-size: 14px;"
         "color: #6D28D9;"
@@ -160,6 +178,25 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         "QPushButton:hover { background-color: #5B21B6; }"
         "QPushButton:pressed { background-color: #4C1D95; }"
     );
+    if (isBooked) {
+        bookingStatusLabel->setText("Current Booking Status: Booked");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
+        
+        bookButton->setText("Cancel");
+        bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
+    
+    } else if (!isDateAvailable) {
+        bookingStatusLabel->setText("Current Booking Status: Full");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
+        
+        bookButton->setText("Full");
+        bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
+    }
+    else {
+        // Set the standard "Not Booked" state
+        bookingStatusLabel->setText("Current Booking Status: Not Booked");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;");
+    }
 
     // ---- Waitlist button - starts as "Join Waitlist" -----
     QPushButton* waitlistButton = new QPushButton("Join Waitlist");
@@ -271,10 +308,68 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     });
 
     connect(bookButton, &QPushButton::clicked, this, [=]() {
-        BookingScreen* bookingScreen = new BookingScreen();
-        bookingScreen->setBookingContext(vendor, marketDate);
-        bookingScreen->show();
-        this->close();
+
+        if (vendor == nullptr || marketDate == nullptr) {
+            QMessageBox::critical(this, "Error", "Missing user or date information.");
+            return;
+        }
+
+        bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
+       
+        if (isBooked) {
+            //cancel logic
+            int cancelStatus = (int)this->bookingControl->cancelStall(*vendor, *marketDate); 
+
+            if (cancelStatus == 0) { // Success
+                QMessageBox::information(this, "Cancelled", "Your stall booking has been cancelled.");
+                
+                // Flip UI back to Bookable State
+                bookingStatusLabel->setText("Current Booking Status: Not Booked");
+                bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;"); 
+                
+                bookButton->setText("Book Stall");
+                bookButton->setStyleSheet(
+                    "background-color: #6D28D9; color: white; border-radius: 10px; font-weight: bold;"
+                );
+
+                //  UPDATE STALL COUNT LABELS 
+                foodLabel->setText("Food Stalls Available: " + QString::number(marketDate->getFoodSpotsAvailable()));
+                artisanLabel->setText("Artisan Stalls Available: " + QString::number(marketDate->getArtisanSpotsAvailable()));
+                
+                emit cancelBooking(marketDate->getDate(), "Pending", "random details?");
+            } else {
+                QMessageBox::critical(this, "Error", "Could not cancel the booking.");
+            }
+        } else if (!isDateAvailable) {
+            //join waitlist
+            std::cout<<"join waitlist"<<std::endl;
+        } else {
+            //booking logic
+            int status = (int)this->bookingControl->bookStall(*vendor, *marketDate); 
+
+            if (status == 0) { // SUCCESS
+                // Pop up success alert
+                QMessageBox::information(this, "Success", "Your stall was successfully booked!");
+                
+                // Update the card UI so they know they booked it
+                bookingStatusLabel->setText("Current Booking Status: Booked");
+                bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;"); // Green text
+                
+                bookButton->setText("Cancel");
+                bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
+
+                QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
+                emit bookingSuccessful(marketDate->getDate(), "Pending", "Booked at: " + timeString);
+
+            } else if (status == 1) { // STALLS_ARE_FULL
+                QMessageBox::warning(this, "Booking Failed", "Sorry, no stalls of your category are available on this date.");
+            } else if (status == 2) { // BAD_DOCUMENTATION
+                QMessageBox::warning(this, "Booking Failed", "Your compliance documentation is incomplete or expired.");
+            } else {
+                QMessageBox::critical(this, "Error", "An unknown error occurred while booking.");
+            }
+        }
+
     });
 
     buttonLayout->addWidget(bookButton);
@@ -300,5 +395,8 @@ void MarketScheduleView::onBackToDashboardClicked()
             dashboardView, &DashboardView::onWaitlistOptedOut);
 
     dashboardView->show();
+    // DashboardView* dashboardView = new DashboardView(vendor, sessionControl, dataRepository);
+    emit backRequested();
+    // dashboardView->show();
     this->close();
 }

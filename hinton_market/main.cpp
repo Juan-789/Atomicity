@@ -7,6 +7,7 @@
 #include "headers/repository/InMemoryRepositoryImplementor.h"
 #include "headers/repository/DataRepository.h"
 #include "headers/control/SessionControl.h"
+#include "headers/control/BookingControl.h"
 
 int main(int argc, char *argv[])
 {
@@ -26,11 +27,13 @@ int main(int argc, char *argv[])
     DataRepository* dataRepository = new DataRepository(implementor);
     SessionControl* sessionControl = new SessionControl(dataRepository);
 
-    MainWindow w(sessionControl);
+    BookingControl* bookingControl = new BookingControl();
+    MainWindow w(sessionControl, bookingControl);
     w.show();
 
     int result = a.exec();
 
+    delete bookingControl;
     delete sessionControl;
     delete dataRepository;
 

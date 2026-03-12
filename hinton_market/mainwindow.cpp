@@ -10,10 +10,11 @@
 #include <QSpacerItem>
 #include <QGraphicsDropShadowEffect>
 
-MainWindow::MainWindow(SessionControl* sessionControl, QWidget *parent)
+MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , sessionControl(sessionControl)
+    , bookingControl(bookingControl)
     , dashboardView(nullptr)
 {
     ui->setupUi(this);
@@ -210,7 +211,7 @@ void MainWindow::onEnterClicked()
         return;
     }
 
-    dashboardView = new DashboardView(sessionControl->getCurrentVendor(), sessionControl, sessionControl->getDataRepository());
+    dashboardView = new DashboardView(sessionControl->getCurrentVendor(), sessionControl, sessionControl->getDataRepository(), this->bookingControl);
     dashboardView->show();
     this->hide();
 }
