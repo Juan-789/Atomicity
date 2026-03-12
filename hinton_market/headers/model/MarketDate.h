@@ -23,6 +23,7 @@ public:
     void incrementFoodStalls();
     void incrementArtisanStalls();
     bool isVendorBooked(VendorCategory category, const QString& vendorName); //slow could be faster on storing the vendor and checking if the date there
+    Stall* getVendorStall(VendorCategory category, const QString& vendorName); //slow could be faster on storing the vendor and checking if the date there
 
     const QVector<Stall*>& getFoodStalls() const;
     const QVector<Stall*>& getArtisanStalls() const;

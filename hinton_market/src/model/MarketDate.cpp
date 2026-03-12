@@ -118,3 +118,21 @@ bool MarketDate::removeArtisanStall(Stall* stall) {
     incrementArtisanStalls();
     return true;
 }
+
+Stall* MarketDate::getVendorStall(VendorCategory category, const QString& vendorName) {
+    if (category == VendorCategory::Artisan) {
+        for (Stall* stall : artisanStalls) {
+            if (stall->getVendor() == vendorName) {
+                return stall; // Found it! Return the actual object.
+            }
+        }
+    } 
+    else if (category == VendorCategory::Food) {
+        for (Stall* stall : foodStalls) {
+            if (stall->getVendor() == vendorName) {
+                return stall; 
+            }
+        }
+    }
+    return nullptr; // Not found
+}

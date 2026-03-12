@@ -63,6 +63,8 @@ public:
 
     void clearDashboardData();
 
+    void loadVendorBookings();
+
 private slots:
     void onBookStallClicked();
     void onLogoutClicked();

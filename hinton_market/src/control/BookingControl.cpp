@@ -1,5 +1,5 @@
 #include "./../../headers/control/BookingControl.h"
-
+#include <QDateTime>
 
     //i should extract from the db the availability for the stalls
     //need to check if the availability of stalls is and other edge cases
@@ -15,9 +15,11 @@ int BookingControl::bookStall(Vendor &vendor, MarketDate &marketDate){ //the per
     if (!vendor.isComplianceGood()){ // could make the above if into an or
         return -1;
     }
+
+    QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
     //make a stall entity,
                                 //not sure if this a reference tho
-    Stall* s = new Stall(vendor.getBusinessName(), vendor.getCategory());
+    Stall* s = new Stall(vendor.getBusinessName(), vendor.getCategory(), timeString);
     if (vendor.getCategory() == VendorCategory::Food) {
         marketDate.addFoodStall(s); //addStall should be
     } else {

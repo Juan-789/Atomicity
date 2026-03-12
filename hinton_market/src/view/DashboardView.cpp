@@ -19,7 +19,10 @@ DashboardView::DashboardView(Vendor* vendor,
 
     loadVendorNotifications();
     // --- temporary test waitlistControl - TO BE DELETED -----
-   testWaitlistControl = new WaitlistControl();
+
+    loadVendorBookings();
+
+    testWaitlistControl = new WaitlistControl();
 
    QList<MarketDate*> dummyDates;
 
@@ -626,4 +629,22 @@ void DashboardView::onWaitlistButtonClicked()
     }
 
     loadVendorNotifications();
+}
+
+void DashboardView::loadVendorBookings() {
+    if (!vendor || !dataRepository || !dataRepository->getSchedule()) {
+        return; 
+    }
+
+    QVector<MarketDate*> allDates = dataRepository->getSchedule()->getMarketDates();
+
+    for (MarketDate* date : allDates) {
+        Stall* vendorStall = date->getVendorStall(vendor->getCategory(), vendor->getBusinessName());
+        // check if the logged-in vendor owns a stall on this date
+        if (vendorStall != nullptr) {
+            QString timeString = vendorStall->getBookingTime();
+            // ff they do, add it to the table
+            addBookingRow(date->getDate(), "Pending", "Booked at: "+timeString);
+        }
+    }
 }

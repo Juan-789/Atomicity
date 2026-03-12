@@ -207,12 +207,11 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             return;
         }
 
-        BookingControl controller;
         bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
        
         if (isBooked) {
             //cancel logic
-            int cancelStatus = (int)controller.cancelStall(*vendor, *marketDate); 
+            int cancelStatus = (int)this->bookingControl->cancelStall(*vendor, *marketDate); 
 
             if (cancelStatus == 0) { // Success
                 QMessageBox::information(this, "Cancelled", "Your stall booking has been cancelled.");
@@ -239,7 +238,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             std::cout<<"join waitlist"<<std::endl;
         } else {
             //booking logic
-            int status = (int)controller.bookStall(*vendor, *marketDate); 
+            int status = (int)this->bookingControl->bookStall(*vendor, *marketDate); 
 
             if (status == 0) { // SUCCESS
                 // Pop up success alert
