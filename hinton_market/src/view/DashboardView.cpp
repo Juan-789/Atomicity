@@ -466,6 +466,12 @@ void DashboardView::onBookStallClicked()
         this, &DashboardView::removeBookingRow);
     connect(marketScheduleView, &MarketScheduleView::backRequested, 
         this, &DashboardView::show);
+
+    connect(marketScheduleView, &MarketScheduleView::vendorJoinedWaitlist,
+        this, &DashboardView::onWaitlistJoined);
+    
+    connect(marketScheduleView, &MarketScheduleView::vendorOptedOutWaitlist,
+        this, &DashboardView::onWaitlistOptedOut);
     marketScheduleView->show();
     this->hide();
 }
