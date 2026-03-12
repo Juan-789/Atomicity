@@ -23,13 +23,13 @@ DashboardView::DashboardView(Vendor* vendor,
 
     loadVendorBookings();
 
-    testWaitlistControl = new WaitlistControl();
+    // testWaitlistControl = new WaitlistControl();
 
-   QList<MarketDate*> dummyDates;
+//    QList<MarketDate*> dummyDates;
 
-   dummyDates.append(new MarketDate("2026-05-04"));
+//    dummyDates.append(new MarketDate("2026-05-04"));
 
-   testWaitlistControl->initializeWaitlists(dummyDates);
+//    testWaitlistControl->initializeWaitlists(dummyDates);
    // --------------------------------------------------------------------------
 
 }

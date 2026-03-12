@@ -5,7 +5,6 @@
 #include "./headers/model/MarketDate.h"
 #include "./headers/control/SessionControl.h"
 #include "../../headers/view/DashboardView.h"
-#include "bookingscreen.h"
 
 #include <QLabel>
 #include <QPushButton>
