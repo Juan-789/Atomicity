@@ -383,20 +383,6 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
 void MarketScheduleView::onBackToDashboardClicked()
 {
-    DashboardView* dashboardView = new DashboardView(vendor, sessionControl, dataRepository, bookingControl);
-
-    // wire MarketScheduleView signals -> DashboardView slots
-    // when vendor joins  → dashboard adds a row
-    connect(this, &MarketScheduleView::vendorJoinedWaitlist,
-            dashboardView, &DashboardView::onWaitlistJoined);
-
-    // when vendor opts out -> dashboard removes the row
-    connect(this, &MarketScheduleView::vendorOptedOutWaitlist,
-            dashboardView, &DashboardView::onWaitlistOptedOut);
-
-    dashboardView->show();
-    // DashboardView* dashboardView = new DashboardView(vendor, sessionControl, dataRepository);
     emit backRequested();
-    // dashboardView->show();
     this->close();
 }
