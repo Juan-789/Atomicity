@@ -36,9 +36,7 @@ public slots:
     void addBookingRow(const QString& marketDate,
                        const QString& paymentStatus,
                        const QString& confirmationDetails);
-    void removeBookingRow(const QString& marketDate,
-                       const QString& paymentStatus,
-                       const QString& confirmationDetails);
+    void removeBookingRow(const QString& marketDate);
 
 public:
     explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, QWidget *parent = nullptr);

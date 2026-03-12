@@ -399,16 +399,14 @@ void DashboardView::addBookingRow(const QString& marketDate,
     bookingsTable->setItem(row, 2, new QTableWidgetItem(confirmationDetails));
 }
 
-void DashboardView::removeBookingRow(const QString& marketDate,
-                                          const QString& paymentStatus,
-                                          const QString& confirmationDetails)
+void DashboardView::removeBookingRow(const QString& marketDate)
 {
     for (int row = 0; row < bookingsTable->rowCount(); ++row) {
         
         // Grab the item sitting in Column 0 (which is the Market Date column)
         QTableWidgetItem* dateItem = bookingsTable->item(row, 0);
 
-        //  make sure the row isn't empty, then check if the text matches
+        //  make sure the row isn't empty, then check if the date matches
         if (dateItem != nullptr && dateItem->text() == marketDate) { 
             bookingsTable->removeRow(row);
             break; 
@@ -536,7 +534,7 @@ void DashboardView::loadVendorBookings() {
         // check if the logged-in vendor owns a stall on this date
         if (vendorStall != nullptr) {
             QString timeString = vendorStall->getBookingTime();
-            // ff they do, add it to the table
+            // if they do, add it to the table
             addBookingRow(date->getDate(), "Pending", "Booked at: "+timeString);
         }
     }
