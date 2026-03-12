@@ -1,10 +1,15 @@
 #include "../../headers/repository/DataRepository.h"
-#include "../../headers/model/MarketDate.h"
 
 DataRepository::DataRepository(RepositoryImplementor* implementor)
-    : implementor(implementor), schedule(new MarketSchedule()) {
+    : implementor(implementor), schedule(new MarketSchedule()), waitlistControl(nullptr) {
 
         initializeMarketSchedule();
+
+        QVector<MarketDate*> vec = schedule->getMarketDates();
+        QList<MarketDate*> list(vec.begin(), vec.end());
+
+        waitlistControl = new WaitlistControl();
+        waitlistControl->initializeWaitlists(list);
 }
 
 DataRepository::~DataRepository() {
@@ -32,4 +37,9 @@ void DataRepository::initializeMarketSchedule() {
     schedule->addMarketDate(new MarketDate("2026-05-11", numFoodStalls, numArtisanStalls));
     schedule->addMarketDate(new MarketDate("2026-05-18", numFoodStalls, numArtisanStalls));
     schedule->addMarketDate(new MarketDate("2026-05-25", numFoodStalls, numArtisanStalls));
+}
+
+
+WaitlistControl* DataRepository::getWaitlistControl() const {
+    return waitlistControl;
 }

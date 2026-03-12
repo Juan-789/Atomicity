@@ -1,13 +1,23 @@
 #ifndef MARKETSCHEDULEVIEW_H
 #define MARKETSCHEDULEVIEW_H
 
-#include <QWidget>
-#include <QVector>
-
-#include "./headers/model/Vendor.h"
 #include "./headers/repository/DataRepository.h"
 #include "./headers/model/MarketDate.h"
 #include "./headers/control/SessionControl.h"
+#include "../../headers/view/DashboardView.h"
+#include "bookingscreen.h"
+
+#include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QScrollArea>
+#include <QFrame>
+#include <QGraphicsDropShadowEffect>
+#include <QMessageBox>
+#include <QWidget>
+#include <QVector>
+
 
 class QVBoxLayout;
 class BookingControl;
@@ -23,8 +33,15 @@ public:
                                 BookingControl* bookingControl,
                                 QWidget *parent = nullptr);
 
+signals:
+    void vendorJoinedWaitlist(const QString& marketDate, int position);
+
+    // emitted when vendor opts out - dashboard listens to this
+    void vendorOptedOutWaitlist(const QString& marketDate);
+
 private slots:
     void onBackToDashboardClicked();
+    // emitted when vendor joins - dashboard listens to this
 
 private:
     void buildUI();

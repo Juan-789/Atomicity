@@ -34,13 +34,13 @@ int Waitlist::isInWaitlist(const QString& username) {
 
     // Iterators aren't integers, so we can't just return it. We need to convert that "pointer" back into an index
     // This counts how many steps are between the start of the queue and the item we found. That count is the index
-    return (it != queue.end()) ? std::distance(queue.begin(), it) + 1 : -1;
+    return (it != queue.end()) ? (*it)->getPos() : -1;
 }
 
 
 
 bool Waitlist::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
-    int vendor_pos_in_waitlist = this->getNumPlacement();
+    int vendor_pos_in_waitlist = this->getNumPlacement() + 1;
 
     // initialize smart_ptr
     std::unique_ptr<WaitlistEntry> vendor_entry(new WaitlistEntry(vendor_pos_in_waitlist, vendor, marketDate));

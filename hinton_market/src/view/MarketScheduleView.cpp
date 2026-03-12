@@ -128,6 +128,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     cardLayout->setContentsMargins(24, 20, 24, 20);
     cardLayout->setSpacing(20);
 
+    // --------- LEFT: info ----------------
     QVBoxLayout* infoLayout = new QVBoxLayout();
     infoLayout->setSpacing(8);
 
@@ -138,17 +139,14 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         "color: #111827;"
     );
 
-    QLabel* foodLabel = new QLabel("Food Stalls Available: " + QString::number(marketDate->getFoodSpotsAvailable()));
-    foodLabel->setStyleSheet(
-        "font-size: 14px;"
-        "color: #374151;"
-    );
+    QLabel* foodLabel = new QLabel("Food Stalls Available: "
+                                   + QString::number(marketDate->getFoodSpotsAvailable()));
+    foodLabel->setStyleSheet("font-size: 14px; color: #374151;");
 
-    QLabel* artisanLabel = new QLabel("Artisan Stalls Available: " + QString::number(marketDate->getArtisanSpotsAvailable()));
-    artisanLabel->setStyleSheet(
-        "font-size: 14px;"
-        "color: #374151;"
-    );
+    QLabel* artisanLabel = new QLabel("Artisan Stalls Available: "
+                                      + QString::number(marketDate->getArtisanSpotsAvailable()));
+    artisanLabel->setStyleSheet("font-size: 14px; color: #374151;");
+
     QLabel* bookingStatusLabel = new QLabel("Current Booking Status: Not Booked");
 
     
@@ -163,6 +161,10 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     infoLayout->addWidget(artisanLabel);
     infoLayout->addWidget(bookingStatusLabel);
 
+    // ------ RIGHT: button stack  -------
+    QVBoxLayout* buttonLayout = new QVBoxLayout();
+    buttonLayout->setSpacing(10);
+
     QPushButton* bookButton = new QPushButton("Book Stall");
     bookButton->setFixedSize(160, 42);
     bookButton->setStyleSheet(
@@ -173,12 +175,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         "   font-size: 14px;"
         "   font-weight: bold;"
         "}"
-        "QPushButton:hover {"
-        "   background-color: #5B21B6;"
-        "}"
-        "QPushButton:pressed {"
-        "   background-color: #4C1D95;"
-        "}"
+        "QPushButton:hover { background-color: #5B21B6; }"
+        "QPushButton:pressed { background-color: #4C1D95; }"
     );
     if (isBooked) {
         bookingStatusLabel->setText("Current Booking Status: Booked");
@@ -199,6 +197,115 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         bookingStatusLabel->setText("Current Booking Status: Not Booked");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;");
     }
+
+    // ---- Waitlist button - starts as "Join Waitlist" -----
+    QPushButton* waitlistButton = new QPushButton("Join Waitlist");
+    waitlistButton->setFixedSize(160, 42);
+
+    // helper lambdas to style the button — keeps slot clean
+    auto styleJoin = [waitlistButton]() {
+        waitlistButton->setText("Join Waitlist");
+        waitlistButton->setStyleSheet(
+            "QPushButton {"
+            "   background-color: #F87171;"   // light red
+            "   color: white;"
+            "   border-radius: 10px;"
+            "   font-size: 14px;"
+            "   font-weight: bold;"
+            "}"
+            "QPushButton:hover { background-color: #FCA5A5; }"   // lighter red
+            "QPushButton:pressed { background-color: #FCA5A5; }"
+        );
+    };
+
+    auto styleOptOut = [waitlistButton]() {
+        waitlistButton->setText("Opt Out of Waitlist");
+        waitlistButton->setStyleSheet(
+            "QPushButton {"
+            "   background-color: #DC2626;"   // red
+            "   color: white;"
+            "   border-radius: 10px;"
+            "   font-size: 14px;"
+            "   font-weight: bold;"
+            "}"
+            "QPushButton:hover { background-color: #B91C1C; }"
+            "QPushButton:pressed { background-color: #991B1B; }"
+        );
+    };
+
+    // apply initial style
+    styleJoin();
+
+    // ======= state flag captured per card ==========
+
+    // bool* so the lambda can mutate it across calls
+    WaitlistControl* wlControl = dataRepository->getWaitlistControl();
+
+    // on login, this helps keep track in which state the join/opt-out waitlist button should be
+    int existingPosition = wlControl->getPosition(vendor, marketDate);
+    bool* isInWaitlist = new bool(existingPosition != -1);
+
+    if (*isInWaitlist) {
+        styleOptOut();
+    } else {
+        styleJoin();
+    }
+
+    connect(waitlistButton, &QPushButton::clicked, this, [=]() {
+        if (!*isInWaitlist) {
+            // ---JOIN ---
+            bool added = wlControl->addToWaitlist(vendor, marketDate);
+
+            if (!added) {
+                // already on waitlist - show dialogue box
+                QMessageBox::information(
+                    this,
+                    "Already on Waitlist",
+                    "You are already on the waitlist for " + marketDate->getDate() + "."
+                );
+                return;
+            }
+
+            int position = wlControl->getPosition(vendor, marketDate);
+
+            vendor->addNotification(new Notification(
+                "You joined the waitlist for " + marketDate->getDate()
+                + " — position " + QString::number(position),
+                NotificationCategory::System
+            ));
+
+            // tell dashboard to add the row
+            emit vendorJoinedWaitlist(marketDate->getDate(), position);
+
+            *isInWaitlist = true;
+            styleOptOut();
+
+        } else {
+            // ---- OPT OUT ----
+            int result = wlControl->optOutOfWaitlist(vendor, marketDate);
+
+            if (result == -1) {
+                // failed - show dialogue box
+                QMessageBox::warning(
+                    this,
+                    "Opt Out Failed",
+                    "Could not opt out of waitlist for " + marketDate->getDate() + "."
+                );
+                return;
+            }
+
+            vendor->addNotification(new Notification(
+                "You opted out of the waitlist for " + marketDate->getDate(),
+                NotificationCategory::System
+            ));
+
+            // tell dashboard to remove the row ✅
+            emit vendorOptedOutWaitlist(marketDate->getDate());
+
+            *isInWaitlist = false;
+            styleJoin();
+        }
+    });
 
     connect(bookButton, &QPushButton::clicked, this, [=]() {
 
@@ -265,14 +372,29 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
     });
 
+    buttonLayout->addWidget(bookButton);
+    buttonLayout->addWidget(waitlistButton);
+
     cardLayout->addLayout(infoLayout, 1);
-    cardLayout->addWidget(bookButton, 0, Qt::AlignCenter);
+    cardLayout->addLayout(buttonLayout, 0);
 
     return card;
 }
 
 void MarketScheduleView::onBackToDashboardClicked()
 {
+    DashboardView* dashboardView = new DashboardView(vendor, sessionControl, dataRepository);
+
+    // wire MarketScheduleView signals -> DashboardView slots
+    // when vendor joins  → dashboard adds a row
+    connect(this, &MarketScheduleView::vendorJoinedWaitlist,
+            dashboardView, &DashboardView::onWaitlistJoined);
+
+    // when vendor opts out -> dashboard removes the row
+    connect(this, &MarketScheduleView::vendorOptedOutWaitlist,
+            dashboardView, &DashboardView::onWaitlistOptedOut);
+
+    dashboardView->show();
     // DashboardView* dashboardView = new DashboardView(vendor, sessionControl, dataRepository);
     emit backRequested();
     // dashboardView->show();

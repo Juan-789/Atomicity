@@ -17,8 +17,8 @@ WaitlistControl::~WaitlistControl() {
  */
 void WaitlistControl::initializeWaitlists(const QList<MarketDate*>& dates) {
     for (MarketDate* date : dates) {
-        waitlists.append(new Waitlist(VendorCategory::Food, date));    // ← enum
-        waitlists.append(new Waitlist(VendorCategory::Artisan, date)); // ← enum
+        waitlists.append(new Waitlist(VendorCategory::Food, date));
+        waitlists.append(new Waitlist(VendorCategory::Artisan, date));
     }
 }
 
