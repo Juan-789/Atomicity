@@ -544,7 +544,7 @@ void DashboardView::loadVendorBookings() {
         if (vendorStall != nullptr) {
             QString timeString = vendorStall->getBookingTime();
             // if they do, add it to the table
-            addBookingRow(date->getDate(), "Pending", "Booked at: "+timeString);
+            addBookingRow(date->getDate(), "Accepted", "Booked at: "+timeString);
         }
     }
 }
