@@ -462,10 +462,25 @@ void DashboardView::onBookStallClicked()
 
     connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
         this, &DashboardView::addBookingRow);
+    // connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
+    //     this, &DashboardView::loadVendorNotifications);
+    
     connect(marketScheduleView, &MarketScheduleView::cancelBooking,
         this, &DashboardView::removeBookingRow);
+    // connect(marketScheduleView, &MarketScheduleView::cancelBooking, 
+    //     this, &DashboardView::loadVendorNotifications);
+    
     connect(marketScheduleView, &MarketScheduleView::backRequested, 
         this, &DashboardView::show);
+    connect(marketScheduleView, &MarketScheduleView::backRequested, 
+        this, &DashboardView::loadVendorNotifications);
+
+    connect(marketScheduleView, &MarketScheduleView::vendorJoinedWaitlist,
+        this, &DashboardView::onWaitlistJoined);
+    connect(marketScheduleView, &MarketScheduleView::vendorOptedOutWaitlist,
+        this, &DashboardView::onWaitlistOptedOut);
+    
+    
     marketScheduleView->show();
     this->hide();
 }
