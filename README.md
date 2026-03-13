@@ -114,14 +114,13 @@ Following the successful deployment of the Hintonville Library Information and B
 
 *Raphael Checklist:*
 - [x] implemented waitlist required entities (Vendor, MarketDate, WaitlistEntry, Waitlist)
-- [ ] WaitlistView implemented
 - [x] WaitlistControl adds vendors to queue
-- [ ] FIFO ordering maintained correctly
-- [ ] Queue position calculated and displayed
+- [x] FIFO ordering maintained correctly
+- [x] Queue position calculated and displayed
 - [x] Waitlist organized by category AND week (8 possible queues)
 - [ ] WaitlistNotificationNotice displays when stall available
 - [ ] Cancel waitlist placement works
-- [ ] Remaining vendors' positions updated after removal
+- [x] Remaining vendors' positions updated after removal
 
 *Fargol Checklist:*
 - [ ] DashboardView implemented
