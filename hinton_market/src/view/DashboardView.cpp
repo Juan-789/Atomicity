@@ -535,14 +535,21 @@ void DashboardView::onBookStallClicked()
 
     connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
         this, &DashboardView::addBookingRow);
+    // connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
+    //     this, &DashboardView::loadVendorNotifications);
+    
     connect(marketScheduleView, &MarketScheduleView::cancelBooking,
         this, &DashboardView::removeBookingRow);
+    // connect(marketScheduleView, &MarketScheduleView::cancelBooking, 
+    //     this, &DashboardView::loadVendorNotifications);
+    
     connect(marketScheduleView, &MarketScheduleView::backRequested, 
         this, &DashboardView::show);
+    connect(marketScheduleView, &MarketScheduleView::backRequested, 
+        this, &DashboardView::loadVendorNotifications);
 
     connect(marketScheduleView, &MarketScheduleView::vendorJoinedWaitlist,
         this, &DashboardView::onWaitlistJoined);
-    
     connect(marketScheduleView, &MarketScheduleView::vendorOptedOutWaitlist,
         this, &DashboardView::onWaitlistOptedOut);
     marketScheduleView->showMaximized();
@@ -610,7 +617,7 @@ void DashboardView::loadVendorBookings() {
         if (vendorStall != nullptr) {
             QString timeString = vendorStall->getBookingTime();
             // if they do, add it to the table
-            addBookingRow(date->getDate(), "Pending", "Booked at: "+timeString);
+            addBookingRow(date->getDate(), "Accepted", "Booked at: "+timeString);
         }
     }
 }

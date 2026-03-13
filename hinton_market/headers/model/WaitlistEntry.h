@@ -13,6 +13,7 @@ public:
     void setPos(int newPos);
     Vendor* getVendor() const;
     const MarketDate* getMarketDate() const;
+    Vendor* getFirst();
 
 private:
     int pos; // position in the queue

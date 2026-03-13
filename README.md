@@ -102,15 +102,15 @@ Following the successful deployment of the Hintonville Library Information and B
 - [ ] MarketScheduleControl retrieves data from DataRepository
 
 *Juan Checklist:*
-- [ ] StallBookingView implemented
-- [ ] BookingControl creates bookings correctly
-- [ ] Stall availability updated after booking
+- [x] StallBookingView implemented
+- [x] BookingControl creates bookings correctly
+- [x] Stall availability updated after booking
 - [ ] "One booking at a time" rule enforced
-- [ ] Capacity limits enforced (2 Food, 2 Artisan per date)
-- [ ] BookingConfirmationNotice displays after successful booking
-- [ ] CancellationView implemented
-- [ ] CancellationControl removes bookings correctly
-- [ ] Cancellation triggers waitlist notification (integration)
+- [x] Capacity limits enforced (2 Food, 2 Artisan per date)
+- [x] BookingConfirmationNotice displays after successful booking
+- [x] CancellationView implemented
+- [x] CancellationControl removes bookings correctly
+- [x] Cancellation triggers waitlist notification (integration)
 
 *Raphael Checklist:*
 - [x] implemented waitlist required entities (Vendor, MarketDate, WaitlistEntry, Waitlist)

@@ -20,6 +20,13 @@ int Waitlist::getNumPlacement() const {
     return queue.size();
 }
 
+Vendor* Waitlist::getFirst(){
+    if (!queue.empty()) {
+        Vendor* firstVendor = queue.front()->getVendor();
+        return firstVendor;
+    }
+    return nullptr;
+}
 
 /**
  * @brief Waitlist::isInWaitlist : Checks if a user is placed in the waitlist

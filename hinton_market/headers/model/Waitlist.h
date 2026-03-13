@@ -16,6 +16,7 @@ public:
     int isInWaitlist(const QString& username);  // returns position in array, else return -1
     bool addToWaitlist(Vendor* vendor, MarketDate* marketDate);
     int optOutOfWaitlist(const Vendor* vendor);
+    Vendor* getFirst();
 
 private:
     VendorCategory category;

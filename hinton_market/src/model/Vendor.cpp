@@ -32,7 +32,7 @@ ComplianceDocument* Vendor::getCompliance() const {
 }
 
 bool Vendor::isComplianceGood() {
-    return true;
+    return !getCompliance()->isExpired();
 }
 
 
