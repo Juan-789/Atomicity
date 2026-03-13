@@ -27,6 +27,9 @@
 #include <QString>
 #include <QDate>
 #include <QDateTime>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QRect>
 
 class DashboardView : public QWidget
 {

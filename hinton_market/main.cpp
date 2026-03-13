@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
 
     BookingControl* bookingControl = new BookingControl();
     MainWindow w(sessionControl, bookingControl);
-    w.show();
+    w.showMaximized();
 
     int result = a.exec();
 

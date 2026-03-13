@@ -9,6 +9,9 @@
 #include <QFrame>
 #include <QSpacerItem>
 #include <QGraphicsDropShadowEffect>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QRect>
 
 MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, QWidget *parent)
     : QMainWindow(parent)
@@ -20,8 +23,6 @@ MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingCo
     ui->setupUi(this);
 
     setWindowTitle("Hinton Farmers Market");
-    setMinimumSize(900, 600);
-    setFixedSize(900, 600);
 
     QWidget* root = new QWidget(this);
     root->setStyleSheet("background-color: #F5F3FF;");
@@ -188,6 +189,7 @@ MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingCo
 
     rootLayout->addWidget(leftPanel);
     rootLayout->addWidget(rightPanel, 1);
+
 }
 
 MainWindow::~MainWindow()
@@ -212,6 +214,6 @@ void MainWindow::onEnterClicked()
     }
 
     dashboardView = new DashboardView(sessionControl->getCurrentVendor(), sessionControl, sessionControl->getDataRepository(), this->bookingControl);
-    dashboardView->show();
+    dashboardView->showMaximized();
     this->hide();
 }
