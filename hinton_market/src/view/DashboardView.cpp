@@ -18,6 +18,13 @@ DashboardView::DashboardView(Vendor* vendor,
     clearDashboardData();
 
     loadCompliance();
+
+    QScreen* screen = QGuiApplication::primaryScreen();
+    if (screen) {
+        QRect screenGeometry = screen->availableGeometry();
+        move(screenGeometry.center() - rect().center());
+    }
+
     loadVendorNotifications();
     loadWaitlistPositions();
 
@@ -46,7 +53,6 @@ QString DashboardView::categoryToString() const
 void DashboardView::buildUI()
 {
     setWindowTitle("Vendor Dashboard");
-    resize(1100, 750);
 
     QHBoxLayout* rootLayout = new QHBoxLayout(this);
     rootLayout->setContentsMargins(0, 0, 0, 0);
@@ -446,16 +452,14 @@ void DashboardView::addBookingRow(const QString& marketDate,
     bookingsTable->setItem(row, 2, new QTableWidgetItem(confirmationDetails));
 }
 
-void DashboardView::removeBookingRow(const QString& marketDate,
-                                          const QString& paymentStatus,
-                                          const QString& confirmationDetails)
+void DashboardView::removeBookingRow(const QString& marketDate)
 {
     for (int row = 0; row < bookingsTable->rowCount(); ++row) {
         
         // Grab the item sitting in Column 0 (which is the Market Date column)
         QTableWidgetItem* dateItem = bookingsTable->item(row, 0);
 
-        //  make sure the row isn't empty, then check if the text matches
+        //  make sure the row isn't empty, then check if the date matches
         if (dateItem != nullptr && dateItem->text() == marketDate) { 
             bookingsTable->removeRow(row);
             break; 
@@ -535,7 +539,13 @@ void DashboardView::onBookStallClicked()
         this, &DashboardView::removeBookingRow);
     connect(marketScheduleView, &MarketScheduleView::backRequested, 
         this, &DashboardView::show);
-    marketScheduleView->show();
+
+    connect(marketScheduleView, &MarketScheduleView::vendorJoinedWaitlist,
+        this, &DashboardView::onWaitlistJoined);
+    
+    connect(marketScheduleView, &MarketScheduleView::vendorOptedOutWaitlist,
+        this, &DashboardView::onWaitlistOptedOut);
+    marketScheduleView->showMaximized();
     this->hide();
 }
 
@@ -546,7 +556,7 @@ void DashboardView::onLogoutClicked()
     }
 
     MainWindow* loginWindow = new MainWindow(sessionControl, bookingControl);
-    loginWindow->show();
+    loginWindow->showMaximized();
 
     this->close();
 }
@@ -599,7 +609,7 @@ void DashboardView::loadVendorBookings() {
         // check if the logged-in vendor owns a stall on this date
         if (vendorStall != nullptr) {
             QString timeString = vendorStall->getBookingTime();
-            // ff they do, add it to the table
+            // if they do, add it to the table
             addBookingRow(date->getDate(), "Pending", "Booked at: "+timeString);
         }
     }
