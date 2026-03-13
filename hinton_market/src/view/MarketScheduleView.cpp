@@ -374,10 +374,10 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 emit bookingSuccessful(marketDate->getDate(), "Accepted", "Booked at: " + timeString);
                 
 
-            } else if (status == 1) { // STALLS_ARE_FULL
-                QMessageBox::warning(this, "Booking Failed", "Sorry, no stalls of your category are available on this date.");
-            } else if (status == 2) { // BAD_DOCUMENTATION
+            } else if (status == -1) { // compliance documents
                 QMessageBox::warning(this, "Booking Failed", "Your compliance documentation is incomplete or expired.");
+            } else if (status == -2) { // fulll
+                QMessageBox::warning(this, "Booking Failed", "Sorry, no stalls of your category are available on this date.");
             } else {
                 QMessageBox::critical(this, "Error", "An unknown error occurred while booking.");
             }
