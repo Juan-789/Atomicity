@@ -17,6 +17,12 @@ DashboardView::DashboardView(Vendor* vendor,
     refreshVendorInfo();
     clearDashboardData();
 
+    QScreen* screen = QGuiApplication::primaryScreen();
+    if (screen) {
+        QRect screenGeometry = screen->availableGeometry();
+        move(screenGeometry.center() - rect().center());
+    }
+
     loadVendorNotifications();
     loadWaitlistPositions();
     // --- temporary test waitlistControl - TO BE DELETED -----
@@ -54,7 +60,6 @@ QString DashboardView::categoryToString() const
 void DashboardView::buildUI()
 {
     setWindowTitle("Vendor Dashboard");
-    resize(1100, 750);
 
     QHBoxLayout* rootLayout = new QHBoxLayout(this);
     rootLayout->setContentsMargins(0, 0, 0, 0);
@@ -470,7 +475,7 @@ void DashboardView::onBookStallClicked()
     
     connect(marketScheduleView, &MarketScheduleView::vendorOptedOutWaitlist,
         this, &DashboardView::onWaitlistOptedOut);
-    marketScheduleView->show();
+    marketScheduleView->showMaximized();
     this->hide();
 }
 
@@ -481,7 +486,7 @@ void DashboardView::onLogoutClicked()
     }
 
     MainWindow* loginWindow = new MainWindow(sessionControl, bookingControl);
-    loginWindow->show();
+    loginWindow->showMaximized();
 
     this->close();
 }
