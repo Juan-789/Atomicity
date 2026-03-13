@@ -11,6 +11,9 @@
 #include <QGraphicsDropShadowEffect>
 #include <QMessageBox>
 #include <iostream>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QRect>
 
 MarketScheduleView::MarketScheduleView(Vendor* vendor,
                                        SessionControl* sessionControl,
@@ -31,7 +34,6 @@ MarketScheduleView::MarketScheduleView(Vendor* vendor,
 void MarketScheduleView::buildUI()
 {
     setWindowTitle("Browse Market Dates");
-    setMinimumSize(900, 600);
     setStyleSheet("background-color: #F5F3FF;");
 
     QVBoxLayout* rootLayout = new QVBoxLayout(this);

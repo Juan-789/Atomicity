@@ -27,6 +27,9 @@
 #include <QString>
 #include <QDate>
 #include <QDateTime>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QRect>
 
 class DashboardView : public QWidget
 {
@@ -68,6 +71,7 @@ public slots:
     void onWaitlistJoined(const QString& marketDate, int position);
     void onWaitlistOptedOut(const QString& marketDate);
     void loadVendorBookings();
+    void loadCompliance();
 
 private slots:
     void onBookStallClicked();
