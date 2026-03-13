@@ -1,17 +1,17 @@
 #include "./headers/model/ComplianceDocument.h"
 
-ComplianceDocument::ComplianceDocument(const QString& type,
+ComplianceDocument::ComplianceDocument(VendorCategory complianceType,
                                        const QString& documentNumber,
                                        const QString& details,
-                                       const QDate& expiryDate)
-    : type(type),
+                                       const QString expiryDate)
+    : complianceType(complianceType),
       documentNumber(documentNumber),
       details(details),
       expiryDate(expiryDate)
 {}
 
 QString ComplianceDocument::getType() const {
-    return type;
+    return this->categoryToString();
 }
 
 QString ComplianceDocument::getDocumentNumber() const {
@@ -22,10 +22,11 @@ QString ComplianceDocument::getDetails() const {
     return details;
 }
 
-QDate ComplianceDocument::getExpiryDate() const {
+QString ComplianceDocument::getExpiryDate() const {
     return expiryDate;
 }
 
 bool ComplianceDocument::isExpired() const {
-    return expiryDate < QDate::currentDate();
+    QDate expiry = QDate::fromString(expiryDate, "yyyy-MM-dd");
+    return expiry < QDate::currentDate();
 }

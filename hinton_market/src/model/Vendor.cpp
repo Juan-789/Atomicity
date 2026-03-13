@@ -7,7 +7,7 @@ Vendor::Vendor(const QString& name,
                const QString& businessName,
                const QString& mailingAddress,
                VendorCategory category,
-               ComplianceDocumentation* compliance)
+               ComplianceDocument* compliance)
     : User(name, username, phone, email),
       businessName(businessName),
       mailingAddress(mailingAddress),
@@ -27,7 +27,7 @@ VendorCategory Vendor::getCategory() const {
     return category;
 }
 
-ComplianceDocumentation* Vendor::getCompliance() const {
+ComplianceDocument* Vendor::getCompliance() const {
     return compliance;
 }
 

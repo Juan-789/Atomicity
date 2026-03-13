@@ -70,6 +70,7 @@ public slots:
     void onWaitlistJoined(const QString& marketDate, int position);
     void onWaitlistOptedOut(const QString& marketDate);
     void loadVendorBookings();
+    void loadCompliance();
 
 private slots:
     void onBookStallClicked();

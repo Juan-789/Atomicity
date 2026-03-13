@@ -17,20 +17,12 @@ DashboardView::DashboardView(Vendor* vendor,
     refreshVendorInfo();
     clearDashboardData();
 
+    loadCompliance();
     loadVendorNotifications();
     loadWaitlistPositions();
-    // --- temporary test waitlistControl - TO BE DELETED -----
 
     loadVendorBookings();
 
-    // testWaitlistControl = new WaitlistControl();
-
-//    QList<MarketDate*> dummyDates;
-
-//    dummyDates.append(new MarketDate("2026-05-04"));
-
-//    testWaitlistControl->initializeWaitlists(dummyDates);
-   // --------------------------------------------------------------------------
 
 }
 
@@ -153,7 +145,6 @@ void DashboardView::buildUI()
     leftLayout->addWidget(logoutButton);
     leftLayout->addStretch();
 
-    // =================== RIGHT CONTENT ====================
     QWidget* rightPanel = new QWidget(this);
     rightPanel->setStyleSheet("background-color: #F5F3FF;");
 
@@ -285,9 +276,23 @@ void DashboardView::buildUI()
     );
     styleTable(complianceTable);
 
+    auto adjustComplianceHeight = [this]() {
+        int height = complianceTable->horizontalHeader()->height() + 10;
+
+        for (int i = 0; i < complianceTable->rowCount(); ++i) {
+            height += complianceTable->rowHeight(i);
+        }
+
+        complianceTable->setMinimumHeight(height);
+    };
+
+    connect(complianceTable->model(), &QAbstractItemModel::rowsInserted, this, adjustComplianceHeight);
+    connect(complianceTable->model(), &QAbstractItemModel::rowsRemoved, this, adjustComplianceHeight);
+
     complianceLayout->addWidget(complianceTable);
     complianceBox->setLayout(complianceLayout);
     mainLayout->addWidget(complianceBox);
+
 
     // Bookings
     QGroupBox* bookingsBox = new QGroupBox("Upcoming Stall Bookings");
@@ -296,7 +301,24 @@ void DashboardView::buildUI()
     QVBoxLayout* bookingsLayout = new QVBoxLayout();
 
     bookingsTable = new QTableWidget();
+    //bookingsTable->setMinimumHeight(100);
+
+    auto adjustHeight = [this]() {
+        int height = bookingsTable->horizontalHeader()->height() + 10;
+
+        for (int i = 0; i < bookingsTable->rowCount(); ++i) {
+            height += bookingsTable->rowHeight(i);
+        }
+
+        bookingsTable->setMinimumHeight(height);
+    };
+
+    connect(bookingsTable->model(), &QAbstractItemModel::rowsInserted, this, adjustHeight);
+    connect(bookingsTable->model(), &QAbstractItemModel::rowsRemoved, this, adjustHeight);
+
     bookingsTable->setColumnCount(3);
+    bookingsTable->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+    bookingsTable->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     bookingsTable->setHorizontalHeaderLabels(
         QStringList() << "Market Date"
                       << "Payment Status"
@@ -304,9 +326,9 @@ void DashboardView::buildUI()
     );
     styleTable(bookingsTable);
 
-    bookingsLayout->addWidget(bookingsTable);
+    bookingsLayout->addWidget(bookingsTable, 1);
     bookingsBox->setLayout(bookingsLayout);
-    mainLayout->addWidget(bookingsBox);
+    mainLayout->addWidget(bookingsBox, 1);
 
     // Waitlist
     QGroupBox* waitlistBox = new QGroupBox("Current Waitlist Positions");
@@ -322,6 +344,19 @@ void DashboardView::buildUI()
     );
     styleTable(waitlistTable);
 
+    auto adjustWaitlistHeight = [this]() {
+        int height = waitlistTable->horizontalHeader()->height() + 10;
+
+        for (int i = 0; i < waitlistTable->rowCount(); ++i) {
+            height += waitlistTable->rowHeight(i);
+        }
+
+        waitlistTable->setMinimumHeight(height);
+    };
+
+    connect(waitlistTable->model(), &QAbstractItemModel::rowsInserted, this, adjustWaitlistHeight);
+    connect(waitlistTable->model(), &QAbstractItemModel::rowsRemoved, this, adjustWaitlistHeight);
+
     waitlistLayout->addWidget(waitlistTable);
     waitlistBox->setLayout(waitlistLayout);
     mainLayout->addWidget(waitlistBox);
@@ -333,6 +368,18 @@ void DashboardView::buildUI()
     QVBoxLayout* notificationsLayout = new QVBoxLayout();
 
     notificationsList = new QListWidget();
+    auto adjustNotificationsHeight = [this]() {
+        int height = 10;
+
+        for (int i = 0; i < notificationsList->count(); ++i) {
+            height += notificationsList->sizeHintForRow(i);
+        }
+
+        notificationsList->setMinimumHeight(height + 10);
+    };
+
+    connect(notificationsList->model(), &QAbstractItemModel::rowsInserted, this, adjustNotificationsHeight);
+    connect(notificationsList->model(), &QAbstractItemModel::rowsRemoved, this, adjustNotificationsHeight);
     notificationsList->setStyleSheet(
         "QListWidget {"
         "   border: none;"
@@ -453,6 +500,28 @@ void DashboardView::clearDashboardData()
     bookingsTable->setRowCount(0);
     waitlistTable->setRowCount(0);
     notificationsList->clear();
+}
+
+void DashboardView::loadCompliance()
+{
+    if (!vendor) return;
+
+    complianceTable->setRowCount(0);
+
+    ComplianceDocument* doc = vendor->getCompliance();
+
+    if (!doc) return;
+
+    QDate expiry = QDate::fromString(doc->getExpiryDate(), "yyyy-MM-dd");
+    QString status = doc->isExpired() ? "Expired" : "Valid";
+
+    addComplianceDocumentRow(
+        doc->getType(),
+        doc->getDocumentNumber(),
+        doc->getDetails(),
+        expiry,
+        status
+    );
 }
 
 void DashboardView::onBookStallClicked()
