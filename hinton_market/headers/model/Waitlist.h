@@ -5,26 +5,33 @@
 #include <memory>
 #include <queue>
 
-class Waitlist {
+#include <QList>
 
+#include "WaitlistEntry.h"
+#include "Vendor.h"
+#include "MarketDate.h"
+
+
+class DataRepository;
+
+class WaitlistControl {
 public:
-    Waitlist(VendorCategory category, MarketDate* marketDate);
+    explicit WaitlistControl(DataRepository* repo);
 
-    VendorCategory getCategory() const;
-    const MarketDate* getMarketDate() const;
-    int getNumPlacement() const; // number of people in the waitlist
-    int isInWaitlist(const QString& username);  // returns position in array, else return -1
     bool addToWaitlist(Vendor* vendor, MarketDate* marketDate);
-    int optOutOfWaitlist(const Vendor* vendor);
-    Vendor* getFirst();
+    int  optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate);
+
+    // 1-based position, -1 if not in waitlist
+    int  getPosition(Vendor* vendor, MarketDate* marketDate);
+
+    // for dashboards/admin screens if needed
+    QList<WaitlistEntry> getWaitlistForDate(const QString& marketDate, VendorCategory category) const;
+    QList<WaitlistEntry> getWaitlistForVendor(const QString& vendorUsername) const;
 
 private:
-    VendorCategory category;
-    MarketDate* marketDate;
-    std::deque<std::unique_ptr<WaitlistEntry>> queue;
+    DataRepository* repo;
 
-    // would have used <QQueue> instead but Qt's queue interface
-    // is not aware and does not no how to deal with smart pointers
+    static void sortByJoinTime(QList<WaitlistEntry>& entries);
 };
 
 #endif
