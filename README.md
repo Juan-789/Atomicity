@@ -192,8 +192,8 @@ Status: work in Progress...
 | Team Member | Tasks |
 |-------------|--------------|
 | **Izu** | Market Operator Dashboard UI <br /> Market Operator authentication |
-| **Juan** | **Bridge Pattern Refactoring** <br /> SQLite integration for all booking features |
-| **Raphaël** | **Bridge Pattern Refactoring**, Waitlist SQLite migration <br /> Waitlist notification persistence |
+| **Juan** | Bridge Pattern Refactoring <br /> SQLite integration for all booking features |
+| **Raphaël** | Bridge Pattern Refactoring, Waitlist SQLite migration <br /> Waitlist notification persistence |
 | **Fargol** | Market Operator feature views <br /> **Part 1: System Decomposition Diagrams & Explanation** |
 ---
 
