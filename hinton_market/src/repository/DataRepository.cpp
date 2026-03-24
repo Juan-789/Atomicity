@@ -43,3 +43,42 @@ void DataRepository::initializeMarketSchedule() {
 WaitlistControl* DataRepository::getWaitlistControl() const {
     return waitlistControl;
 }
+
+
+
+// ---- waitlist operations ----
+
+bool DataRepository::waitlistEntryExists(const QString& vendorUsername,
+                                        const QString& marketDate,
+                                        VendorCategory category) const
+{
+    if (!implementor) return false;
+    return implementor->waitlistEntryExists(vendorUsername, marketDate, category);
+}
+
+bool DataRepository::insertWaitlistEntry(const WaitlistEntry& entry)
+{
+    if (!implementor) return false;
+    return implementor->insertWaitlistEntry(entry);
+}
+
+bool DataRepository::deleteWaitlistEntry(const QString& vendorUsername,
+                                        const QString& marketDate,
+                                        VendorCategory category)
+{
+    if (!implementor) return false;
+    return implementor->deleteWaitlistEntry(vendorUsername, marketDate, category);
+}
+
+QList<WaitlistEntry> DataRepository::getWaitlistEntriesForDate(const QString& marketDate,
+                                                              VendorCategory category) const
+{
+    if (!implementor) return {};
+    return implementor->getWaitlistEntriesForDate(marketDate, category);
+}
+
+QList<WaitlistEntry> DataRepository::getWaitlistEntriesForVendor(const QString& vendorUsername) const
+{
+    if (!implementor) return {};
+    return implementor->getWaitlistEntriesForVendor(vendorUsername);
+}
