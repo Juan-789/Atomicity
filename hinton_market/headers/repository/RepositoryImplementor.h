@@ -2,13 +2,13 @@
 #define REPOSITORYIMPLEMENTOR_H
 
 #include <QString>
-#include "../model/Vendor.h"
+#include "../model/User.h"
 
 class RepositoryImplementor {
 public:
     virtual ~RepositoryImplementor() = default;
 
-    virtual Vendor* findVendorByNameOrUsername(const QString& text) const = 0;
+    virtual User* findUserByNameOrUsername(const QString& text) const = 0;
 };
 
 #endif

@@ -3,6 +3,7 @@
 
 #include <QString>
 #include "../repository/DataRepository.h"
+#include "../model/User.h"
 #include "../model/Vendor.h"
 
 class SessionControl {
@@ -12,14 +13,15 @@ public:
     bool login(const QString& enteredText);
     void logout();
 
+    User* getCurrentUser() const;
     Vendor* getCurrentVendor() const;
     bool isLoggedIn() const;
-    QString getCurrentVendorName() const;
+    QString getCurrentUserName() const;
     DataRepository* getDataRepository() const;
 
 private:
     DataRepository* dataRepository;
-    Vendor* currentVendor;
+    User* currentUser;
 };
 
 #endif

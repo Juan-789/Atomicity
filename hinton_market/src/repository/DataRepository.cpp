@@ -17,8 +17,8 @@ DataRepository::~DataRepository() {
     delete implementor;
 }
 
-Vendor* DataRepository::findVendorByNameOrUsername(const QString& text) const {
-    return implementor->findVendorByNameOrUsername(text);
+User* DataRepository::findUserByNameOrUsername(const QString& text) const {
+    return implementor->findUserByNameOrUsername(text);
 }
 
 MarketSchedule* DataRepository::getSchedule() const {
