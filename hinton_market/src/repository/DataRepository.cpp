@@ -5,8 +5,8 @@ DataRepository::DataRepository(RepositoryImplementor* implementor)
 
         initializeMarketSchedule();
 
-        QVector<MarketDate*> vec = schedule->getMarketDates();
-        QList<MarketDate*> list(vec.begin(), vec.end());
+        QList<MarketDate*> list = schedule->getMarketDates();
+       
 
         waitlistControl = new WaitlistControl();
         waitlistControl->initializeWaitlists(list);

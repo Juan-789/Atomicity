@@ -7,6 +7,7 @@
 #include "../model/MarketOperator.h"
 #include "../model/SystemAdministrator.h"
 #include <QVector>
+#include <QList>
 
 class InMemoryRepositoryImplementor : public RepositoryImplementor {
 public:
@@ -18,7 +19,7 @@ public:
 private:
     void loadDefaultUsers();
 
-    QVector<User*> users;
+    QList<User*> users;
 };
 
 #endif
