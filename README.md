@@ -76,20 +76,20 @@ Following the successful deployment of the Hintonville Library Information and B
 ## Implementation Checklist
 
 **Part 1: System Decomposition (Fargol Lead, All Review)**
-- [x] UML diagram created with professional tool (draw.io)
-- [x] Diagram shows 4 subsystems with package notation:
-  - [x] View Layer subsystem
-  - [x] Control Layer subsystem
-  - [x] Data Access Layer subsystem (Repository)
-  - [x] Model Layer subsystem
-- [x] All classes shown with stereotypes (<<boundary>>, <<control>>, etc.)
-- [x] Associations between individual classes shown
-- [x] Dependencies between subsystems shown (dashed arrows)
-- [x] Figure title present
-- [x] Diagram embedded in PDF
-- [x] Coupling explanation
-- [x] Cohesion explanation 
-- [x] Professional formatting with cover page
+- [ ] UML diagram created with professional tool (draw.io)
+- [ ] Diagram shows 4 subsystems with package notation:
+  - [ ] View Layer subsystem
+  - [ ] Control Layer subsystem
+  - [ ] Data Access Layer subsystem (Repository)
+  - [ ] Model Layer subsystem
+- [ ] All classes shown with stereotypes (<<boundary>>, <<control>>, etc.)
+- [ ] Associations between individual classes shown
+- [ ] Dependencies between subsystems shown (dashed arrows)
+- [ ] Figure title present
+- [ ] Diagram embedded in PDF
+- [ ] Coupling explanation (1 page)
+- [ ] Cohesion explanation (1 page)
+- [ ] Professional formatting with cover page
 
 **Part 2: Functional Implementation (All Members)**
 
@@ -99,13 +99,13 @@ Following the successful deployment of the Hintonville Library Information and B
 - [x] Logout clears session data correctly
 - [x] MarketScheduleView displays 4 weeks of dates
 - [x] Stall availability shown by category
-- [x] MarketScheduleControl retrieves data from DataRepository
+- [ ] MarketScheduleControl retrieves data from DataRepository
 
 *Juan Checklist:*
 - [x] StallBookingView implemented
 - [x] BookingControl creates bookings correctly
 - [x] Stall availability updated after booking
-- [x] "One booking at a time" rule enforced
+- [ ] "One booking at a time" rule enforced
 - [x] Capacity limits enforced (2 Food, 2 Artisan per date)
 - [x] BookingConfirmationNotice displays after successful booking
 - [x] CancellationView implemented
@@ -118,199 +118,53 @@ Following the successful deployment of the Hintonville Library Information and B
 - [x] FIFO ordering maintained correctly
 - [x] Queue position calculated and displayed
 - [x] Waitlist organized by category AND week (8 possible queues)
-- [x] WaitlistNotificationNotice displays when stall available
-- [x] Cancel waitlist placement works
+- [ ] WaitlistNotificationNotice displays when stall available
+- [ ] Cancel waitlist placement works
 - [x] Remaining vendors' positions updated after removal
 
 *Fargol Checklist:*
-- [x] DashboardView implemented
-- [x] Business information displayed correctly
-- [x] Compliance documentation shown with document numbers
-- [x] Expiry dates displayed for all compliance docs
-- [x] Active bookings section shows current bookings
-- [x] Active waitlist section shows queue positions
-- [x] Notifications section displays alerts
-- [x] Dashboard updates when bookings/waitlists change
-- [x] System decomposition diagram complete
-- [x] Coupling/cohesion explanation written
+- [ ] DashboardView implemented
+- [ ] Business information displayed correctly
+- [ ] Compliance documentation shown with document numbers
+- [ ] Expiry dates displayed for all compliance docs
+- [ ] Active bookings section shows current bookings
+- [ ] Active waitlist section shows queue positions
+- [ ] Notifications section displays alerts
+- [ ] Dashboard updates when bookings/waitlists change
+- [ ] System decomposition diagram complete
+- [ ] Coupling/cohesion explanation written
 
 *Team Integration Checklist:*
 - [x] DataRepository singleton implemented
-- [x] All entity classes defined and working
-- [ ] 10 user accounts loaded at startup (4 Food, 4 Artisan, 1 Operator, 1 Admin)
+- [ ] All entity classes defined and working
+- [x] 10 user accounts loaded at startup (4 Food, 4 Artisan, 1 Operator, 1 Admin)
 - [x] 4 weeks of market dates initialized
-- [x] Default compliance documentation for all vendors
-- [x] Browse → Book → Confirm flow works end-to-end
-- [x] Book → Cancel → Waitlist notification flow works
-- [x] Waitlist FIFO ordering verified with test cases
-- [x] Multiple vendors can operate simultaneously
-- [x] Program restart resets all data correctly
+- [ ] Default compliance documentation for all vendors
+- [ ] Browse → Book → Confirm flow works end-to-end
+- [ ] Book → Cancel → Waitlist notification flow works
+- [ ] Waitlist FIFO ordering verified with test cases
+- [ ] Multiple vendors can operate simultaneously
+- [ ] Program restart resets all data correctly
 
 *Submission Files:*
-- [x] All .cpp and .h files included in ZIP
-- [x] Organized into folders: src/view/, src/control/, src/model/, src/repository/
-- [x] HintonMarket.pro file included (CRITICAL!)
-- [x] README.md with user account names
-- [x] team_atomicity_D1.pdf with diagram and explanation
-- [x] No object files (.o) included
-- [x] No compiled executables included
-- [x] ZIP file named correctly: team_atomicity_D1.zip
-- [x] Project opens in Qt Creator without errors
-- [x] Project builds in < 3 minutes
-- [x] Project runs without crashes
-
------
-<br />
-
-# Deliverable 2: Persistent Storage Integration and Market Operator Features
-
-##### *Due: Thursday april 2nd, 2026*
-
-Status: work in Progress...
-
- 
-### Part 1: System Decomposition Diagrams (20 marks)
-- **Two diagrams** in one PDF:
-  1. Original D1 diagram (unchanged)
-  2. Updated D2 diagram (reflecting current implementation)
-- **Written explanation** covering:
-  - What changed between D1 and D2
-  - Impact on coupling and cohesion
-  - Architecture identification
- 
-### Part 2: Implementation (80 marks)
-- **SQLite Database** with persistent storage
-- **All D1 Vendor features** working with database
-- **3 Market Operator features** (book, cancel, remove from waitlist on behalf of vendor)
-- **Pre-populated database file** included in submission
- 
----
- 
-## Team Member Responsibilities
-
- 
-| Team Member | Tasks |
-|-------------|--------------|
-| **Izu** | Market Operator Dashboard UI <br /> Market Operator authentication |
-| **Juan** | Bridge Pattern Refactoring <br /> SQLite integration for all booking features |
-| **Raphaël** | Bridge Pattern Refactoring, Waitlist SQLite migration <br /> Waitlist notification persistence |
-| **Fargol** | Market Operator feature views <br /> **Part 1: System Decomposition Diagrams & Explanation** |
----
-
-
-## Architecture: Bridge Design Pattern
- 
-### Overview
- 
-The Bridge pattern separates the **abstraction** (DataRepository) from its **implementation** (InMemory vs SQLite) so they can vary independently.
- 
-```
-                    DataRepository (Abstraction)
-                            |
-                            | uses
-                            ▼
-                  RepositoryImplementor (Interface)
-                            |
-              ______________|______________
-             |                             |
-    InMemoryImplementor          SqliteImplementor
-    (D1 implementation)          (D2 implementation)
-```
- 
-### Why Bridge Pattern?
- 
-- **Flexibility:** Switch between in-memory and SQLite without changing application code
-- **Maintainability:** Changes to storage don't affect business logic
-- **Testing:** Easy to test with in-memory before deploying SQLite
-- **Open/Closed Principle:** Open for extension (new storage types), closed for modification
- 
----
-
-
-### Part 1: System Decomposition (Fargol Lead, All Review)
- 
-- [ ] **team_41_atomicity_D2.pdf** includes:
-  - [ ] Cover page with team info
-  - [ ] Figure 1: D1 System Decomposition (original, unchanged)
-  - [ ] Figure 2: D2 System Decomposition (updated with Bridge pattern)
-  - [ ] Written explanation (3-4 pages):
-    - [ ] What Changed section
-    - [ ] Impact on Coupling and Cohesion section
-    - [ ] Architecture section
-  - [ ] Professional formatting, embedded diagrams (not links)
- 
-### Part 2: Implementation
- 
-**Juan Checklist:**
-- [ ] RepositoryImplementor interface
-- [ ] InMemoryImplementor works (D1 functionality preserved)
-- [ ] SqliteImplementor fully implemented
-- [ ] DataRepository refactored to use Bridge pattern
-- [ ] Database schema created (all tables)
-- [ ] Object-Relational Mapping works (queries create objects)
-- [ ] Database persists between program restarts
-- [ ] All D1 vendor features work with SQLite
- 
-**Raphaël Checklist:**
-- [ ] WaitlistControl uses DataRepository (SQLite)
-- [ ] Join waitlist persists to database
-- [ ] Remove from waitlist persists to database
-- [ ] FIFO ordering maintained in database
-- [ ] Waitlist data survives program restart
-- [ ] Notification system persists to database
-- [ ] Integration tested with cancellation flow
-- [ ] when booking is available to first in waitlist, ensure queue removal
- 
-**Izu Checklist:**
-- [ ] Market operator and sys admin can login with username
-- [ ] sessionControl use Bridge pattern
-- [ ] implement user login queries from sqlite
-
-
-**Fargol Checklist:**
-- [ ] Part 1 diagrams complete and embedded in PDF
-- [ ] Part 1 explanation written
-
-
-**Izu and Fargol Checklist:**
-- [ ] MarketOperatorDashboardView displays correctly
-- [ ] market operator ui clearly distinguished from vendor ui
-- [ ] Navigation to all 3 operator features works
-- [ ] consistent ui
-- [ ] BookOnBehalfView implemented
-- [ ] Changes reflect in vendor dashboard
-
- 
-**Team Integration Checklist:**
-- [ ] All D1 vendor features still work with SQLite (***!! VERY IMPORTANT !!***)
-- [ ] Operator can book stall on behalf of vendor
-- [ ] market operator can cancel booking on behalf of vendor
-- [ ] market operator can remove vendor from waitlist
-- [ ] Changes made by operator appear on vendor dashboard
-- [ ] Database file `hintonMarket.sqlite3` in correct location
-- [ ] Program loads database on startup
-- [ ] Program works without database (creates new if missing)
+- [ ] All .cpp and .h files included in ZIP
+- [ ] Organized into folders: src/view/, src/control/, src/model/, src/repository/
+- [ ] HintonMarket.pro file included (CRITICAL!)
+- [ ] README.md with user account names
+- [ ] team_atomicity_D1.pdf with diagram and explanation
+- [ ] No object files (.o) included
+- [ ] No compiled executables included
+- [ ] ZIP file named correctly: team_atomicity_D1.zip
 - [ ] Project opens in Qt Creator without errors
 - [ ] Project builds in < 3 minutes
 - [ ] Project runs without crashes
- 
-**Submission Files Checklist:**
-- [ ] All .cpp and .h files in ZIP
-- [ ] Organized folders: src/view/, src/control/, src/model/, src/repository/, src/database/
-- [ ] **HintonMarket.pro** file included
-- [ ] **hintonMarket.sqlite3** database file included
-- [ ] **README.md** with installation instructions and user accounts
-- [ ] pdf with both diagrams and explanation
-- [ ] No .o files or executables
-- [ ] ZIP named correctly: **team_41_atomicity_D2.zip**
- 
----
- 
-## Database File Location
- 
-The database file must be accessible to the application when it runs.
- 
 
+---
+# Deliverable 2: Persistent Storage Integration and Advanced Logic (Coming Soon)
+Status: In Progress / Upcoming
+
+*Section for upcoming features such as SQLite integration, Operator/Admin tools, and more business rule enforcement.*
+---
 
 
 ### Installation & Build (Qt Creator)
