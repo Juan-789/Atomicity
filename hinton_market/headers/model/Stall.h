@@ -28,6 +28,9 @@ class Stall {
         QString getBookingTime() {
             return bookingTime;
         }
+        VendorCategory getCategory() {
+            return type;
+        }
 };
 
 

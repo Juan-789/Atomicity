@@ -109,9 +109,9 @@ void MarketScheduleView::loadMarketDates()
 }
 
 QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
-{
-    bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
-    bool isDateAvailable = marketDate->isStallSpotsAvailable(vendor->getCategory());
+{   //before it was all the market date, so now i gotta add it as an arg/parameter
+    bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
+    bool isDateAvailable = bookingControl->isStallSpotsAvailable(vendor->getCategory(), *marketDate);
     QFrame* card = new QFrame();
     card->setStyleSheet(
         "QFrame {"
@@ -142,11 +142,11 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     );
 
     QLabel* foodLabel = new QLabel("Food Stalls Available: "
-                                   + QString::number(marketDate->getFoodSpotsAvailable()));
+                                   + QString::number(bookingControl->getFoodSpotsAvailable(*marketDate)));
     foodLabel->setStyleSheet("font-size: 14px; color: #374151;");
 
     QLabel* artisanLabel = new QLabel("Artisan Stalls Available: "
-                                      + QString::number(marketDate->getArtisanSpotsAvailable()));
+                                      + QString::number(bookingControl->getArtisanSpotsAvailable(*marketDate)));
     artisanLabel->setStyleSheet("font-size: 14px; color: #374151;");
 
     QLabel* bookingStatusLabel = new QLabel("Current Booking Status: Not Booked");
@@ -304,7 +304,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             return;
         }
 
-        bool isBooked = marketDate->isVendorBooked(vendor->getCategory(), vendor->getBusinessName());
+        bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
        
         if (isBooked) {
             //cancel logic
@@ -327,8 +327,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 );
 
                 //  UPDATE STALL COUNT LABELS 
-                foodLabel->setText("Food Stalls Available: " + QString::number(marketDate->getFoodSpotsAvailable()));
-                artisanLabel->setText("Artisan Stalls Available: " + QString::number(marketDate->getArtisanSpotsAvailable()));
+                foodLabel->setText("Food Stalls Available: " + QString::number(bookingControl->getFoodSpotsAvailable(*marketDate)));
+                artisanLabel->setText("Artisan Stalls Available: " + QString::number(bookingControl->getArtisanSpotsAvailable(*marketDate)));
 
                 emit cancelBooking(marketDate->getDate(), "Accepted", "random details?");
                 // tell the person first on the waitlist that they can now book
@@ -368,8 +368,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 bookButton->setText("Cancel");
                 bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
                 //  UPDATE STALL COUNT LABELS 
-                foodLabel->setText("Food Stalls Available: " + QString::number(marketDate->getFoodSpotsAvailable()));
-                artisanLabel->setText("Artisan Stalls Available: " + QString::number(marketDate->getArtisanSpotsAvailable()));
+                foodLabel->setText("Food Stalls Available: " + QString::number(bookingControl->getFoodSpotsAvailable(*marketDate)));
+                artisanLabel->setText("Artisan Stalls Available: " + QString::number(bookingControl->getArtisanSpotsAvailable(*marketDate)));
                 QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
                 emit bookingSuccessful(marketDate->getDate(), "Accepted", "Booked at: " + timeString);
                 
