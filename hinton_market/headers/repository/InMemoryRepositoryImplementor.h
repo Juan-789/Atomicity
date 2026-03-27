@@ -2,20 +2,24 @@
 #define INMEMORYREPOSITORYIMPLEMENTOR_H
 
 #include "RepositoryImplementor.h"
+#include "../model/User.h"
 #include "../model/Vendor.h"
+#include "../model/MarketOperator.h"
+#include "../model/SystemAdministrator.h"
 #include <QVector>
+#include <QList>
 
 class InMemoryRepositoryImplementor : public RepositoryImplementor {
 public:
     InMemoryRepositoryImplementor();
     ~InMemoryRepositoryImplementor();
 
-    Vendor* findVendorByNameOrUsername(const QString& text) const override;
+    User* findUserByNameOrUsername(const QString& text) const override;
 
 private:
-    void loadDefaultVendors();
+    void loadDefaultUsers();
 
-    QVector<Vendor*> vendors;
+    QList<User*> users;
 };
 
 #endif
