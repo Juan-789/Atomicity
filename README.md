@@ -123,9 +123,9 @@ Following the successful deployment of the Hintonville Library Information and B
 - [x] Remaining vendors' positions updated after removal
 
 *Fargol Checklist:*
-- [ ] DashboardView implemented
+- [x] DashboardView implemented
 - [ ] Business information displayed correctly
-- [ ] Compliance documentation shown with document numbers
+- [x] Compliance documentation shown with document numbers
 - [ ] Expiry dates displayed for all compliance docs
 - [ ] Active bookings section shows current bookings
 - [ ] Active waitlist section shows queue positions
