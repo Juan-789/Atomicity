@@ -43,3 +43,17 @@ void DataRepository::initializeMarketSchedule() {
 WaitlistControl* DataRepository::getWaitlistControl() const {
     return waitlistControl;
 }
+
+QList<Vendor*> DataRepository::getVendors() const {
+    QList<Vendor*> vendors;
+
+    QList<User*> users = implementor->getUsers();
+    for (User* user : users) {
+        Vendor* vendor = dynamic_cast<Vendor*>(user);
+        if (vendor != nullptr) {
+            vendors.append(vendor);
+        }
+    }
+
+    return vendors;
+}

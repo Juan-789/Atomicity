@@ -15,6 +15,7 @@ public:
     ~InMemoryRepositoryImplementor();
 
     User* findUserByNameOrUsername(const QString& text) const override;
+    QList<User*> getUsers() const override;
 
 private:
     void loadDefaultUsers();

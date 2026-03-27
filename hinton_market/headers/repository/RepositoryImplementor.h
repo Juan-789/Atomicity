@@ -9,6 +9,8 @@ public:
     virtual ~RepositoryImplementor() = default;
 
     virtual User* findUserByNameOrUsername(const QString& text) const = 0;
+
+    virtual QList<User*> getUsers() const = 0;
 };
 
 #endif

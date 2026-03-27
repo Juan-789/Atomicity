@@ -63,3 +63,7 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
     users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
     users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
 }
+
+QList<User*> InMemoryRepositoryImplementor::getUsers() const {
+    return users;
+}
