@@ -17,7 +17,7 @@ void MarketSchedule::addMarketDate(MarketDate* marketDate) {
     }
 }
 
-QVector<MarketDate*> MarketSchedule::getMarketDates() const {
+QList<MarketDate*> MarketSchedule::getMarketDates() const {
     return marketDates;
 }
 

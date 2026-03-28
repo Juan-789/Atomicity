@@ -3,15 +3,15 @@
 
 #include "../model/Vendor.h"
 #include "../model/WaitlistEntry.h"
-
 #include <QList>
+#include <QString>
 
 class RepositoryImplementor {
 public:
     virtual ~RepositoryImplementor() = default;
 
     // --- session control functions ---
-    virtual Vendor* findVendorByNameOrUsername(const QString& text) const = 0;
+    virtual User* findVendorByNameOrUsername(const QString& text) const = 0;
 
     // --- BookStall Control functions ---
 

@@ -8,7 +8,7 @@ Vendor::Vendor(const QString& name,
                const QString& mailingAddress,
                VendorCategory category,
                ComplianceDocument* compliance)
-    : User(name, username, phone, email),
+    : User(name, username, phone, email, UserRole::Vendor),
       businessName(businessName),
       mailingAddress(mailingAddress),
       category(category),

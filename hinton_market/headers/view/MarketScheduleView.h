@@ -16,6 +16,7 @@
 #include <QMessageBox>
 #include <QWidget>
 #include <QVector>
+#include <QList>
 
 
 class QVBoxLayout;

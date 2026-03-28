@@ -1,7 +1,7 @@
 #include "../../headers/control/SessionControl.h"
 
 SessionControl::SessionControl(DataRepository* dataRepository)
-    : dataRepository(dataRepository), currentVendor(nullptr) {
+    : dataRepository(dataRepository), currentUser(nullptr) {
 }
 
 bool SessionControl::login(const QString& enteredText) {
@@ -11,34 +11,38 @@ bool SessionControl::login(const QString& enteredText) {
         return false;
     }
 
-    Vendor* foundVendor = dataRepository->findVendorByNameOrUsername(cleanedText);
+    User* foundUser = dataRepository->findUserByNameOrUsername(cleanedText);
 
-    if (foundVendor == nullptr) {
+    if (foundUser == nullptr) {
         return false;
     }
 
-    currentVendor = foundVendor;
+    currentUser = foundUser;
     return true;
 }
 
 void SessionControl::logout() {
-    currentVendor = nullptr;
+    currentUser = nullptr;
+}
+
+User* SessionControl::getCurrentUser() const {
+    return currentUser;
 }
 
 Vendor* SessionControl::getCurrentVendor() const {
-    return currentVendor;
+    return dynamic_cast<Vendor*>(currentUser);
 }
 
 bool SessionControl::isLoggedIn() const {
-    return currentVendor != nullptr;
+    return currentUser != nullptr;
 }
 
-QString SessionControl::getCurrentVendorName() const {
-    if (currentVendor == nullptr) {
+QString SessionControl::getCurrentUserName() const {
+    if (currentUser == nullptr) {
         return "";
     }
 
-    return currentVendor->getName();
+    return currentUser->getName();
 }
 
 DataRepository* SessionControl::getDataRepository() const {
