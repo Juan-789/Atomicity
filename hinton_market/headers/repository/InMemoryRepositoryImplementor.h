@@ -21,7 +21,6 @@ public:
     bool deleteWaitlistEntry(const QString& vendorUsername, const QString& date, VendorCategory category) override;
     QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate, VendorCategory category) const override;
     QList<WaitlistEntry> getWaitlistEntriesForVendor(const QString& vendorUsername) const override;
-    Vendor* findVendorByNameOrUsername(const QString& text) const override;
     int getFoodSpotsAvailable(MarketDate& marketDate) const override;
     int getArtisanSpotsAvailable(MarketDate& marketDate) const override;
 
@@ -41,7 +40,6 @@ public:
 
 
 private:
-    void loadDefaultVendors();
     // rails as to how many can there be
     int num_foodStalls = 2;
     int num_artisanStalls = 2;

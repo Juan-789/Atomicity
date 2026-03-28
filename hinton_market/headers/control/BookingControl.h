@@ -31,8 +31,6 @@ class BookingControl{
 
         //this should probably be talking to the 
     private:
-        int numFoodStalls;
-        int numArtisanStalls;
         DataRepository* repo;
 
 };

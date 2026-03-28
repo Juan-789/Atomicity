@@ -3,11 +3,7 @@
 #include "./../../headers/repository/DataRepository.h"
 
 
-BookingControl::BookingControl(DataRepository* repo):repo(repo) {
-    int numFoodStalls = 2;
-    int numArtisanStalls = 2;
-
-}
+BookingControl::BookingControl(DataRepository* repo):repo(repo) {}
     //i should extract from the db the availability for the stalls
     //need to check if the availability of stalls is and other edge cases
 

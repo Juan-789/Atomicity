@@ -11,7 +11,6 @@ class RepositoryImplementor {
 public:
     virtual ~RepositoryImplementor() = default;
 
-    virtual Vendor* findVendorByNameOrUsername(const QString& text) const = 0;
     virtual bool waitlistEntryExists(const QString& vendorUsername, const QString& date, VendorCategory category) const = 0;
     virtual bool insertWaitlistEntry(const WaitlistEntry& entry) = 0;
     virtual bool deleteWaitlistEntry(const QString& vendorUsername, const QString& date, VendorCategory category) = 0;

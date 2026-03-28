@@ -56,7 +56,7 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
                             "Grace Studio Works", "22 Spruce Court", VendorCategory::Artisan,
                             new ComplianceDocument(VendorCategory::Artisan, "EF734332", "City of Hintonville Business Licence", "2022-03-15")));
 
-    vendors.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
+    users.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
                               "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
                               new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence","2021-03-15")));
 }
@@ -103,9 +103,6 @@ bool InMemoryRepositoryImplementor::isStallSpotsAvailable(VendorCategory categor
     return false;
 }
 bool InMemoryRepositoryImplementor::isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& marketDate) {
-    if (&marketDate == nullptr) {
-        return false;
-    }
     if (category==VendorCategory::Artisan){
         for (Stall* stall : getArtisanStalls(marketDate)) {
             if (!stall) continue;
@@ -199,10 +196,10 @@ QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForDate(co
 
 QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForVendor(const QString&) const {
     return QList<WaitlistEntry>(); // TODO: Implement logic later
-    users.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
-                            "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
-                            new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence", "2021-03-15")));
+    // users.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
+    //                         "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
+    //                         new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence", "2021-03-15")));
 
-    users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
-    users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
+    // users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
+    // users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
 }
