@@ -3,9 +3,10 @@
 
 #include "headers/model/Vendor.h"
 #include "headers/model/MarketDate.h"
-#include "headers/repository/DataRepository.h"
 #include "headers/model/Notification.h"
 #include <QList>
+
+class DataRepository;
 
 class WaitlistControl {
 public:
