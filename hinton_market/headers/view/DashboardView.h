@@ -30,6 +30,7 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <QRect>
+#include <QList>
 
 class DashboardView : public QWidget
 {

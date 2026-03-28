@@ -2,10 +2,13 @@
 #define INMEMORYREPOSITORYIMPLEMENTOR_H
 
 #include "RepositoryImplementor.h"
+#include "../model/User.h"
 #include "../model/Vendor.h"
 #include "../model/Stall.h"
 #include "../model/MarketDate.h"
 #include <QHash>
+#include "../model/MarketOperator.h"
+#include "../model/SystemAdministrator.h"
 #include <QVector>
 #include <QList>
 
@@ -46,7 +49,11 @@ private:
     QHash<QString, QList<Stall*>> bookingPerDateArtisan;
     QHash<QString, QList<Stall*>> bookingPerDateFood;
 
-    QVector<Vendor*> vendors;
+    User* findUserByNameOrUsername(const QString& text) const override;
+
+    void loadDefaultUsers();
+
+    QList<User*> users;
 };
 
 #endif

@@ -3,6 +3,7 @@
 
 #include <QVector>
 #include <QString>
+#include <QList>
 
 #include "MarketDate.h"
 
@@ -13,11 +14,11 @@ public:
 
     void addMarketDate(MarketDate* marketDate);
 
-    QVector<MarketDate*> getMarketDates() const;
+    QList<MarketDate*> getMarketDates() const;
     MarketDate* findMarketDate(const QString& date) const;
 
 private:
-    QVector<MarketDate*> marketDates;   // All market dates in the schedule
+    QList<MarketDate*> marketDates;   // All market dates in the schedule
 };
 
 #endif

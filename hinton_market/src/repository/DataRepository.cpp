@@ -5,8 +5,8 @@ DataRepository::DataRepository(RepositoryImplementor* implementor)
 
         initializeMarketSchedule();
 
-        QVector<MarketDate*> vec = schedule->getMarketDates();
-        QList<MarketDate*> list(vec.begin(), vec.end());
+        QList<MarketDate*> list = schedule->getMarketDates();
+       
 
         waitlistControl = new WaitlistControl();
         waitlistControl->initializeWaitlists(list);
@@ -17,8 +17,8 @@ DataRepository::~DataRepository() {
     delete implementor;
 }
 
-Vendor* DataRepository::findVendorByNameOrUsername(const QString& text) const {
-    return implementor->findVendorByNameOrUsername(text);
+User* DataRepository::findUserByNameOrUsername(const QString& text) const {
+    return implementor->findUserByNameOrUsername(text);
 }
 
 MarketSchedule* DataRepository::getSchedule() const {

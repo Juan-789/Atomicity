@@ -3,12 +3,19 @@
 
 #include <QString>
 
+enum class UserRole {
+    Vendor,
+    MarketOperator,
+    SystemAdministrator
+};
+
 class User {
 public:
     User(const QString& name,
          const QString& username,
          const QString& phone,
-         const QString& email);
+         const QString& email,
+         UserRole role);
 
     virtual ~User();
 
@@ -16,12 +23,14 @@ public:
     QString getUsername() const;
     QString getPhone() const;
     QString getEmail() const;
+    UserRole getRole() const;
 
 protected:
-    QString name;       // General/display name
-    QString username;   // System username
-    QString phone;      // Shared contact phone
-    QString email;      // Shared contact email
+    QString name;
+    QString username;
+    QString phone;
+    QString email;
+    UserRole role;
 };
 
 #endif

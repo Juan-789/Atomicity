@@ -3,6 +3,7 @@
 
 #include <QString>
 #include "RepositoryImplementor.h"
+#include "../model/User.h"
 #include "../model/Vendor.h"
 #include "../model/MarketSchedule.h"
 #include "../control/WaitlistControl.h"
@@ -13,7 +14,7 @@ public:
     DataRepository(RepositoryImplementor* implementor);
     ~DataRepository();
 
-    Vendor* findVendorByNameOrUsername(const QString& text) const;
+    User* findUserByNameOrUsername(const QString& text) const;
 
     MarketSchedule* getSchedule() const;
     MarketDate* getMarketDate(const QString& date) const;

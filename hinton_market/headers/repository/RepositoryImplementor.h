@@ -5,6 +5,7 @@
 #include "../model/Vendor.h"
 #include "../model/MarketDate.h"
 #include "../model/WaitlistEntry.h"
+#include "../model/User.h"
 
 class RepositoryImplementor {
 public:
@@ -33,6 +34,7 @@ public:
     virtual bool removeFoodStall(Stall* stall, MarketDate&) = 0;
     virtual bool removeArtisanStall(Stall* stall, MarketDate&) = 0;
 
+    virtual User* findUserByNameOrUsername(const QString& text) const = 0;
 };
 
 #endif

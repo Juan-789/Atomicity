@@ -99,7 +99,7 @@ void MarketScheduleView::loadMarketDates()
         return;
     }
 
-    QVector<MarketDate*> dates = dataRepository->getSchedule()->getMarketDates();
+    QList<MarketDate*> dates = dataRepository->getSchedule()->getMarketDates();
 
     for (MarketDate* marketDate : dates) {
         cardsLayout->addWidget(createDateCard(marketDate));
