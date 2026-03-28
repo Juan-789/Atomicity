@@ -24,26 +24,27 @@ public:
                              const QString& marketDate,
                              VendorCategory category) const;
 
+    bool waitlistEntryExistsForDate(const QString& vendorUsername,
+                                            const QString& marketDate) const;
+
     bool insertWaitlistEntry(const WaitlistEntry& entry);
 
     bool deleteWaitlistEntry(const QString& vendorUsername,
                              const QString& marketDate,
                              VendorCategory category);
 
-    QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate) const = 0;
+    QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate) const;
 
     QList<WaitlistEntry> getWaitlistEntriesForDateAndCategory(const QString& marketDate,
-                                                                      VendorCategory category) const = 0;
+                                                                      VendorCategory category) const;
 
     QList<WaitlistEntry> getWaitlistEntriesForVendor(const QString& vendorUsername) const;
 
     // --- Notification ---
-    bool addNotification(const QString& vendorUsername,
-                                const QString& message,
-                                NotificationCategory category,
-                                const QDateTime& createdAt) = 0;
+    bool addNotification(const Notification& notification);
 
-    QList<Notification> getNotifications(const QString& vendorUsername) const = 0;
+    QList<Notification> getNotifications(const QString& vendorUsername) const;
+    QList<Notification> getGlobalNotifications() const;
 
 private:
     void initializeMarketSchedule();

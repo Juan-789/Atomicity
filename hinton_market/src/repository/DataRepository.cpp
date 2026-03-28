@@ -82,3 +82,23 @@ QList<WaitlistEntry> DataRepository::getWaitlistEntriesForVendor(const QString& 
     if (!implementor) return {};
     return implementor->getWaitlistEntriesForVendor(vendorUsername);
 }
+
+
+// ---- notification forwards ----
+
+bool DataRepository::addNotification(const Notification& notification)
+{
+    return implementor && implementor->addNotification(notification);
+}
+
+QList<Notification> DataRepository::getNotifications(const QString& vendorUsername) const
+{
+    if (!implementor) return {};
+    return implementor->getNotifications(vendorUsername);
+}
+
+QList<Notification> DataRepository::getGlobalNotifications() const
+{
+    if (!implementor) return {};
+    return implementor->getGlobalNotifications();
+}

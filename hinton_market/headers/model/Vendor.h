@@ -24,7 +24,10 @@ public:
     VendorCategory getCategory() const;
     ComplianceDocument* getCompliance() const;
     bool isComplianceGood();
+    [[deprecated("Use DataRepository::addNotification/getNotifications instead")]]
     void addNotification(Notification* notification);
+
+    [[deprecated("Use DataRepository::getNotifications instead")]]
     QList<Notification*> getNotifications();
 
 

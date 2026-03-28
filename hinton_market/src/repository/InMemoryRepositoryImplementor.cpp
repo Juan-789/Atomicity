@@ -23,6 +23,127 @@ User* InMemoryRepositoryImplementor::findUserByNameOrUsername(const QString& tex
     return nullptr;
 }
 
+
+
+// ---------------- waitlist ----------------
+
+bool InMemoryRepositoryImplementor::waitlistEntryExists(const QString& vendorUsername,
+                                                       const QString& marketDate,
+                                                       VendorCategory category) const
+{
+    for (const WaitlistEntry& e : waitlistEntries) {
+        if (e.getVendorUsername() == vendorUsername &&
+            e.getMarketDate() == marketDate &&
+            e.getCategory() == category) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool InMemoryRepositoryImplementor::waitlistEntryExistsForDate(const QString& vendorUsername,
+                                                               const QString& marketDate) const
+{
+    for (const WaitlistEntry& e : waitlistEntries) {
+        if (e.getVendorUsername() == vendorUsername &&
+            e.getMarketDate() == marketDate) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool InMemoryRepositoryImplementor::insertWaitlistEntry(const WaitlistEntry& entry)
+{
+    if (waitlistEntryExists(entry.getVendorUsername(), entry.getMarketDate(), entry.getCategory())) {
+        return false;
+    }
+    waitlistEntries.append(entry);
+    return true;
+}
+
+bool InMemoryRepositoryImplementor::deleteWaitlistEntry(const QString& vendorUsername,
+                                                       const QString& marketDate,
+                                                       VendorCategory category)
+{
+    for (int i = 0; i < waitlistEntries.size(); i++) {
+        const WaitlistEntry& e = waitlistEntries[i];
+        if (e.getVendorUsername() == vendorUsername &&
+            e.getMarketDate() == marketDate &&
+            e.getCategory() == category) {
+            waitlistEntries.removeAt(i);
+            return true;
+        }
+    }
+    return false;
+}
+
+QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForDate(const QString& marketDate) const
+{
+    QList<WaitlistEntry> out;
+    for (const WaitlistEntry& e : waitlistEntries) {
+        if (e.getMarketDate() == marketDate) {
+            out.append(e);
+        }
+    }
+    return out;
+}
+
+QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForDateAndCategory(const QString& marketDate,
+                                                                                         VendorCategory category) const
+{
+    QList<WaitlistEntry> out;
+    for (const WaitlistEntry& e : waitlistEntries) {
+        if (e.getMarketDate() == marketDate && e.getCategory() == category) {
+            out.append(e);
+        }
+    }
+    return out;
+}
+
+QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForVendor(const QString& vendorUsername) const
+{
+    QList<WaitlistEntry> out;
+    for (const WaitlistEntry& e : waitlistEntries) {
+        if (e.getVendorUsername() == vendorUsername) {
+            out.append(e);
+        }
+    }
+    return out;
+}
+
+// ---------------- notifications ----------------
+
+bool InMemoryRepositoryImplementor::addNotification(const Notification& notification)
+{
+    notifications.append(notification);
+    return true;
+}
+
+QList<Notification> InMemoryRepositoryImplementor::getNotifications(const QString& vendorUsername) const
+{
+    QList<Notification> out;
+    for (const Notification& n : notifications) {
+        if (!n.getVendorUsername().isEmpty() && n.getVendorUsername() == vendorUsername) {
+            out.append(n);
+        }
+    }
+    return out;
+}
+
+QList<Notification> InMemoryRepositoryImplementor::getGlobalNotifications() const
+{
+    QList<Notification> out;
+    for (const Notification& n : notifications) {
+        if (n.getCategory() == NotificationCategory::Global) {
+            out.append(n);
+        }
+    }
+    return out;
+}
+
+
+
 void InMemoryRepositoryImplementor::loadDefaultUsers() {
     if (!users.isEmpty()) {
         return;

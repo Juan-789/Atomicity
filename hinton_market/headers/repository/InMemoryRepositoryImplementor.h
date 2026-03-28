@@ -16,11 +16,13 @@ public:
     ~InMemoryRepositoryImplementor();
 
     User* findUserByNameOrUsername(const QString& text) const override;
-
     // --- waitlist operations ---
     bool waitlistEntryExists(const QString& vendorUsername,
                              const QString& marketDate,
                              VendorCategory category) const override;
+
+    bool waitlistEntryExistsForDate(const QString& vendorUsername,
+                                            const QString& marketDate) const override;
 
     bool insertWaitlistEntry(const WaitlistEntry& entry) override;
 
@@ -36,40 +38,10 @@ public:
     QList<WaitlistEntry> getWaitlistEntriesForVendor(const QString& vendorUsername) const override;
 
     // Notifications
-    bool addNotification(const QString& vendorUsername,
-                                const QString& message,
-                                NotificationCategory category,
-                                const QDateTime& createdAt) override;
+    bool addNotification(const Notification& notification) override;
 
     QList<Notification> getNotifications(const QString& vendorUsername) const override;
-
-
-    // --- waitlist operations ---
-    bool waitlistEntryExists(const QString& vendorUsername,
-                             const QString& marketDate,
-                             VendorCategory category) const override;
-
-    bool insertWaitlistEntry(const WaitlistEntry& entry) override;
-
-    bool deleteWaitlistEntry(const QString& vendorUsername,
-                             const QString& marketDate,
-                             VendorCategory category) override;
-
-    QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate) const override;
-
-    QList<WaitlistEntry> getWaitlistEntriesForDateAndCategory(const QString& marketDate,
-                                                                      VendorCategory category) const override;
-
-    QList<WaitlistEntry> getWaitlistEntriesForVendor(const QString& vendorUsername) const override;
-
-    // Notifications
-    bool addNotification(const QString& vendorUsername,
-                                const QString& message,
-                                NotificationCategory category,
-                                const QDateTime& createdAt) override;
-
-    QList<Notification> getNotifications(const QString& vendorUsername) const override;
-
+    QList<Notification> getGlobalNotifications() const override;
 
 private:
     void loadDefaultUsers();

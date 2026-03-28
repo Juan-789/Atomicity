@@ -1,10 +1,13 @@
 #ifndef REPOSITORYIMPLEMENTOR_H
 #define REPOSITORYIMPLEMENTOR_H
 
-#include "../model/Vendor.h"
-#include "../model/WaitlistEntry.h"
 #include <QList>
 #include <QString>
+
+#include "../model/User.h"
+#include "../model/WaitlistEntry.h"
+#include "../model/Notification.h"
+
 
 class RepositoryImplementor {
 public:
@@ -19,6 +22,8 @@ public:
     virtual bool waitlistEntryExists(const QString& vendorUsername,
                                     const QString& marketDate,
                                     VendorCategory category) const = 0;
+    virtual bool waitlistEntryExistsForDate(const QString& vendorUsername,
+                                            const QString& marketDate) const = 0;
 
     virtual bool insertWaitlistEntry(const WaitlistEntry& entry) = 0;
 
@@ -35,12 +40,10 @@ public:
 
 
     // --- Notification ---
-    virtual bool addNotification(const QString& vendorUsername,
-                                const QString& message,
-                                NotificationCategory category,
-                                const QDateTime& createdAt) = 0;
+    virtual bool addNotification(const Notification& notification) = 0;
 
     virtual QList<Notification> getNotifications(const QString& vendorUsername) const = 0;
+    virtual QList<Notification> getGlobalNotifications() const = 0;
 };
 
 #endif
