@@ -57,13 +57,150 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
                             new ComplianceDocument(VendorCategory::Artisan, "EF734332", "City of Hintonville Business Licence", "2022-03-15")));
 
     users.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
-                            "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
-                            new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence", "2021-03-15")));
-
-    users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
-    users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
+                              "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
+                              new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence","2021-03-15")));
+}
+users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
+users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
 }
 
 QList<User*> InMemoryRepositoryImplementor::getUsers() const {
     return users;
+}
+
+const QList<Stall*>& InMemoryRepositoryImplementor::getFoodStalls(MarketDate& marketDate) const {
+    auto iterator = bookingPerDateFood.constFind(marketDate.getDate());
+
+    if (iterator != bookingPerDateFood.constEnd()) {
+        return iterator.value();
+    }
+
+    static const QList<Stall*> emptyList;
+    return emptyList;
+}
+
+const QList<Stall*>& InMemoryRepositoryImplementor::getArtisanStalls(MarketDate& marketDate) const {
+    auto iterator = bookingPerDateArtisan.constFind(marketDate.getDate());
+
+    if (iterator != bookingPerDateArtisan.constEnd()) {
+        return iterator.value();
+    }
+
+    static const QList<Stall*> emptyList;
+    return emptyList;
+}
+
+int InMemoryRepositoryImplementor::getFoodSpotsAvailable(MarketDate& marketDate) const {
+    QList<Stall*> foodStalls = bookingPerDateFood.value(marketDate.getDate());
+    return num_foodStalls - foodStalls.size();
+}
+
+int InMemoryRepositoryImplementor::getArtisanSpotsAvailable(MarketDate& marketDate) const {
+    QList<Stall*> artisanStalls = bookingPerDateArtisan.value(marketDate.getDate());
+    return num_artisanStalls - artisanStalls.size();
+}
+
+bool InMemoryRepositoryImplementor::isStallSpotsAvailable(VendorCategory category, MarketDate& marketDate) {
+    if (category == VendorCategory::Artisan) {
+        return getArtisanSpotsAvailable(marketDate) > 0;
+    } else if (category == VendorCategory::Food) {
+        return getFoodSpotsAvailable(marketDate) > 0;
+    }
+    return false;
+}
+
+bool InMemoryRepositoryImplementor::isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& marketDate) {
+    if (category == VendorCategory::Artisan) {
+        for (Stall* stall : getArtisanStalls(marketDate)) {
+            if (!stall) continue;
+            if (stall->getVendor() == vendorName) {
+                return true;
+            }
+        }
+    } else if (category == VendorCategory::Food) {
+        for (Stall* stall : getFoodStalls(marketDate)) {
+            if (!stall) continue;
+            if (stall->getVendor() == vendorName) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+Stall* InMemoryRepositoryImplementor::getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& marketDate) {
+    if (category == VendorCategory::Artisan) {
+        for (Stall* stall : getArtisanStalls(marketDate)) {
+            if (stall && stall->getVendor() == vendorName) {
+                return stall;
+            }
+        }
+    } else if (category == VendorCategory::Food) {
+        for (Stall* stall : getFoodStalls(marketDate)) {
+            if (stall && stall->getVendor() == vendorName) {
+                return stall;
+            }
+        }
+    }
+    return nullptr;
+}
+
+bool InMemoryRepositoryImplementor::addFoodStall(Stall* stall, MarketDate& marketDate) {
+    if (getFoodSpotsAvailable(marketDate) > 0) {
+        bookingPerDateFood[marketDate.getDate()].append(stall);
+        return true;
+    }
+    return false;
+}
+
+bool InMemoryRepositoryImplementor::addArtisanStall(Stall* stall, MarketDate& marketDate) {
+    if (getArtisanSpotsAvailable(marketDate) > 0) {
+        bookingPerDateArtisan[marketDate.getDate()].append(stall);
+        return true;
+    }
+    return false;
+}
+
+bool InMemoryRepositoryImplementor::removeFoodStall(Stall* stall, MarketDate& marketDate) {
+    if (!stall) return false;
+    if (isVendorBooked(stall->getCategory(), stall->getVendor(), marketDate)) {
+        bool isRemoved = bookingPerDateFood[marketDate.getDate()].removeOne(stall);
+        if (isRemoved) {
+            delete stall;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool InMemoryRepositoryImplementor::removeArtisanStall(Stall* stall, MarketDate& marketDate) {
+    if (!stall) return false;
+    if (isVendorBooked(stall->getCategory(), stall->getVendor(), marketDate)) {
+        bool isRemoved = bookingPerDateArtisan[marketDate.getDate()].removeOne(stall);
+        if (isRemoved) {
+            delete stall;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool InMemoryRepositoryImplementor::waitlistEntryExists(const QString&, const QString&, VendorCategory) const {
+    return false; // TODO: Implement logic later
+}
+
+bool InMemoryRepositoryImplementor::insertWaitlistEntry(const WaitlistEntry&) {
+    return false; // TODO: Implement logic later
+}
+
+bool InMemoryRepositoryImplementor::deleteWaitlistEntry(const QString&, const QString&, VendorCategory) {
+    return false; // TODO: Implement logic later
+}
+
+QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForDate(const QString&, VendorCategory) const {
+    return QList<WaitlistEntry>(); // TODO: Implement logic later
+}
+
+QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForVendor(const QString&) const {
+    return QList<WaitlistEntry>(); // TODO: Implement logic later
 }

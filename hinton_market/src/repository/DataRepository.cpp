@@ -30,20 +30,16 @@ MarketDate* DataRepository::getMarketDate(const QString& date) const {
 }
 
 void DataRepository::initializeMarketSchedule() {
-    int numFoodStalls = 2;
-    int numArtisanStalls = 2;
 
-    schedule->addMarketDate(new MarketDate("2026-05-04", numFoodStalls, numArtisanStalls));
-    schedule->addMarketDate(new MarketDate("2026-05-11", numFoodStalls, numArtisanStalls));
-    schedule->addMarketDate(new MarketDate("2026-05-18", numFoodStalls, numArtisanStalls));
-    schedule->addMarketDate(new MarketDate("2026-05-25", numFoodStalls, numArtisanStalls));
+    schedule->addMarketDate(new MarketDate("2026-05-04"));
+    schedule->addMarketDate(new MarketDate("2026-05-11"));
+    schedule->addMarketDate(new MarketDate("2026-05-18"));
+    schedule->addMarketDate(new MarketDate("2026-05-25"));
 }
-
 
 WaitlistControl* DataRepository::getWaitlistControl() const {
     return waitlistControl;
 }
-
 QList<Vendor*> DataRepository::getVendors() const {
     QList<Vendor*> vendors;
 
@@ -56,4 +52,107 @@ QList<Vendor*> DataRepository::getVendors() const {
     }
 
     return vendors;
+}
+
+BookingControl* DataRepository::getBookingControl() const {
+    return bookingControl;
+}
+
+bool DataRepository::waitlistEntryExists(const QString &vendorUsername,
+                                         const QString &marketDate,
+                                         VendorCategory category) const
+{
+    if (!implementor) return false;
+    return implementor->waitlistEntryExists(vendorUsername, marketDate, category);
+}
+
+bool DataRepository::insertWaitlistEntry(const WaitlistEntry& entry)
+{
+    if (!implementor) return false;
+    return implementor->insertWaitlistEntry(entry);
+}
+
+bool DataRepository::deleteWaitlistEntry(const QString& vendorUsername,
+                                         const QString& marketDate,
+                                         VendorCategory category)
+{
+    if (!implementor) return false;
+    return implementor->deleteWaitlistEntry(vendorUsername, marketDate, category);
+}
+
+QList<WaitlistEntry> DataRepository::getWaitlistEntriesForDate(const QString& marketDate,
+                                                               VendorCategory category) const
+{
+    if (!implementor) return {};
+    return implementor->getWaitlistEntriesForDate(marketDate, category);
+}
+
+QList<WaitlistEntry> DataRepository::getWaitlistEntriesForVendor(const QString& vendorUsername) const
+{
+    if (!implementor) return {};
+    return implementor->getWaitlistEntriesForVendor(vendorUsername);
+}
+
+// booking stuff
+int DataRepository::getFoodSpotsAvailable(MarketDate& marketDate) const {
+    if (!implementor) return -1;
+    return implementor->getFoodSpotsAvailable(marketDate);
+}
+
+int DataRepository::getArtisanSpotsAvailable(MarketDate& marketDate) const {
+    if (!implementor) return -1;
+    return implementor->getArtisanSpotsAvailable(marketDate);
+}
+
+bool DataRepository::isStallSpotsAvailable(VendorCategory category, MarketDate& marketDate) {
+    if (!implementor) return false;
+    if (category == VendorCategory::Artisan) {
+        return getArtisanSpotsAvailable(marketDate) > 0;
+    } else if (category == VendorCategory::Food) {
+        return getFoodSpotsAvailable(marketDate) > 0;
+    } else {
+        return false;
+    }
+}
+
+bool DataRepository::isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& marketDate) {
+    if (!implementor) return false;
+    return implementor->isVendorBooked(category, vendorName, marketDate);
+}
+
+Stall* DataRepository::getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& marketDate) {
+    if (!implementor) return nullptr;
+    return implementor->getVendorStall(category, vendorName, marketDate);
+}
+
+const QList<Stall*>& DataRepository::getFoodStalls(MarketDate& marketDate) const {
+    static const QList<Stall*> emptyVector;
+    if (!implementor) return emptyVector;
+    return implementor->getFoodStalls(marketDate);
+}
+
+const QList<Stall*>& DataRepository::getArtisanStalls(MarketDate& marketDate) const {
+    static const QList<Stall*> emptyVector;
+    if (!implementor) return emptyVector;
+    return implementor->getArtisanStalls(marketDate);
+}
+
+bool DataRepository::addFoodStall(Stall* stall, MarketDate& marketDate) {
+    if (!implementor) return false;
+    return implementor->addFoodStall(stall, marketDate);
+}
+
+bool DataRepository::addArtisanStall(Stall* stall, MarketDate& marketDate) {
+    if (!implementor) return false;
+    return implementor->addArtisanStall(stall, marketDate);
+}
+
+bool DataRepository::removeFoodStall(Stall* stall, MarketDate& marketDate) {
+    if (!implementor) return false;
+    return implementor->removeFoodStall(stall, marketDate);
+}
+
+bool DataRepository::removeArtisanStall(Stall* stall, MarketDate& marketDate) {
+    if (!implementor) return false;
+    return implementor->removeArtisanStall(stall, marketDate);
 }

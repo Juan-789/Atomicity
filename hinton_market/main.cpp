@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
     DataRepository* dataRepository = new DataRepository(implementor);
     SessionControl* sessionControl = new SessionControl(dataRepository);
 
-    BookingControl* bookingControl = new BookingControl();
+    BookingControl* bookingControl = new BookingControl(dataRepository);
     MainWindow w(sessionControl, bookingControl);
     w.showMaximized();
 
