@@ -72,3 +72,8 @@ build*-Desktop*/
 *.dll
 *.exe
 
+# Qt build + clangd cache (important fix)
+hinton_market/build/
+build/
+.qtc_clangd/
+*.idx

@@ -242,8 +242,8 @@ void OrganizerDashboardView::buildUI()
         "   background-color: #B91C1C;"
         "}"
         "QPushButton:disabled {"
-        "   background-color: #D1D5DB;"   // light gray
-        "   color: #6B7280;"              // darker gray text
+        "   background-color: #D1D5DB;"
+        "   color: #6B7280;"
         "}"
         );
 
@@ -506,7 +506,14 @@ void OrganizerDashboardView::onVendorSelectionChanged(int index)
     if (index < 0) {
         selectedVendor = nullptr;
         clearDashboardData();
-        cancelForVendorButton->setEnabled(false); // ✅ disable
+        cancelForVendorButton->setEnabled(false);
+        return;
+    }
+
+    if (!dataRepository) {
+        selectedVendor = nullptr;
+        clearDashboardData();
+        cancelForVendorButton->setEnabled(false);
         return;
     }
 
@@ -524,19 +531,19 @@ void OrganizerDashboardView::onVendorSelectionChanged(int index)
 
     MarketDate* marketDate = findMarketDateByString(marketDateSelector->currentText());
 
-    if (!marketDate) {
+    if (!marketDate || !dataRepository) {
         cancelForVendorButton->setEnabled(false);
         return;
     }
 
-    Stall* existingStall = marketDate->getVendorStall(
+    Stall* existingStall = dataRepository->getVendorStall(
         selectedVendor->getCategory(),
-        selectedVendor->getBusinessName()
+        selectedVendor->getBusinessName(),
+        *marketDate
         );
 
     cancelForVendorButton->setEnabled(existingStall != nullptr);
 }
-
 
 void OrganizerDashboardView::refreshSelectedVendor()
 {
@@ -642,9 +649,12 @@ void OrganizerDashboardView::loadVendorBookings()
     QList<MarketDate*> allDates = dataRepository->getSchedule()->getMarketDates();
 
     for (MarketDate* date : allDates) {
-        Stall* vendorStall = date->getVendorStall(
+        if (!date) continue;
+
+        Stall* vendorStall = dataRepository->getVendorStall(
             selectedVendor->getCategory(),
-            selectedVendor->getBusinessName()
+            selectedVendor->getBusinessName(),
+            *date
             );
 
         if (vendorStall != nullptr) {
@@ -700,17 +710,17 @@ void OrganizerDashboardView::refreshPage()
     loadWaitlistPositions();
     loadVendorNotifications();
 
-    // refresh button state too
     MarketDate* marketDate = findMarketDateByString(marketDateSelector->currentText());
 
-    if (!marketDate) {
+    if (!marketDate || !dataRepository) {
         cancelForVendorButton->setEnabled(false);
         return;
     }
 
-    Stall* existingStall = marketDate->getVendorStall(
+    Stall* existingStall = dataRepository->getVendorStall(
         selectedVendor->getCategory(),
-        selectedVendor->getBusinessName()
+        selectedVendor->getBusinessName(),
+        *marketDate
         );
 
     cancelForVendorButton->setEnabled(existingStall != nullptr);
@@ -765,10 +775,15 @@ void OrganizerDashboardView::onBookForVendorClicked()
         return;
     }
 
-    // Prevent duplicate booking for the same vendor on the same market date
-    Stall* existingStall = marketDate->getVendorStall(
+    if (!dataRepository) {
+        QMessageBox::critical(this, "Error", "Data repository is unavailable.");
+        return;
+    }
+
+    Stall* existingStall = dataRepository->getVendorStall(
         selectedVendor->getCategory(),
-        selectedVendor->getBusinessName()
+        selectedVendor->getBusinessName(),
+        *marketDate
         );
 
     if (existingStall != nullptr) {
@@ -885,8 +900,6 @@ void OrganizerDashboardView::onRemoveWaitlistClicked()
     QMessageBox::information(this, "Success", "Vendor removed from waitlist.");
 }
 
-
-
 void OrganizerDashboardView::onLogoutClicked()
 {
     if (sessionControl != nullptr) {
@@ -897,5 +910,3 @@ void OrganizerDashboardView::onLogoutClicked()
     loginWindow->showMaximized();
     this->close();
 }
-
-

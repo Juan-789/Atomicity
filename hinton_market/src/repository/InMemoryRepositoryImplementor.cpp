@@ -59,9 +59,9 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
     users.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
                               "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
                               new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence","2021-03-15")));
-}
-users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
-users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
+
+    users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
+    users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
 }
 
 QList<User*> InMemoryRepositoryImplementor::getUsers() const {
