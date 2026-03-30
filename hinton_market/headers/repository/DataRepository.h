@@ -16,6 +16,9 @@ public:
 
     User* findUserByNameOrUsername(const QString& text) const;
 
+    // MarketSchedule
+    MarketSchedule* getSchedule() const;
+    MarketDate* getMarketDate(const QString& date) const;
 
     // --- waitlist operations (Bridge Abstraction forwards to implementor) ---
     bool waitlistEntryExists(const QString& vendorUsername,

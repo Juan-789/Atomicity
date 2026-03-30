@@ -5,11 +5,11 @@ DataRepository::DataRepository(RepositoryImplementor* implementor)
 
         initializeMarketSchedule();
 
-        QList<MarketDate*> list = schedule->getMarketDates();
+        // QList<MarketDate*> list = schedule->getMarketDates();
        
 
-        waitlistControl = new WaitlistControl();
-        waitlistControl->initializeWaitlists(list);
+        // waitlistControl = new WaitlistControl();
+        // waitlistControl->initializeWaitlists(list);
 }
 
 DataRepository::~DataRepository() {
@@ -39,9 +39,9 @@ void DataRepository::initializeMarketSchedule() {
 
 
 //  -- waitlist ---
-WaitlistControl* DataRepository::getWaitlistControl() const {
-    return waitlistControl;
-}
+// WaitlistControl* DataRepository::getWaitlistControl() const {
+//     return waitlistControl;
+// }
 BookingControl* DataRepository::getBookingControl() const {
     return bookingControl;
 }
