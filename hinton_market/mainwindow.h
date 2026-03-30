@@ -6,12 +6,25 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QString>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QPixmap>
+#include <QMessageBox>
+#include <QWidget>
+#include <QFrame>
+#include <QSpacerItem>
+#include <QGraphicsDropShadowEffect>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QRect>
 
+#include "headers/model/User.h"
 #include "headers/view/DashboardView.h"
 #include "headers/control/SessionControl.h"
 #include "headers/control/BookingControl.h"
 #include "headers/control/WaitlistControl.h"
 
+class DataRepository;
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -22,7 +35,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, QWidget *parent = nullptr);
+    MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent = nullptr);
     ~MainWindow();
 
 private slots:

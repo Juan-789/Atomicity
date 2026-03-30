@@ -1,19 +1,5 @@
 #include "../../headers/view/MarketScheduleView.h"
-#include "../../headers/view/DashboardView.h"
-#include "../../headers/control/BookingControl.h"
 
-#include <QLabel>
-#include <QPushButton>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QScrollArea>
-#include <QFrame>
-#include <QGraphicsDropShadowEffect>
-#include <QMessageBox>
-#include <iostream>
-#include <QScreen>
-#include <QGuiApplication>
-#include <QRect>
 
 MarketScheduleView::MarketScheduleView(Vendor* vendor,
                                        SessionControl* sessionControl,
@@ -192,9 +178,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         );
     };
 
-    WaitlistControl* wlControl = dataRepository->getWaitlistControl();
-    int existingPosition = wlControl->getPosition(vendor, marketDate);
-    bool* isInWaitlist = new bool(existingPosition != -1);
+    int existingPosition = waitlistControl->getPosition(vendor, marketDate);
+    auto isInWaitlist = std::make_shared<bool>(existingPosition != -1);
 
     if (*isInWaitlist) {
         styleOptOut();
@@ -246,7 +231,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     connect(waitlistButton, &QPushButton::clicked, this, [=]() {
         if (!*isInWaitlist) {
             // ---JOIN ---
-            bool added = wlControl->addToWaitlist(vendor, marketDate);
+            bool added = waitlistControl->addToWaitlist(vendor, marketDate);
 
             if (!added) {
                 // already on waitlist, show dialogue box
@@ -258,13 +243,15 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 return;
             }
 
-            int position = wlControl->getPosition(vendor, marketDate);
+            int position = waitlistControl->getPosition(vendor, marketDate);
 
-            vendor->addNotification(new Notification(
+            dataRepository->addNotification(Notification(
+                vendor->getUsername(),
                 "You joined the waitlist for " + marketDate->getDate()
                 + " — position " + QString::number(position),
                 NotificationCategory::System
             ));
+
 
             // tell dashboard to add the row
             emit vendorJoinedWaitlist(marketDate->getDate(), position);
@@ -274,7 +261,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
         } else {
             // ---- OPT OUT ----
-            int result = wlControl->optOutOfWaitlist(vendor, marketDate);
+            int result = waitlistControl->optOutOfWaitlist(vendor, marketDate);
 
             if (result == -1) {
                 // failed - show dialogue box
@@ -286,12 +273,13 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 return;
             }
 
-            vendor->addNotification(new Notification(
+            dataRepository->addNotification(Notification(
+                vendor->getUsername(),
                 "You opted out of the waitlist for " + marketDate->getDate(),
                 NotificationCategory::System
             ));
 
-            // tell dashboard to remove the row ✅
+            // tell dashboard to remove the row
             emit vendorOptedOutWaitlist(marketDate->getDate());
 
             *isInWaitlist = false;
@@ -334,16 +322,24 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
                 emit cancelBooking(marketDate->getDate(), "Accepted", "random details?");
                 // tell the person first on the waitlist that they can now book
-                Waitlist* curr_wl = wlControl->getDateWaitlist(vendor->getCategory(), marketDate->getDate());
-                if (curr_wl != nullptr) {
-                    Vendor* firstVendorOnWaitlist = curr_wl->getFirst();
-                    if (firstVendorOnWaitlist!=nullptr) { 
+                QList<WaitlistEntry> entries =
+                    waitlistControl->getWaitlistEntriesForDateAndCategory(marketDate->getDate(), vendor->getCategory());
+
+                if (!entries.isEmpty()) {
+                    const QString firstUsername = entries.first().getVendorUsername();
+                    User* user = dataRepository->findUserByNameOrUsername(firstUsername);
+                    Vendor* firstVendorOnWaitlist = dynamic_cast<Vendor*>(user);
+
+                    if (firstVendorOnWaitlist) {
                         QString categoryStr = (vendor->getCategory() == VendorCategory::Food) ? "Food" : "Artisan";
-                        firstVendorOnWaitlist->addNotification(new Notification(
+
+                        // Persist notification for that vendor
+                        dataRepository->addNotification(Notification(
+                            firstVendorOnWaitlist->getUsername(),
                             "A(n) " + categoryStr + " stall just opened up for " + marketDate->getDate() + ". You can now book it!",
                             NotificationCategory::System
                         ));
-                    } 
+                    }
                 }
             } else {
                 QMessageBox::critical(this, "Error", "Could not cancel the booking.");

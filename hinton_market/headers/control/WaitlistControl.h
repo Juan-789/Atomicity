@@ -4,6 +4,8 @@
 #include "headers/model/Vendor.h"
 #include "headers/model/MarketDate.h"
 #include "headers/model/Notification.h"
+#include "headers/model/WaitlistEntry.h"
+
 #include <QList>
 
 class DataRepository;

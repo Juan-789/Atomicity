@@ -31,7 +31,7 @@ public:
 
     bool insertWaitlistEntry(const WaitlistEntry& entry) override;
     bool deleteWaitlistEntry(const QString& vendorUsername, const QString& date, VendorCategory category) override;
-    QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate, VendorCategory category) const override;
+    QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate) const override;
     QList<WaitlistEntry> getWaitlistEntriesForDateAndCategory(const QString& marketDate,
                                                                       VendorCategory category) const override;
     QList<WaitlistEntry> getWaitlistEntriesForVendor(const QString& vendorUsername) const override;

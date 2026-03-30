@@ -24,7 +24,7 @@ public:
 
     virtual bool insertWaitlistEntry(const WaitlistEntry& entry) = 0;
     virtual bool deleteWaitlistEntry(const QString& vendorUsername, const QString& date, VendorCategory category) = 0;
-    virtual QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate, VendorCategory category) const = 0;
+    virtual QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate) const = 0;
     virtual QList<WaitlistEntry> getWaitlistEntriesForDateAndCategory(const QString& marketDate,
                                                                       VendorCategory category) const = 0;
     virtual QList<WaitlistEntry> getWaitlistEntriesForVendor(const QString& vendorUsername) const = 0;

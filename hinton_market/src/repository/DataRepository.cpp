@@ -68,11 +68,17 @@ bool DataRepository::deleteWaitlistEntry(const QString& vendorUsername,
     return implementor->deleteWaitlistEntry(vendorUsername, marketDate, category);
 }
 
-QList<WaitlistEntry> DataRepository::getWaitlistEntriesForDate(const QString& marketDate,
-                                                              VendorCategory category) const
+QList<WaitlistEntry> DataRepository::getWaitlistEntriesForDate(const QString& marketDate) const
 {
     if (!implementor) return {};
-    return implementor->getWaitlistEntriesForDate(marketDate, category);
+    return implementor->getWaitlistEntriesForDate(marketDate);
+}
+
+QList<WaitlistEntry> DataRepository::getWaitlistEntriesForDateAndCategory(const QString& marketDate,
+                                                                          VendorCategory category) const
+{
+    if (!implementor) return {};
+    return implementor->getWaitlistEntriesForDateAndCategory(marketDate, category);
 }
 
 QList<WaitlistEntry> DataRepository::getWaitlistEntriesForVendor(const QString& vendorUsername) const

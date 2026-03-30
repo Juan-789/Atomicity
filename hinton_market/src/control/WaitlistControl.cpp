@@ -1,5 +1,5 @@
 #include "./headers/control/WaitlistControl.h"
-
+#include "./headers/repository/DataRepository.h"
 
 WaitlistControl::WaitlistControl(DataRepository* repo)
     : repo(repo)
@@ -41,11 +41,11 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
 
     // notification (in-memory for now)
     int position = getPosition(vendor, marketDate);
-    repo->addNotification(
+    repo->addNotification(Notification{
         vendor->getUsername(), 
         "You joined the waitlist for " + date + " — position " + QString::number(position),
         NotificationCategory::System, 
-    );
+    });
 
     return true;
 }
@@ -61,11 +61,11 @@ int WaitlistControl::optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate)
     bool deleted = repo->deleteWaitlistEntry(username, date, cat);
     if (!deleted) return -1;
 
-    repo->addNotification(
+    repo->addNotification(Notification{
         vendor->getUsername(), 
         "You opted out of the waitlist for " + date,
         NotificationCategory::System, 
-    );
+    });
 
     // Notify others who moved up...
 
@@ -80,7 +80,7 @@ int WaitlistControl::getPosition(Vendor* vendor, MarketDate* marketDate)
     const QString date     = marketDate->getDate();
     const VendorCategory cat = vendor->getCategory();
 
-    QList<WaitlistEntry> entries = repo->getWaitlistEntriesForDate(date, cat);
+    QList<WaitlistEntry> entries = repo->getWaitlistEntriesForDateAndCategory(date, cat);
     sortByJoinTime(entries);
 
     for (int i = 0; i < entries.size(); i++) {

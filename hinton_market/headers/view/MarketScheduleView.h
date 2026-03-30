@@ -5,6 +5,7 @@
 #include "./headers/model/MarketDate.h"
 #include "./headers/control/SessionControl.h"
 #include "../../headers/view/DashboardView.h"
+#include "../../headers/control/BookingControl.h"
 
 #include <QLabel>
 #include <QPushButton>
@@ -17,6 +18,16 @@
 #include <QWidget>
 #include <QVector>
 #include <QList>
+#include <iostream>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QRect>
+#include <memory>
+
+
+
+
+
 
 
 class QVBoxLayout;
