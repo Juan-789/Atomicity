@@ -549,7 +549,7 @@ void DashboardView::loadCompliance()
 
 void DashboardView::onBookStallClicked()
 {
-    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository, this->bookingControl);
+    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository, this->bookingControl, waitlistControl);
     marketScheduleView->setAttribute(Qt::WA_DeleteOnClose);
 
     connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
@@ -581,7 +581,8 @@ void DashboardView::onLogoutClicked()
         sessionControl->logout();
     }
 
-    MainWindow* loginWindow = new MainWindow(sessionControl, bookingControl);
+    MainWindow* loginWindow = new MainWindow(sessionControl, bookingControl, waitlistControl);
+    loginWindow->setAttribute(Qt::WA_DeleteOnClose);
     loginWindow->showMaximized();
 
     this->close();

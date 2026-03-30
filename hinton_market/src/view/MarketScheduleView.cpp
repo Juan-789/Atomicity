@@ -302,8 +302,10 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
             if (cancelStatus == 0) { // Success
                 QMessageBox::information(this, "Cancelled", "Your stall booking has been cancelled.");
-                vendor->addNotification(new Notification(
-                    "You Cancelled the stall for " + marketDate->getDate(),NotificationCategory::System
+                dataRepository->addNotification(Notification(
+                    vendor->getUsername(),
+                    "You Cancelled the stall for " + marketDate->getDate(),
+                    NotificationCategory::System
                 ));
                 bookButton->show();
                 waitlistButton->hide();
@@ -356,8 +358,10 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 QMessageBox::information(this, "Success", "Your stall was successfully booked!");
                 bookButton->show();
                 waitlistButton->hide();
-                vendor->addNotification(new Notification(
-                    "You booked a stall for " + marketDate->getDate(),NotificationCategory::System
+                dataRepository->addNotification(Notification(
+                    vendor->getUsername(),
+                    "You booked a stall for " + marketDate->getDate(),
+                    NotificationCategory::System
                 ));
                 // Update the card UI so they know they booked it
                 bookingStatusLabel->setText("Current Booking Status: Booked");

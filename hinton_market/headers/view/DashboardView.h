@@ -87,9 +87,9 @@ private:
 
     Vendor* vendor;
     SessionControl* sessionControl;
+    DataRepository* dataRepository;
     BookingControl* bookingControl;
     WaitlistControl* waitlistControl;
-    DataRepository* dataRepository;
 
 
     QPushButton* bookStallButton;
