@@ -31,6 +31,7 @@ public:
                                 SessionControl* sessionControl,
                                 DataRepository* dataRepository,
                                 BookingControl* bookingControl,
+                                WaitlistControl* waitlistControl,
                                 QWidget *parent = nullptr);
 
 signals:
@@ -52,6 +53,7 @@ private:
     SessionControl* sessionControl;
     DataRepository* dataRepository;
     BookingControl* bookingControl;
+    WaitlistControl* waitlistControl;
     QVBoxLayout* cardsLayout;
 
 signals:

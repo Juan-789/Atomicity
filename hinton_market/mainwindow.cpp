@@ -233,7 +233,8 @@ void MainWindow::onEnterClicked()
         dashboardView = new DashboardView(currentVendor,
                                           sessionControl,
                                           sessionControl->getDataRepository(),
-                                          this->bookingControl);
+                                          this->bookingControl,
+                                          WaitlistControl);
         dashboardView->showMaximized();
         this->hide();
     }

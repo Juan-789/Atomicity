@@ -7,9 +7,11 @@
 #include <QPushButton>
 #include <QString>
 
-#include "headers/control/SessionControl.h"
 #include "headers/view/DashboardView.h"
+#include "headers/control/SessionControl.h"
 #include "headers/control/BookingControl.h"
+#include "headers/control/WaitlistControl.h"
+
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -30,7 +32,9 @@ private:
     Ui::MainWindow *ui;
     SessionControl* sessionControl;
     BookingControl* bookingControl;
+    WaitlistControl* waitlistControl;
     DashboardView* dashboardView;
+    DataRepository* dataRepository;
 
     // Left panel
     QLabel* appLogoLabel;

@@ -19,12 +19,14 @@ MarketScheduleView::MarketScheduleView(Vendor* vendor,
                                        SessionControl* sessionControl,
                                        DataRepository* dataRepository,
                                        BookingControl* bookingControl,
+                                       WaitlistControl* waitlistControl,
                                        QWidget *parent)
     : QWidget(parent),
       vendor(vendor),
       sessionControl(sessionControl),
       dataRepository(dataRepository),
       bookingControl(bookingControl),
+      waitlistControl(waitlistControl),
       cardsLayout(nullptr)
 {
     buildUI();
