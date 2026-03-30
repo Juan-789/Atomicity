@@ -220,8 +220,8 @@ void MainWindow::onEnterClicked()
 
         dashboardView = new DashboardView(currentVendor,
                                           sessionControl,
-                                          sessionControl->getDataRepository(),
-                                          this->bookingControl,
+                                          dataRepository,
+                                          bookingControl,
                                           waitlistControl);
         dashboardView->showMaximized();
         this->hide();

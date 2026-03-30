@@ -19,6 +19,9 @@ int BookingControl::bookStall(Vendor &vendor, MarketDate &marketDate){ //the per
         return -1;
     }
 
+    // CHECK NOT IN WAITLIST
+    
+
     QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
     //make a stall entity,
                                 //not sure if this a reference tho

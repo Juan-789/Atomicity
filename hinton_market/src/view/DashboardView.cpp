@@ -549,7 +549,7 @@ void DashboardView::loadCompliance()
 
 void DashboardView::onBookStallClicked()
 {
-    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository, this->bookingControl, waitlistControl);
+    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository, bookingControl, waitlistControl);
     marketScheduleView->setAttribute(Qt::WA_DeleteOnClose);
 
     connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 

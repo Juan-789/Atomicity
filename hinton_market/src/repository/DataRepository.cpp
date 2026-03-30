@@ -1,15 +1,9 @@
 #include "../../headers/repository/DataRepository.h"
 
 DataRepository::DataRepository(RepositoryImplementor* implementor)
-    : implementor(implementor), schedule(new MarketSchedule()), waitlistControl(nullptr) {
+    : implementor(implementor), schedule(new MarketSchedule()) {
 
         initializeMarketSchedule();
-
-        // QList<MarketDate*> list = schedule->getMarketDates();
-       
-
-        // waitlistControl = new WaitlistControl();
-        // waitlistControl->initializeWaitlists(list);
 }
 
 DataRepository::~DataRepository() {
@@ -35,15 +29,6 @@ void DataRepository::initializeMarketSchedule() {
     schedule->addMarketDate(new MarketDate("2026-05-11"));
     schedule->addMarketDate(new MarketDate("2026-05-18"));
     schedule->addMarketDate(new MarketDate("2026-05-25"));
-}
-
-
-//  -- waitlist ---
-// WaitlistControl* DataRepository::getWaitlistControl() const {
-//     return waitlistControl;
-// }
-BookingControl* DataRepository::getBookingControl() const {
-    return bookingControl;
 }
 
 bool DataRepository::waitlistEntryExists(const QString &vendorUsername,

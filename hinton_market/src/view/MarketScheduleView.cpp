@@ -298,7 +298,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
        
         if (isBooked) {
             //cancel logic
-            int cancelStatus = (int)this->bookingControl->cancelStall(*vendor, *marketDate); 
+            int cancelStatus = (int)bookingControl->cancelStall(*vendor, *marketDate); 
 
             if (cancelStatus == 0) { // Success
                 QMessageBox::information(this, "Cancelled", "Your stall booking has been cancelled.");
@@ -323,7 +323,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 artisanLabel->setText("Artisan Stalls Available: " + QString::number(bookingControl->getArtisanSpotsAvailable(*marketDate)));
 
                 emit cancelBooking(marketDate->getDate(), "Accepted", "random details?");
-                // tell the person first on the waitlist that they can now book
+                // tell the first person on the waitlist that they can now book
                 QList<WaitlistEntry> entries =
                     waitlistControl->getWaitlistEntriesForDateAndCategory(marketDate->getDate(), vendor->getCategory());
 
@@ -351,7 +351,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             std::cout<<"join waitlist"<<std::endl;
         } else {
             //booking logic
-            int status = (int)this->bookingControl->bookStall(*vendor, *marketDate); 
+            int status = (int)bookingControl->bookStall(*vendor, *marketDate); 
 
             if (status == 0) { // SUCCESS
                 // Pop up success alert

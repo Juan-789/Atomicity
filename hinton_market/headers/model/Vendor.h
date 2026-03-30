@@ -24,20 +24,13 @@ public:
     VendorCategory getCategory() const;
     ComplianceDocument* getCompliance() const;
     bool isComplianceGood();
-    
-    [[deprecated("Use DataRepository::addNotification/getNotifications instead")]]
-    void addNotification(Notification* notification);
-
-    [[deprecated("Use DataRepository::getNotifications instead")]]
-    QList<Notification*> getNotifications();
 
 
 private:
     QString businessName;                       // Business name
     QString mailingAddress;                     // Mailing/business address
     VendorCategory category;                    // Food or Artisan
-    ComplianceDocument* compliance;        // Related compliance record
-    QList<Notification*> notifications;         // Notification
+    ComplianceDocument* compliance;             // Related compliance record
 };
 
 #endif

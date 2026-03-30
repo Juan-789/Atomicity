@@ -70,8 +70,6 @@ private:
 
     RepositoryImplementor* implementor;
     MarketSchedule* schedule;
-    WaitlistControl* waitlistControl;
-    BookingControl* bookingControl;
 };
 
 #endif
