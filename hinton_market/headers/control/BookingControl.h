@@ -18,7 +18,7 @@ class BookingControl{
         
         bool isStallSpotsAvailable(VendorCategory category, MarketDate&); //const maybe??
         bool isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date); //slow could be faster on storing the vendor and checking if the date there
-        Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date); //slow could be faster on storing the vendor and checking if the date there
+        Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date);
 
         const QList<Stall*>& getFoodStalls(MarketDate&) const;
         const QList<Stall*>& getArtisanStalls(MarketDate&) const;

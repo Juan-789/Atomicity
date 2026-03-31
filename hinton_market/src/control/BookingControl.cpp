@@ -8,9 +8,8 @@ BookingControl::BookingControl(DataRepository* repo):repo(repo) {}
     //need to check if the availability of stalls is and other edge cases
 
 int BookingControl::bookStall(Vendor &vendor, MarketDate &marketDate){ //the person who books it should be implicit, aka whoever is in session, however
-        //if not a vendor, the admin can book the stall for someone so must override this function
-        //should fiurst check if there is a stall available on that date
-        //check if stall is full
+    //if not a vendor, the admin can book the stall for someone so must override this function
+    //should first check if there is a stall available on that date
     if (!isStallSpotsAvailable(vendor.getCategory(), marketDate)) {//could override this
         return  -2;
         //join waitlist instead>????
@@ -19,12 +18,9 @@ int BookingControl::bookStall(Vendor &vendor, MarketDate &marketDate){ //the per
         return -1;
     }
 
-    // CHECK NOT IN WAITLIST
-    
-
     QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
     //make a stall entity,
-                                //not sure if this a reference tho
+    //not sure if this a reference tho
     Stall* s = new Stall(vendor.getBusinessName(), vendor.getCategory(), timeString);
     if (vendor.getCategory() == VendorCategory::Food) {
         addFoodStall(s, marketDate); //addStall should be
@@ -32,8 +28,10 @@ int BookingControl::bookStall(Vendor &vendor, MarketDate &marketDate){ //the per
         addArtisanStall(s, marketDate); //addStall should be
     }
     //  a function that's overloaded and add the stall object to the queue, where 
+
+    // Check and remove from waitlist for that particular date
     
-    return 0; //success, this can be what the signal waits if 0 then show confirmation of siccess
+    return 0;
 }
 
 int BookingControl::cancelStall(Vendor &vendor, MarketDate &marketDate){

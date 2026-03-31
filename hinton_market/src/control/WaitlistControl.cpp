@@ -1,9 +1,11 @@
 #include "./headers/control/WaitlistControl.h"
 #include "./headers/repository/DataRepository.h"
 
+
 WaitlistControl::WaitlistControl(DataRepository* repo)
     : repo(repo)
 {}
+
 
 void WaitlistControl::sortByJoinTime(QList<WaitlistEntry>& entries)
 {
@@ -50,6 +52,7 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
     return true;
 }
 
+
 int WaitlistControl::optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate)
 {
     if (!repo || !vendor || !marketDate) return -1;
@@ -58,19 +61,52 @@ int WaitlistControl::optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate)
     const QString date     = marketDate->getDate();
     const VendorCategory cat = vendor->getCategory();
 
+    // Snapshot the queue before deletion (ordered)
+    QList<WaitlistEntry> before = repo->getWaitlistEntriesForDateAndCategory(date, cat);
+    sortByJoinTime(before);
+
+    int removedIndex = -1;
+    for (int i = 0; i < before.size(); ++i) {
+        if (before[i].getVendorUsername() == username) {
+            removedIndex = i; // 0-based
+            break;
+        }
+    }
+    if (removedIndex == -1) return -1;
+
+    // remove the vendor from waitlist
     bool deleted = repo->deleteWaitlistEntry(username, date, cat);
     if (!deleted) return -1;
 
-    repo->addNotification(Notification{
-        vendor->getUsername(), 
+    // Notify the vendor who opted out
+    repo->addNotification(Notification(
+        username,
         "You opted out of the waitlist for " + date,
-        NotificationCategory::System, 
-    });
+        NotificationCategory::System
+    ));
 
-    // Notify others who moved up...
+    // Snapshot the queue after deletion (ordered)
+    QList<WaitlistEntry> after = repo->getWaitlistEntriesForDateAndCategory(date, cat);
+    sortByJoinTime(after);
+
+    // Notify vendors who moved up:
+    // everyone who was behind removedIndex in "before" has improved by 1.
+    for (int i = removedIndex; i < after.size(); ++i) {
+        // after[i] corresponds to before[i+1] in the old list
+        const QString movedUsername = after[i].getVendorUsername();
+        const int newPosition = i + 1; // 1-based
+
+        repo->addNotification(Notification(
+            movedUsername,
+            "Good news! Your waitlist position for " + date +
+                " improved to position " + QString::number(newPosition),
+            NotificationCategory::System
+        ));
+    }
 
     return 0;
 }
+
 
 int WaitlistControl::getPosition(Vendor* vendor, MarketDate* marketDate)
 {
@@ -91,6 +127,7 @@ int WaitlistControl::getPosition(Vendor* vendor, MarketDate* marketDate)
     return -1;
 }
 
+
 QList<WaitlistEntry> WaitlistControl::getWaitlistEntriesForDate(const QString& marketDate) const
 {
     if (!repo) return {};
@@ -99,14 +136,15 @@ QList<WaitlistEntry> WaitlistControl::getWaitlistEntriesForDate(const QString& m
     return entries;
 }
 
-QList<WaitlistEntry> WaitlistControl::getWaitlistEntriesForDateAndCategory(const QString& marketDate,
-                                                                           VendorCategory category) const
+
+QList<WaitlistEntry> WaitlistControl::getWaitlistEntriesForDateAndCategory(const QString& marketDate, VendorCategory category) const
 {
     if (!repo) return {};
     QList<WaitlistEntry> entries = repo->getWaitlistEntriesForDateAndCategory(marketDate, category);
     sortByJoinTime(entries);
     return entries;
 }
+
 
 QList<WaitlistEntry> WaitlistControl::getWaitlistEntriesForVendor(const QString& vendorUsername) const
 {
