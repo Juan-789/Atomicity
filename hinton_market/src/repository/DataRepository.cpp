@@ -1,15 +1,9 @@
 #include "../../headers/repository/DataRepository.h"
 
 DataRepository::DataRepository(RepositoryImplementor* implementor)
-    : implementor(implementor), schedule(new MarketSchedule()), waitlistControl(nullptr) {
+    : implementor(implementor), schedule(new MarketSchedule()) {
 
         initializeMarketSchedule();
-
-        QList<MarketDate*> list = schedule->getMarketDates();
-       
-
-        waitlistControl = new WaitlistControl();
-        waitlistControl->initializeWaitlists(list);
 }
 
 DataRepository::~DataRepository() {
@@ -37,9 +31,7 @@ void DataRepository::initializeMarketSchedule() {
     schedule->addMarketDate(new MarketDate("2026-05-25"));
 }
 
-WaitlistControl* DataRepository::getWaitlistControl() const {
-    return waitlistControl;
-}
+
 QList<Vendor*> DataRepository::getVendors() const {
     QList<Vendor*> vendors;
 
@@ -54,9 +46,6 @@ QList<Vendor*> DataRepository::getVendors() const {
     return vendors;
 }
 
-BookingControl* DataRepository::getBookingControl() const {
-    return bookingControl;
-}
 
 bool DataRepository::waitlistEntryExists(const QString &vendorUsername,
                                          const QString &marketDate,
@@ -80,11 +69,17 @@ bool DataRepository::deleteWaitlistEntry(const QString& vendorUsername,
     return implementor->deleteWaitlistEntry(vendorUsername, marketDate, category);
 }
 
-QList<WaitlistEntry> DataRepository::getWaitlistEntriesForDate(const QString& marketDate,
-                                                               VendorCategory category) const
+QList<WaitlistEntry> DataRepository::getWaitlistEntriesForDate(const QString& marketDate) const
 {
     if (!implementor) return {};
-    return implementor->getWaitlistEntriesForDate(marketDate, category);
+    return implementor->getWaitlistEntriesForDate(marketDate);
+}
+
+QList<WaitlistEntry> DataRepository::getWaitlistEntriesForDateAndCategory(const QString& marketDate,
+                                                                          VendorCategory category) const
+{
+    if (!implementor) return {};
+    return implementor->getWaitlistEntriesForDateAndCategory(marketDate, category);
 }
 
 QList<WaitlistEntry> DataRepository::getWaitlistEntriesForVendor(const QString& vendorUsername) const
@@ -93,7 +88,29 @@ QList<WaitlistEntry> DataRepository::getWaitlistEntriesForVendor(const QString& 
     return implementor->getWaitlistEntriesForVendor(vendorUsername);
 }
 
-// booking stuff
+
+// ---- notification ----
+bool DataRepository::addNotification(const Notification& notification) {
+    return implementor && implementor->addNotification(notification);
+}
+
+QList<Notification> DataRepository::getNotifications(const QString& vendorUsername) const {
+    if (!implementor) return {};
+    return implementor->getNotifications(vendorUsername);
+}
+
+QList<Notification> DataRepository::getGlobalNotifications() const {
+    if (!implementor) return {};
+    return implementor->getGlobalNotifications();
+}
+
+bool DataRepository::sendNotificationsToMultiple(const QList<QString>& vendorUsernames, const QString& message, NotificationCategory category) {
+    return implementor && implementor->sendNotificationsToMultiple(vendorUsernames, message, category);
+}
+
+
+
+//  booking stuff 
 int DataRepository::getFoodSpotsAvailable(MarketDate& marketDate) const {
     if (!implementor) return -1;
     return implementor->getFoodSpotsAvailable(marketDate);

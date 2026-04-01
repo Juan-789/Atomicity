@@ -1,26 +1,14 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QPixmap>
-#include <QMessageBox>
-#include <QWidget>
-#include <QFrame>
-#include <QSpacerItem>
-#include <QGraphicsDropShadowEffect>
-#include <QScreen>
-#include <QGuiApplication>
-#include <QRect>
-#include "headers/model/User.h"
-#include "headers/view/DashboardView.h"
-#include "headers/view/OrganizerDashboardView.h"
 
-MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, QWidget *parent)
+MainWindow::MainWindow(SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , sessionControl(sessionControl)
+    , dataRepository(dataRepository)
     , bookingControl(bookingControl)
+    , waitlistControl(waitlistControl)
     , dashboardView(nullptr)
 {
     ui->setupUi(this);
@@ -223,7 +211,7 @@ void MainWindow::onEnterClicked()
         return;
     }
 
-    // ✅ VENDOR LOGIN
+    // VENDOR LOGIN
     if (currentUser->getRole() == UserRole::Vendor) {
 
         Vendor* currentVendor = sessionControl->getCurrentVendor();
@@ -234,12 +222,12 @@ void MainWindow::onEnterClicked()
             return;
         }
 
-        DashboardView* dashboard = new DashboardView(currentVendor,
-                                                     sessionControl,
-                                                     sessionControl->getDataRepository(),
-                                                     bookingControl);
-
-        dashboard->showMaximized();
+        dashboardView = new DashboardView(currentVendor,
+                                          sessionControl,
+                                          dataRepository,
+                                          bookingControl,
+                                          waitlistControl);
+        dashboardView->showMaximized();
         this->hide();
     }
 
@@ -247,8 +235,9 @@ void MainWindow::onEnterClicked()
 
         OrganizerDashboardView* organizerView =
             new OrganizerDashboardView(sessionControl,
-                                       sessionControl->getDataRepository(),
-                                       bookingControl);
+                                       dataRepository,
+                                       bookingControl,
+                                       waitlistControl);
 
         organizerView->showMaximized();
         this->hide();

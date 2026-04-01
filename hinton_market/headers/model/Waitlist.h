@@ -2,6 +2,9 @@
 #define WAITLIST_H
 
 #include "WaitlistEntry.h"
+#include "Vendor.h"
+#include "VendorCategory.h"
+#include "MarketDate.h"
 #include <memory>
 #include <queue>
 

@@ -7,12 +7,31 @@
 #include <QTableWidget>
 #include <QListWidget>
 #include <QComboBox>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QFormLayout>
+#include <QScrollArea>
+#include <QFrame>
+#include <QHeaderView>
+#include <QGraphicsDropShadowEffect>
+#include <QGroupBox>
+#include <QMessageBox>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QDate>
+#include <QDateTime>
+#include <QAbstractItemModel>
+#include <QAbstractScrollArea>
+#include <QMetaObject>
+
 
 #include "../control/SessionControl.h"
 #include "../control/BookingControl.h"
+#include "../control/WaitlistControl.h"
 #include "../repository/DataRepository.h"
 #include "../model/Vendor.h"
 #include "../model/MarketDate.h"
+#include "../model/Notification.h"
 
 class OrganizerDashboardView : public QWidget
 {
@@ -22,6 +41,7 @@ public:
     explicit OrganizerDashboardView(SessionControl* sessionControl,
                                     DataRepository* dataRepository,
                                     BookingControl* bookingControl,
+                                    WaitlistControl* waitlistControl,
                                     QWidget* parent = nullptr);
 
 private slots:
@@ -51,7 +71,7 @@ private:
     SessionControl* sessionControl;
     DataRepository* dataRepository;
     BookingControl* bookingControl;
-
+    WaitlistControl* waitlistControl;
     Vendor* selectedVendor;
 
     QPushButton* logoutButton;

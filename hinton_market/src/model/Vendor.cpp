@@ -34,12 +34,3 @@ ComplianceDocument* Vendor::getCompliance() const {
 bool Vendor::isComplianceGood() {
     return !getCompliance()->isExpired();
 }
-
-
-void Vendor::addNotification(Notification* notification) {
-    notifications.append(notification);
-}
-
-QList<Notification*> Vendor::getNotifications() {
-    return notifications;
-}

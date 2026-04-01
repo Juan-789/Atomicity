@@ -1,30 +1,17 @@
 #include "../../headers/view/OrganizerDashboardView.h"
 #include "mainwindow.h"
 
-#include <QHBoxLayout>
-#include <QVBoxLayout>
-#include <QFormLayout>
-#include <QScrollArea>
-#include <QFrame>
-#include <QHeaderView>
-#include <QGraphicsDropShadowEffect>
-#include <QMessageBox>
-#include <QScreen>
-#include <QGuiApplication>
-#include <QDate>
-#include <QDateTime>
-#include <QAbstractItemModel>
-#include <QAbstractScrollArea>
-#include <QMetaObject>
 
 OrganizerDashboardView::OrganizerDashboardView(SessionControl* sessionControl,
                                                DataRepository* dataRepository,
                                                BookingControl* bookingControl,
+                                               WaitlistControl* waitlistControl,
                                                QWidget* parent)
     : QWidget(parent),
     sessionControl(sessionControl),
     dataRepository(dataRepository),
     bookingControl(bookingControl),
+    waitlistControl(waitlistControl),
     selectedVendor(nullptr)
 {
     buildUI();
@@ -671,11 +658,10 @@ void OrganizerDashboardView::loadWaitlistPositions()
 {
     if (!selectedVendor || !dataRepository || !dataRepository->getSchedule()) return;
 
-    WaitlistControl* wlControl = dataRepository->getWaitlistControl();
-    if (!wlControl) return;
+    if (!waitlistControl) return;
 
     for (MarketDate* date : dataRepository->getSchedule()->getMarketDates()) {
-        int position = wlControl->getPosition(selectedVendor, date);
+        int position = waitlistControl->getPosition(selectedVendor, date);
 
         if (position != -1) {
             int row = waitlistTable->rowCount();
@@ -688,14 +674,31 @@ void OrganizerDashboardView::loadWaitlistPositions()
 
 void OrganizerDashboardView::loadVendorNotifications()
 {
-    if (!selectedVendor) return;
+    if (!selectedVendor || !dataRepository) return;
 
     notificationsList->clear();
 
-    for (Notification* n : selectedVendor->getNotifications()) {
-        QString prefix = "[" + n->categoryToString() + "] ";
-        QString time = n->getSentAt().toString("yyyy-MM-dd hh:mm");
-        notificationsList->addItem(time + " — " + prefix + n->getMessage());
+    // Get vendor-specific notifications
+    QList<Notification> vendorNotes = dataRepository->getNotifications(selectedVendor->getUsername());
+
+    // Get global notifications
+    QList<Notification> globalNotes = dataRepository->getGlobalNotifications();
+
+    // Merge them
+    QList<Notification> all = vendorNotes;
+    all.append(globalNotes);
+
+    // Sort newest first
+    std::sort(all.begin(), all.end(),
+              [](const Notification& a, const Notification& b) {
+                  return a.getSentAt() > b.getSentAt();
+              });
+
+    // Render
+    for (const Notification& n : all) {
+        QString prefix = "[" + n.categoryToString() + "] ";
+        QString time   = n.getSentAt().toString("yyyy-MM-dd hh:mm");
+        notificationsList->addItem(time + " — " + prefix + n.getMessage());
     }
 }
 
@@ -793,13 +796,20 @@ void OrganizerDashboardView::onBookForVendorClicked()
         return;
     }
 
+    // Remove from waitlist if present (before booking)
+    if (waitlistControl) {
+        waitlistControl->optOutOfWaitlist(selectedVendor, marketDate);
+    }
+
     int status = static_cast<int>(bookingControl->bookStall(*selectedVendor, *marketDate));
 
     if (status == 0) {
-        selectedVendor->addNotification(new Notification(
+        // Use new notification bridge method (Option A)
+        dataRepository->addNotification(Notification(
+            selectedVendor->getUsername(),
             "Organizer booked a stall for you on " + marketDate->getDate(),
             NotificationCategory::System
-            ));
+        ));
 
         refreshPage();
 
@@ -832,26 +842,32 @@ void OrganizerDashboardView::onCancelForVendorClicked()
     int status = static_cast<int>(bookingControl->cancelStall(*selectedVendor, *marketDate));
 
     if (status == 0) {
-        selectedVendor->addNotification(new Notification(
+        // Use new notification bridge method (Option A)
+        dataRepository->addNotification(Notification(
+            selectedVendor->getUsername(),
             "Organizer cancelled your stall booking for " + marketDate->getDate(),
             NotificationCategory::System
-            ));
+        ));
 
-        WaitlistControl* wlControl = dataRepository->getWaitlistControl();
-        if (wlControl != nullptr) {
-            Waitlist* currWaitlist =
-                wlControl->getDateWaitlist(selectedVendor->getCategory(), marketDate->getDate());
+        // Notify first vendor on waitlist
+        if (waitlistControl) {
+            QList<WaitlistEntry> entries =
+                waitlistControl->getWaitlistEntriesForDateAndCategory(marketDate->getDate(), selectedVendor->getCategory());
 
-            if (currWaitlist != nullptr) {
-                Vendor* firstVendorOnWaitlist = currWaitlist->getFirst();
-                if (firstVendorOnWaitlist != nullptr) {
+            if (!entries.isEmpty()) {
+                const QString firstUsername = entries.first().getVendorUsername();
+                User* user = dataRepository->findUserByNameOrUsername(firstUsername);
+                Vendor* firstVendorOnWaitlist = dynamic_cast<Vendor*>(user);
+
+                if (firstVendorOnWaitlist) {
                     QString categoryStr =
                         (selectedVendor->getCategory() == VendorCategory::Food) ? "Food" : "Artisan";
 
-                    firstVendorOnWaitlist->addNotification(new Notification(
+                    dataRepository->addNotification(Notification(
+                        firstVendorOnWaitlist->getUsername(),
                         "A(n) " + categoryStr + " stall just opened up for " + marketDate->getDate() + ". You can now book it!",
                         NotificationCategory::System
-                        ));
+                    ));
                 }
             }
         }
@@ -877,23 +893,24 @@ void OrganizerDashboardView::onRemoveWaitlistClicked()
         return;
     }
 
-    WaitlistControl* wlControl = dataRepository->getWaitlistControl();
-    if (!wlControl) {
+    if (!waitlistControl) {
         QMessageBox::critical(this, "Error", "Waitlist control is unavailable.");
         return;
     }
 
-    int result = wlControl->optOutOfWaitlist(selectedVendor, marketDate);
+    int result = waitlistControl->optOutOfWaitlist(selectedVendor, marketDate);
 
     if (result == -1) {
         QMessageBox::warning(this, "Failed", "Vendor was not removed from the waitlist.");
         return;
     }
 
-    selectedVendor->addNotification(new Notification(
+    // Use new notification bridge method (Option A)
+    dataRepository->addNotification(Notification(
+        selectedVendor->getUsername(),
         "Organizer removed you from the waitlist for " + marketDate->getDate(),
         NotificationCategory::System
-        ));
+    ));
 
     refreshPage();
 
@@ -906,7 +923,7 @@ void OrganizerDashboardView::onLogoutClicked()
         sessionControl->logout();
     }
 
-    MainWindow* loginWindow = new MainWindow(sessionControl, bookingControl);
+    MainWindow* loginWindow = new MainWindow(sessionControl, dataRepository, bookingControl, waitlistControl);
     loginWindow->showMaximized();
     this->close();
 }
