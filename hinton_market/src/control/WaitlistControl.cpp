@@ -42,7 +42,7 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
     }
 
     // notification (in-memory for now). sent already by marketScheduleView
-    int position = getPosition(vendor, marketDate);
+    // int position = getPosition(vendor, marketDate);
     // repo->addNotification(Notification{
     //     vendor->getUsername(), 
     //     "You joined the waitlist for " + date + " — position " + QString::number(position),

@@ -163,8 +163,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         waitlistButton->setText("Join Waitlist");
         waitlistButton->setStyleSheet(
             "QPushButton { background-color:" + joinWaitlist_btnColor + "; color: white; border-radius: 10px; font-size: 14px; font-weight: bold; }"
-            "QPushButton:hover { background-color: #FCA5A5; }"
-            "QPushButton:pressed { background-color: #FCA5A5; }"
+            "QPushButton:hover { background-color: #f76262; }"
+            "QPushButton:pressed { background-color: #f76262; }"
         );
     };
 
