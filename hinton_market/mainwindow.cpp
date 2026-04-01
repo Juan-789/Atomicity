@@ -1,24 +1,13 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QPixmap>
-#include <QMessageBox>
-#include <QWidget>
-#include <QFrame>
-#include <QSpacerItem>
-#include <QGraphicsDropShadowEffect>
-#include <QScreen>
-#include <QGuiApplication>
-#include <QRect>
-#include "headers/model/User.h"
-
-MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, QWidget *parent)
+MainWindow::MainWindow(SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , sessionControl(sessionControl)
+    , dataRepository(dataRepository)
     , bookingControl(bookingControl)
+    , waitlistControl(waitlistControl)
     , dashboardView(nullptr)
 {
     ui->setupUi(this);
@@ -232,8 +221,9 @@ void MainWindow::onEnterClicked()
 
         dashboardView = new DashboardView(currentVendor,
                                           sessionControl,
-                                          sessionControl->getDataRepository(),
-                                          this->bookingControl);
+                                          dataRepository,
+                                          bookingControl,
+                                          waitlistControl);
         dashboardView->showMaximized();
         this->hide();
     }
