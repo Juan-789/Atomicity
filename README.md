@@ -242,8 +242,7 @@ The Bridge pattern separates the **abstraction** (DataRepository) from its **imp
 ### Part 2: Implementation
  
 **Juan Checklist:**
-- [ ] RepositoryImplementor interface
-- [ ] InMemoryImplementor works (D1 functionality preserved)
+- [x] Refactor booking code with inMemoryImplementor to use bridge patter
 - [ ] SqliteImplementor fully implemented
 - [ ] DataRepository refactored to use Bridge pattern
 - [ ] Database schema created (all tables)
@@ -252,6 +251,7 @@ The Bridge pattern separates the **abstraction** (DataRepository) from its **imp
 - [ ] All D1 vendor features work with SQLite
  
 **Raphaël Checklist:**
+- [x] Refactor waitlist code with inMemoryImplementor to use bridge patter
 - [ ] WaitlistControl uses DataRepository (SQLite)
 - [ ] Join waitlist persists to database
 - [ ] Remove from waitlist persists to database
