@@ -142,6 +142,18 @@ QList<Notification> InMemoryRepositoryImplementor::getGlobalNotifications() cons
 }
 
 
+bool InMemoryRepositoryImplementor::sendNotificationsToMultiple(const QList<QString>& vendorUsernames, const QString& message, NotificationCategory category)
+{
+    bool allSucceeded = true;
+    for (const QString& username : vendorUsernames) {
+        Notification n(username, message, category);
+        if (!addNotification(n)) {
+            allSucceeded = false;
+        }
+    }
+    return allSucceeded;
+}
+
 
 // ---------- Booking ---------
 const QList<Stall*>& InMemoryRepositoryImplementor::getFoodStalls(MarketDate& marketDate) const {

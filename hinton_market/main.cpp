@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
     BookingControl* bookingControl = new BookingControl(dataRepository);
     WaitlistControl* waitlistControl = new WaitlistControl(dataRepository);
 
-    MainWindow w(sessionControl, bookingControl, waitlistControl);
+    MainWindow w(sessionControl, dataRepository, bookingControl, waitlistControl);
     w.showMaximized();
 
     int result = a.exec();

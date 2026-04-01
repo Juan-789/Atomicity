@@ -41,13 +41,13 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
         return false;
     }
 
-    // notification (in-memory for now)
+    // notification (in-memory for now). sent already by marketScheduleView
     int position = getPosition(vendor, marketDate);
-    repo->addNotification(Notification{
-        vendor->getUsername(), 
-        "You joined the waitlist for " + date + " — position " + QString::number(position),
-        NotificationCategory::System, 
-    });
+    // repo->addNotification(Notification{
+    //     vendor->getUsername(), 
+    //     "You joined the waitlist for " + date + " — position " + QString::number(position),
+    //     NotificationCategory::System, 
+    // });
 
     return true;
 }
@@ -78,30 +78,31 @@ int WaitlistControl::optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate)
     bool deleted = repo->deleteWaitlistEntry(username, date, cat);
     if (!deleted) return -1;
 
-    // Notify the vendor who opted out
-    repo->addNotification(Notification(
-        username,
-        "You opted out of the waitlist for " + date,
-        NotificationCategory::System
-    ));
+    // Notify the vendor who opted out. sent already by marketScheduleView
 
-    // Snapshot the queue after deletion (ordered)
+    // repo->addNotification(Notification(
+    //     username,
+    //     "You opted out of the waitlist for " + date,
+    //     NotificationCategory::System
+    // ));
+
+
+    // After deleting, compute who moved up:
+    QList<QString> movedUpVendors;
     QList<WaitlistEntry> after = repo->getWaitlistEntriesForDateAndCategory(date, cat);
     sortByJoinTime(after);
 
-    // Notify vendors who moved up:
-    // everyone who was behind removedIndex in "before" has improved by 1.
     for (int i = removedIndex; i < after.size(); ++i) {
-        // after[i] corresponds to before[i+1] in the old list
-        const QString movedUsername = after[i].getVendorUsername();
-        const int newPosition = i + 1; // 1-based
+        movedUpVendors.append(after[i].getVendorUsername());
+    }
 
-        repo->addNotification(Notification(
-            movedUsername,
-            "Good news! Your waitlist position for " + date +
-                " improved to position " + QString::number(newPosition),
+    // Send bulk notification
+    if (!movedUpVendors.isEmpty()) {
+        repo->sendNotificationsToMultiple(
+            movedUpVendors,
+            "Good news! Your waitlist position for " + date + " improved!",
             NotificationCategory::System
-        ));
+        );
     }
 
     return 0;

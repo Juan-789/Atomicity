@@ -83,6 +83,7 @@ void MarketScheduleView::buildUI()
 void MarketScheduleView::loadMarketDates()
 {
     if (dataRepository == nullptr || dataRepository->getSchedule() == nullptr) {
+        std::cout << (dataRepository == nullptr) << (dataRepository->getSchedule() == nullptr);
         QMessageBox::warning(this, "Error", "Market schedule data is not available.");
         return;
     }
@@ -97,7 +98,7 @@ void MarketScheduleView::loadMarketDates()
 }
 
 QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
-{   //before it was all the market date, so now i gotta add it as an arg/parameter
+{   
     bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
     bool isDateAvailable = bookingControl->isStallSpotsAvailable(vendor->getCategory(), *marketDate);
     QFrame* card = new QFrame();
@@ -138,8 +139,6 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     artisanLabel->setStyleSheet("font-size: 14px; color: #374151;");
 
     QLabel* bookingStatusLabel = new QLabel("Current Booking Status: Not Booked");
-
-    
     bookingStatusLabel->setStyleSheet(
         "font-size: 14px;"
         "color: #6D28D9;"
@@ -160,19 +159,19 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     QPushButton* waitlistButton = new QPushButton("Join Waitlist");
     waitlistButton->setFixedSize(160, 42);
 
-    auto styleJoin = [waitlistButton]() {
+    auto styleJoin = [this, waitlistButton]() {
         waitlistButton->setText("Join Waitlist");
         waitlistButton->setStyleSheet(
-            "QPushButton { background-color: #F87171; color: white; border-radius: 10px; font-size: 14px; font-weight: bold; }"
+            "QPushButton { background-color:" + joinWaitlist_btnColor + "; color: white; border-radius: 10px; font-size: 14px; font-weight: bold; }"
             "QPushButton:hover { background-color: #FCA5A5; }"
             "QPushButton:pressed { background-color: #FCA5A5; }"
         );
     };
 
-    auto styleOptOut = [waitlistButton]() {
+    auto styleOptOut = [this, waitlistButton]() {
         waitlistButton->setText("Opt Out of Waitlist");
         waitlistButton->setStyleSheet(
-            "QPushButton { background-color: #DC2626; color: white; border-radius: 10px; font-size: 14px; font-weight: bold; }"
+            "QPushButton { background-color:" + cancelStall_btnColor + "; color: white; border-radius: 10px; font-size: 14px; font-weight: bold; }"
             "QPushButton:hover { background-color: #B91C1C; }"
             "QPushButton:pressed { background-color: #991B1B; }"
         );
@@ -187,46 +186,72 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         styleJoin();
     }
 
+    // --------- BUTTON VISIBILITY LOGIC (FIXED) ----------------
     if (isBooked) {
         bookingStatusLabel->setText("Current Booking Status: Booked");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
         
-        bookButton->setText("Cancel");
-        bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
+        bookButton->setText("Cancel Stall");
+        bookButton->setStyleSheet("background-color:" + cancelStall_btnColor + "; color: white; border-radius: 10px; font-weight: bold;");
         bookButton->show();
         waitlistButton->hide();
 
-    } else if (!isDateAvailable) {
-        //make the waitlist button
+    } else if (*isInWaitlist) {
+        // Vendor is in waitlist — let them opt out AND optionally book if stalls open
+        bookingStatusLabel->setText("Current Booking Status: On Waitlist (Position " + QString::number(existingPosition) + ")");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
+        
+        styleOptOut();
+        waitlistButton->show();
 
+        // Show both buttons if stalls are available
+        if (isDateAvailable) {
+            bookButton->setText("Book Now");
+            bookButton->setStyleSheet(
+                "QPushButton {"
+                "   background-color: #6D28D9;"
+                "   color: white;"
+                "   border-radius: 10px;"
+                "   font-size: 14px;"
+                "   font-weight: bold;"
+                "}"
+                "QPushButton:hover { background-color: #5B21B6; }"
+                "QPushButton:pressed { background-color: #4C1D95; }"
+            );
+            bookButton->show();
+        } else {
+            bookButton->hide();
+        }
+
+    } else if (!isDateAvailable) {
+        // Vendor not on waitlist, no stalls available -> show join
         bookingStatusLabel->setText("Current Booking Status: Full");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
         
+        styleJoin();
         bookButton->hide();
         waitlistButton->show();
-    }
-    else {
-        // booking
+
+    } else {
+        // Vendor not on waitlist, stalls available -> show book
         bookingStatusLabel->setText("Current Booking Status: Not Booked");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;");
+        
         bookButton->setText("Book Stall");
         bookButton->setStyleSheet(
             "QPushButton {"
-            "   background-color: #6D28D9;"
+            "   background-color:" + bookStall_btnColor +";"
             "   color: white;"
             "   border-radius: 10px;"
             "   font-size: 14px;"
             "   font-weight: bold;"
             "}"
-            "QPushButton:hover { background-color: #5B21B6; }"
-            "QPushButton:pressed { background-color: #4C1D95; }"
+            "QPushButton:hover { background-color:" + bookStall_hoverColor + "; }"
+            "QPushButton:pressed { background-color" + bookStall_onPressColor + "; }"
         );
         bookButton->show();
         waitlistButton->hide();
     }
-
-    
-
 
     connect(waitlistButton, &QPushButton::clicked, this, [=]() {
         if (!*isInWaitlist) {
@@ -251,7 +276,6 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 + " — position " + QString::number(position),
                 NotificationCategory::System
             ));
-
 
             // tell dashboard to add the row
             emit vendorJoinedWaitlist(marketDate->getDate(), position);
@@ -284,6 +308,15 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
             *isInWaitlist = false;
             styleJoin();
+            
+            // Update button visibility back to normal state
+            if (!isDateAvailable) {
+                bookButton->hide();
+                waitlistButton->show();
+            } else {
+                bookButton->show();
+                waitlistButton->hide();
+            }
         }
     });
 
@@ -311,11 +344,11 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 waitlistButton->hide();
                 // Flip UI back to Bookable State
                 bookingStatusLabel->setText("Current Booking Status: Not Booked");
-                bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;"); 
+                bookingStatusLabel->setStyleSheet("font-size: 14px; color:" + currentBookingStatus_color + "; font-weight: bold;"); 
                 
                 bookButton->setText("Book Stall");
                 bookButton->setStyleSheet(
-                    "background-color: #6D28D9; color: white; border-radius: 10px; font-weight: bold;"
+                    "background-color:" + bookStall_btnColor + "; color: white; border-radius: 10px; font-weight: bold;"
                 );
 
                 //  UPDATE STALL COUNT LABELS 
@@ -346,11 +379,14 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             } else {
                 QMessageBox::critical(this, "Error", "Could not cancel the booking.");
             }
-        } else if (!isDateAvailable) {
-            //join waitlist
-            std::cout<<"join waitlist"<<std::endl;
         } else {
-            //booking logic
+            // Booking logic (not already booked)
+
+            // remove vendor from waitlist if present (Option A: direct repo call)
+            if (waitlistControl && *isInWaitlist) {
+                waitlistControl->optOutOfWaitlist(vendor, marketDate);
+            }
+
             int status = (int)bookingControl->bookStall(*vendor, *marketDate); 
 
             if (status == 0) { // SUCCESS
@@ -367,7 +403,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 bookingStatusLabel->setText("Current Booking Status: Booked");
                 bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;"); // Green text
                 
-                bookButton->setText("Cancel");
+                bookButton->setText("Cancel Stall");
                 bookButton->setStyleSheet("background-color: #DC2626; color: white; border-radius: 10px; font-weight: bold;");
                 //  UPDATE STALL COUNT LABELS 
                 foodLabel->setText("Food Stalls Available: " + QString::number(bookingControl->getFoodSpotsAvailable(*marketDate)));
@@ -375,10 +411,11 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                 QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
                 emit bookingSuccessful(marketDate->getDate(), "Accepted", "Booked at: " + timeString);
                 
+                *isInWaitlist = false;
 
             } else if (status == -1) { // compliance documents
                 QMessageBox::warning(this, "Booking Failed", "Your compliance documentation is incomplete or expired.");
-            } else if (status == -2) { // fulll
+            } else if (status == -2) { // full
                 QMessageBox::warning(this, "Booking Failed", "Sorry, no stalls of your category are available on this date.");
             } else {
                 QMessageBox::critical(this, "Error", "An unknown error occurred while booking.");

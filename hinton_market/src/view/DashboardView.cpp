@@ -581,7 +581,7 @@ void DashboardView::onLogoutClicked()
         sessionControl->logout();
     }
 
-    MainWindow* loginWindow = new MainWindow(sessionControl, bookingControl, waitlistControl);
+    MainWindow* loginWindow = new MainWindow(sessionControl, dataRepository, bookingControl, waitlistControl);
     loginWindow->setAttribute(Qt::WA_DeleteOnClose);
     loginWindow->showMaximized();
 

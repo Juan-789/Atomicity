@@ -67,6 +67,14 @@ private:
     WaitlistControl* waitlistControl;
     QVBoxLayout* cardsLayout;
 
+    QString bookStall_btnColor = "#27AE60";
+    QString bookStall_hoverColor = "#219e55";
+    QString bookStall_onPressColor = "#1E8449";
+    QString cancelStall_btnColor = "#d92e2e";
+    QString joinWaitlist_btnColor = "#1d54ec";
+    QString optOutWaitlist_btnColor = "#F87171";
+    QString currentBookingStatus_color = "#6D28D9";
+
 signals:
     void bookingSuccessful(const QString& marketDate, const QString& paymentStatus, const QString confirmationDetails);
     void cancelBooking(const QString& marketDate, const QString& paymentStatus, const QString confirmationDetails);

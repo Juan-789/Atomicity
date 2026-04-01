@@ -34,6 +34,8 @@ public:
     virtual bool addNotification(const Notification& notification) = 0;
     virtual QList<Notification> getNotifications(const QString& vendorUsername) const = 0;
     virtual QList<Notification> getGlobalNotifications() const = 0;
+    virtual bool sendNotificationsToMultiple(const QList<QString>& vendorUsernames, const QString& message, NotificationCategory category = NotificationCategory::System) = 0;    
+
     
     
     // --- BookStall Control ---

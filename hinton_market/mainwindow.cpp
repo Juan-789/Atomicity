@@ -1,10 +1,11 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent)
+MainWindow::MainWindow(SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , sessionControl(sessionControl)
+    , dataRepository(dataRepository)
     , bookingControl(bookingControl)
     , waitlistControl(waitlistControl)
     , dashboardView(nullptr)

@@ -35,7 +35,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent = nullptr);
+    MainWindow(SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent = nullptr);
     ~MainWindow();
 
 private slots:
@@ -44,10 +44,10 @@ private slots:
 private:
     Ui::MainWindow *ui;
     SessionControl* sessionControl;
+    DataRepository* dataRepository;
     BookingControl* bookingControl;
     WaitlistControl* waitlistControl;
     DashboardView* dashboardView;
-    DataRepository* dataRepository;
 
     // Left panel
     QLabel* appLogoLabel;
