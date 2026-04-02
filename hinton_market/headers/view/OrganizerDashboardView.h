@@ -24,7 +24,6 @@
 #include <QAbstractScrollArea>
 #include <QMetaObject>
 
-
 #include "../control/SessionControl.h"
 #include "../control/BookingControl.h"
 #include "../control/WaitlistControl.h"
@@ -52,6 +51,12 @@ private slots:
     void onLogoutClicked();
     void refreshPage();
 
+protected:
+    void setDashboardBranding(const QString& sidePanelTitle,
+                              const QString& mainHeaderTitle,
+                              const QString& mainHeaderSubtitle,
+                              const QString& actionActorName);
+
 private:
     void buildUI();
     void loadVendors();
@@ -74,6 +79,8 @@ private:
     WaitlistControl* waitlistControl;
     Vendor* selectedVendor;
 
+    QString actionActorName;
+
     QPushButton* logoutButton;
     QPushButton* bookForVendorButton;
     QPushButton* cancelForVendorButton;
@@ -81,6 +88,10 @@ private:
 
     QComboBox* vendorSelector;
     QComboBox* marketDateSelector;
+
+    QLabel* sideTitleLabel;
+    QLabel* headerLabel;
+    QLabel* subHeaderLabel;
 
     QLabel* businessNameValue;
     QLabel* ownerNameValue;

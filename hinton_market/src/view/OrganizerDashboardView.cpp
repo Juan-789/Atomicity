@@ -1,5 +1,6 @@
 #include "../../headers/view/OrganizerDashboardView.h"
 #include "mainwindow.h"
+#include <QSignalBlocker>
 
 
 OrganizerDashboardView::OrganizerDashboardView(SessionControl* sessionControl,
@@ -8,13 +9,39 @@ OrganizerDashboardView::OrganizerDashboardView(SessionControl* sessionControl,
                                                WaitlistControl* waitlistControl,
                                                QWidget* parent)
     : QWidget(parent),
-    sessionControl(sessionControl),
-    dataRepository(dataRepository),
-    bookingControl(bookingControl),
-    waitlistControl(waitlistControl),
-    selectedVendor(nullptr)
+      sessionControl(sessionControl),
+      dataRepository(dataRepository),
+      bookingControl(bookingControl),
+      waitlistControl(waitlistControl),
+      selectedVendor(nullptr),
+      actionActorName("Organizer"),
+      logoutButton(nullptr),
+      bookForVendorButton(nullptr),
+      cancelForVendorButton(nullptr),
+      removeWaitlistButton(nullptr),
+      vendorSelector(nullptr),
+      marketDateSelector(nullptr),
+      sideTitleLabel(nullptr),
+      headerLabel(nullptr),
+      subHeaderLabel(nullptr),
+      businessNameValue(nullptr),
+      ownerNameValue(nullptr),
+      emailValue(nullptr),
+      phoneValue(nullptr),
+      addressValue(nullptr),
+      categoryValue(nullptr),
+      complianceTable(nullptr),
+      bookingsTable(nullptr),
+      waitlistTable(nullptr),
+      notificationsList(nullptr)
 {
     buildUI();
+
+    setDashboardBranding("Organizer",
+                         "Market Organizer Dashboard",
+                         "Book stalls, cancel bookings, and manage waitlists on behalf of vendors.",
+                         "Organizer");
+
     loadVendors();
 
     QScreen* screen = QGuiApplication::primaryScreen();
@@ -32,6 +59,27 @@ QString OrganizerDashboardView::categoryToString(Vendor* vendor) const
     if (vendor->getCategory() == VendorCategory::Artisan) return "Artisan";
 
     return "-";
+}
+
+void OrganizerDashboardView::setDashboardBranding(const QString& sidePanelTitle,
+                                                  const QString& mainHeaderTitle,
+                                                  const QString& mainHeaderSubtitle,
+                                                  const QString& actorName)
+{
+    if (sideTitleLabel) {
+        sideTitleLabel->setText(sidePanelTitle);
+    }
+
+    if (headerLabel) {
+        headerLabel->setText(mainHeaderTitle);
+    }
+
+    if (subHeaderLabel) {
+        subHeaderLabel->setText(mainHeaderSubtitle);
+    }
+
+    actionActorName = actorName;
+    setWindowTitle(mainHeaderTitle);
 }
 
 void OrganizerDashboardView::buildUI()
@@ -64,8 +112,8 @@ void OrganizerDashboardView::buildUI()
         "letter-spacing: 2px;"
         );
 
-    QLabel* titleLabel = new QLabel("Organizer", leftPanel);
-    titleLabel->setStyleSheet(
+    sideTitleLabel = new QLabel("Organizer", leftPanel);
+    sideTitleLabel->setStyleSheet(
         "color: white;"
         "font-size: 28px;"
         "font-weight: bold;"
@@ -99,7 +147,7 @@ void OrganizerDashboardView::buildUI()
 
     leftLayout->addWidget(logoLabel);
     leftLayout->addSpacing(10);
-    leftLayout->addWidget(titleLabel);
+    leftLayout->addWidget(sideTitleLabel);
     leftLayout->addWidget(subtitleLabel);
     leftLayout->addStretch();
     leftLayout->addWidget(logoutButton);
@@ -119,14 +167,14 @@ void OrganizerDashboardView::buildUI()
     QVBoxLayout* mainLayout = new QVBoxLayout(contentWidget);
     mainLayout->setSpacing(18);
 
-    QLabel* headerLabel = new QLabel("Market Organizer Dashboard");
+    headerLabel = new QLabel("Market Organizer Dashboard");
     headerLabel->setStyleSheet(
         "font-size: 24px;"
         "font-weight: bold;"
         "color: #3730A3;"
         );
 
-    QLabel* subHeaderLabel = new QLabel("Book stalls, cancel bookings, and manage waitlists on behalf of vendors.");
+    subHeaderLabel = new QLabel("Book stalls, cancel bookings, and manage waitlists on behalf of vendors.");
     subHeaderLabel->setStyleSheet(
         "font-size: 13px;"
         "color: #6B7280;"
@@ -198,11 +246,34 @@ void OrganizerDashboardView::buildUI()
     vendorSelector = new QComboBox();
     marketDateSelector = new QComboBox();
 
-    vendorSelector->setMinimumHeight(36);
-    marketDateSelector->setMinimumHeight(36);
+    vendorSelector->setMinimumHeight(42);
+    marketDateSelector->setMinimumHeight(42);
 
-    selectionLayout->addRow("Vendor:", vendorSelector);
-    selectionLayout->addRow("Market Date:", marketDateSelector);
+    QString comboStyle =
+        "QComboBox {"
+        "   background-color: white;"
+        "   color: #111827;"
+        "   border: 1px solid #E5E7EB;"
+        "   border-radius: 10px;"
+        "   padding: 6px 12px;"
+        "}"
+        "QComboBox::drop-down {"
+        "   border: none;"
+        "   width: 24px;"
+        "}"
+        "QComboBox QAbstractItemView {"
+        "   background-color: white;"
+        "   color: #111827;"
+        "   border: 1px solid #E5E7EB;"
+        "   selection-background-color: #EDE9FE;"
+        "   selection-color: #111827;"
+        "}";
+
+    vendorSelector->setStyleSheet(comboStyle);
+    marketDateSelector->setStyleSheet(comboStyle);
+
+    selectionLayout->addRow("Select Vendor:", vendorSelector);
+    selectionLayout->addRow("Select Market Date:", marketDateSelector);
 
     bookForVendorButton = new QPushButton("Book Stall");
     cancelForVendorButton = new QPushButton("Cancel Booking");
@@ -461,6 +532,9 @@ void OrganizerDashboardView::loadVendors()
     vendorSelector->clear();
     marketDateSelector->clear();
 
+    vendorSelector->addItem("Select Vendor");
+    marketDateSelector->addItem("Select Market Date");
+
     if (!dataRepository || !dataRepository->getSchedule()) {
         return;
     }
@@ -472,7 +546,7 @@ void OrganizerDashboardView::loadVendors()
             vendorSelector->addItem(
                 vendor->getBusinessName() + " (" + vendor->getName() + ")",
                 QVariant::fromValue<void*>(vendor)
-                );
+            );
         }
     }
 
@@ -483,15 +557,32 @@ void OrganizerDashboardView::loadVendors()
         }
     }
 
-    if (vendorSelector->count() > 0) {
-        onVendorSelectionChanged(0);
-    }
+    vendorSelector->setCurrentIndex(0);
+    marketDateSelector->setCurrentIndex(0);
+
+    selectedVendor = nullptr;
+    clearDashboardData();
+    cancelForVendorButton->setEnabled(false);
 }
 
-void OrganizerDashboardView::onVendorSelectionChanged(int index)
+void OrganizerDashboardView::onVendorSelectionChanged(int)
 {
-    if (index < 0) {
+    int currentVendorIndex = vendorSelector->currentIndex();
+    int currentMarketDateIndex = marketDateSelector->currentIndex();
+
+    if (currentVendorIndex <= 0) {
         selectedVendor = nullptr;
+
+        QSignalBlocker blocker(marketDateSelector);
+        marketDateSelector->setCurrentIndex(0);
+
+        businessNameValue->setText("-");
+        ownerNameValue->setText("-");
+        emailValue->setText("-");
+        phoneValue->setText("-");
+        addressValue->setText("-");
+        categoryValue->setText("-");
+
         clearDashboardData();
         cancelForVendorButton->setEnabled(false);
         return;
@@ -505,20 +596,26 @@ void OrganizerDashboardView::onVendorSelectionChanged(int index)
     }
 
     QList<Vendor*> vendors = dataRepository->getVendors();
+    int vendorIndex = currentVendorIndex - 1;
 
-    if (index >= vendors.size()) {
+    if (vendorIndex < 0 || vendorIndex >= vendors.size()) {
         selectedVendor = nullptr;
         clearDashboardData();
         cancelForVendorButton->setEnabled(false);
         return;
     }
 
-    selectedVendor = vendors[index];
+    selectedVendor = vendors[vendorIndex];
     refreshSelectedVendor();
+
+    if (currentMarketDateIndex <= 0) {
+        cancelForVendorButton->setEnabled(false);
+        return;
+    }
 
     MarketDate* marketDate = findMarketDateByString(marketDateSelector->currentText());
 
-    if (!marketDate || !dataRepository) {
+    if (!marketDate) {
         cancelForVendorButton->setEnabled(false);
         return;
     }
@@ -527,7 +624,7 @@ void OrganizerDashboardView::onVendorSelectionChanged(int index)
         selectedVendor->getCategory(),
         selectedVendor->getBusinessName(),
         *marketDate
-        );
+    );
 
     cancelForVendorButton->setEnabled(existingStall != nullptr);
 }
@@ -804,10 +901,9 @@ void OrganizerDashboardView::onBookForVendorClicked()
     int status = static_cast<int>(bookingControl->bookStall(*selectedVendor, *marketDate));
 
     if (status == 0) {
-        // Use new notification bridge method (Option A)
         dataRepository->addNotification(Notification(
             selectedVendor->getUsername(),
-            "Organizer booked a stall for you on " + marketDate->getDate(),
+            actionActorName + " booked a stall for you on " + marketDate->getDate(),
             NotificationCategory::System
         ));
 
@@ -845,7 +941,7 @@ void OrganizerDashboardView::onCancelForVendorClicked()
         // Use new notification bridge method (Option A)
         dataRepository->addNotification(Notification(
             selectedVendor->getUsername(),
-            "Organizer cancelled your stall booking for " + marketDate->getDate(),
+            actionActorName + " cancelled your stall booking for " + marketDate->getDate(),
             NotificationCategory::System
         ));
 
@@ -908,7 +1004,7 @@ void OrganizerDashboardView::onRemoveWaitlistClicked()
     // Use new notification bridge method (Option A)
     dataRepository->addNotification(Notification(
         selectedVendor->getUsername(),
-        "Organizer removed you from the waitlist for " + marketDate->getDate(),
+        actionActorName + " removed you from the waitlist for " + marketDate->getDate(),
         NotificationCategory::System
     ));
 

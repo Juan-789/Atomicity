@@ -28,7 +28,8 @@ SOURCES += \
     src/view/MarketScheduleView.cpp \
     src/model/MarketOperator.cpp \
     src/model/SystemAdministrator.cpp  \
-    src/view/OrganizerDashboardView.cpp
+    src/view/OrganizerDashboardView.cpp \
+    src/view/SystemAdministratorDashboardView.cpp
 
 
 HEADERS += \
@@ -53,7 +54,8 @@ HEADERS += \
     headers/control/SessionControl.h \
     headers/view/MarketScheduleView.h \
     headers/model/MarketOperator.h \
-    headers/model/SystemAdministrator.h 
+    headers/model/SystemAdministrator.h \
+    headers/view/SystemAdministratorDashboardView.h
 
 FORMS += \
     mainwindow.ui

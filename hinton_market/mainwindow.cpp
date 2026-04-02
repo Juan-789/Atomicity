@@ -245,8 +245,13 @@ void MainWindow::onEnterClicked()
 
     else if (currentUser->getRole() == UserRole::SystemAdministrator) {
 
-        QMessageBox::information(this,
-                                 "Login Successful",
-                                 "System Administrator dashboard is not implemented yet.");
-    }
+        SystemAdministratorDashboardView* adminView =
+            new SystemAdministratorDashboardView(sessionControl,
+                                                dataRepository,
+                                                bookingControl,
+                                                waitlistControl);
+
+        adminView->showMaximized();
+        this->hide();
+}
 }
