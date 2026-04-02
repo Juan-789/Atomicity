@@ -1,27 +1,44 @@
 #ifndef WAITLISTENTRY_H
 #define WAITLISTENTRY_H
 
-#include "Vendor.h"
-#include "MarketDate.h"
+#include <QString>
+#include <QDateTime>
+#include "VendorCategory.h"
 
+/**
+ * @brief WaitlistEntry
+ * DB-friendly representation of a vendor's place in the waitlist.
+ *
+ * Phase 1 (InMemoryImplementor): stored as values in memory.
+ * Phase 2 (SQLiteImplementor): stored as a row in a SQL table.
+ *
+ * Notes:
+ * - No raw pointers (Vendor*, MarketDate*) because those cannot be persisted.
+ * - No stored position (pos). Position is computed from ordering (joinedAt).
+ */
 class WaitlistEntry {
 
 public:
-    WaitlistEntry(int pos = 0, Vendor* vendor = nullptr, MarketDate* marketDate = nullptr);
+    WaitlistEntry();
+    WaitlistEntry(const QString& vendorUsername,
+                  const QString& marketDate,
+                  VendorCategory category,
+                  const QDateTime& joinedAt = QDateTime::currentDateTime());
 
-    int getPos() const;
-    void setPos(int newPos);
-    Vendor* getVendor() const;
-    const MarketDate* getMarketDate() const;
-    Vendor* getFirst();
+                  
+    const QString& getVendorUsername() const;
+    const QString& getMarketDate() const;
+    VendorCategory getCategory() const;
+    const QDateTime& getJoinedAt() const;
+
+    // convenience
+    bool matches(const QString& username, const QString& date, VendorCategory category) const;
 
 private:
-    int pos; // position in the queue
-    Vendor* vendor;
-    MarketDate* marketDate;
-
-    // why a marketDate here?
-    // the entry can stand alone (e.g. dashboard shows "user A is on waitlist for May 4th")
+    QString vendorUsername;   // FK -> vendors.username
+    QString marketDate;       // FK -> market_dates.date (ISO)
+    VendorCategory category;  // Food / Artisan
+    QDateTime joinedAt;       // used for ordering (position)
 };
 
 #endif

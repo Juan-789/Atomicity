@@ -27,7 +27,8 @@ SOURCES += \
     src/control/SessionControl.cpp \
     src/view/MarketScheduleView.cpp \
     src/model/MarketOperator.cpp \
-    src/model/SystemAdministrator.cpp 
+    src/model/SystemAdministrator.cpp  \
+    src/view/OrganizerDashboardView.cpp
 
 
 HEADERS += \
@@ -43,6 +44,7 @@ HEADERS += \
     headers/model/VendorCategory.h \
     headers/model/WaitlistEntry.h \
     headers/view/DashboardView.h \
+    headers/view/OrganizerDashboardView.h \
     mainwindow.h \
     headers/model/MarketSchedule.h \
     headers/repository/RepositoryImplementor.h \

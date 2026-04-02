@@ -1,24 +1,14 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QPixmap>
-#include <QMessageBox>
-#include <QWidget>
-#include <QFrame>
-#include <QSpacerItem>
-#include <QGraphicsDropShadowEffect>
-#include <QScreen>
-#include <QGuiApplication>
-#include <QRect>
-#include "headers/model/User.h"
 
-MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, QWidget *parent)
+MainWindow::MainWindow(SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , sessionControl(sessionControl)
+    , dataRepository(dataRepository)
     , bookingControl(bookingControl)
+    , waitlistControl(waitlistControl)
     , dashboardView(nullptr)
 {
     ui->setupUi(this);
@@ -221,7 +211,9 @@ void MainWindow::onEnterClicked()
         return;
     }
 
+    // VENDOR LOGIN
     if (currentUser->getRole() == UserRole::Vendor) {
+
         Vendor* currentVendor = sessionControl->getCurrentVendor();
 
         if (currentVendor == nullptr) {
@@ -232,19 +224,29 @@ void MainWindow::onEnterClicked()
 
         dashboardView = new DashboardView(currentVendor,
                                           sessionControl,
-                                          sessionControl->getDataRepository(),
-                                          this->bookingControl);
+                                          dataRepository,
+                                          bookingControl,
+                                          waitlistControl);
         dashboardView->showMaximized();
         this->hide();
     }
+
     else if (currentUser->getRole() == UserRole::MarketOperator) {
-        QMessageBox::information(this,
-                                 "Login Successful",
-                                 "Market Operator login successful. Operator dashboard is not implemented yet.");
+
+        OrganizerDashboardView* organizerView =
+            new OrganizerDashboardView(sessionControl,
+                                       dataRepository,
+                                       bookingControl,
+                                       waitlistControl);
+
+        organizerView->showMaximized();
+        this->hide();
     }
+
     else if (currentUser->getRole() == UserRole::SystemAdministrator) {
+
         QMessageBox::information(this,
                                  "Login Successful",
-                                 "System Administrator login successful. Administrator dashboard is not implemented yet.");
+                                 "System Administrator dashboard is not implemented yet.");
     }
 }
