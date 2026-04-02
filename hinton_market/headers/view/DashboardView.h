@@ -6,6 +6,7 @@
 #include "./headers/control/WaitlistControl.h"
 #include "./headers/control/BookingControl.h"
 #include "./headers/repository/DataRepository.h"
+#include <algorithm>
 
 #include <QLabel>
 #include <QTableWidget>
@@ -30,6 +31,7 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <QRect>
+#include <QList>
 
 class DashboardView : public QWidget
 {
@@ -42,7 +44,7 @@ public slots:
     void removeBookingRow(const QString& marketDate);
 
 public:
-    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, QWidget *parent = nullptr);
+    explicit DashboardView(Vendor* vendor, SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent = nullptr);
 
     void refreshVendorInfo();
 
@@ -87,6 +89,7 @@ private:
     SessionControl* sessionControl;
     DataRepository* dataRepository;
     BookingControl* bookingControl;
+    WaitlistControl* waitlistControl;
 
 
     QPushButton* bookStallButton;

@@ -25,7 +25,10 @@ SOURCES += \
     src/repository/InMemoryRepositoryImplementor.cpp \
     src/repository/DataRepository.cpp \
     src/control/SessionControl.cpp \
-    src/view/MarketScheduleView.cpp
+    src/view/MarketScheduleView.cpp \
+    src/model/MarketOperator.cpp \
+    src/model/SystemAdministrator.cpp  \
+    src/view/OrganizerDashboardView.cpp
 
 
 HEADERS += \
@@ -41,13 +44,16 @@ HEADERS += \
     headers/model/VendorCategory.h \
     headers/model/WaitlistEntry.h \
     headers/view/DashboardView.h \
+    headers/view/OrganizerDashboardView.h \
     mainwindow.h \
     headers/model/MarketSchedule.h \
     headers/repository/RepositoryImplementor.h \
     headers/repository/InMemoryRepositoryImplementor.h \
     headers/repository/DataRepository.h \
     headers/control/SessionControl.h \
-    headers/view/MarketScheduleView.h
+    headers/view/MarketScheduleView.h \
+    headers/model/MarketOperator.h \
+    headers/model/SystemAdministrator.h 
 
 FORMS += \
     mainwindow.ui

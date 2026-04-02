@@ -1,23 +1,14 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QPixmap>
-#include <QMessageBox>
-#include <QWidget>
-#include <QFrame>
-#include <QSpacerItem>
-#include <QGraphicsDropShadowEffect>
-#include <QScreen>
-#include <QGuiApplication>
-#include <QRect>
 
-MainWindow::MainWindow(SessionControl* sessionControl, BookingControl* bookingControl, QWidget *parent)
+MainWindow::MainWindow(SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , sessionControl(sessionControl)
+    , dataRepository(dataRepository)
     , bookingControl(bookingControl)
+    , waitlistControl(waitlistControl)
     , dashboardView(nullptr)
 {
     ui->setupUi(this);
@@ -209,11 +200,53 @@ void MainWindow::onEnterClicked()
     bool success = sessionControl->login(name);
 
     if (!success) {
-        QMessageBox::warning(this, "Login Failed", "Vendor not found. Please enter a valid vendor name or username.");
+        QMessageBox::warning(this, "Login Failed", "User not found. Please enter a valid name or username.");
         return;
     }
 
-    dashboardView = new DashboardView(sessionControl->getCurrentVendor(), sessionControl, sessionControl->getDataRepository(), this->bookingControl);
-    dashboardView->showMaximized();
-    this->hide();
+    User* currentUser = sessionControl->getCurrentUser();
+
+    if (currentUser == nullptr) {
+        QMessageBox::warning(this, "Login Failed", "Something went wrong while starting the session.");
+        return;
+    }
+
+    // VENDOR LOGIN
+    if (currentUser->getRole() == UserRole::Vendor) {
+
+        Vendor* currentVendor = sessionControl->getCurrentVendor();
+
+        if (currentVendor == nullptr) {
+            QMessageBox::warning(this, "Login Failed", "Unable to load vendor dashboard.");
+            sessionControl->logout();
+            return;
+        }
+
+        dashboardView = new DashboardView(currentVendor,
+                                          sessionControl,
+                                          dataRepository,
+                                          bookingControl,
+                                          waitlistControl);
+        dashboardView->showMaximized();
+        this->hide();
+    }
+
+    else if (currentUser->getRole() == UserRole::MarketOperator) {
+
+        OrganizerDashboardView* organizerView =
+            new OrganizerDashboardView(sessionControl,
+                                       dataRepository,
+                                       bookingControl,
+                                       waitlistControl);
+
+        organizerView->showMaximized();
+        this->hide();
+    }
+
+    else if (currentUser->getRole() == UserRole::SystemAdministrator) {
+
+        QMessageBox::information(this,
+                                 "Login Successful",
+                                 "System Administrator dashboard is not implemented yet.");
+    }
 }

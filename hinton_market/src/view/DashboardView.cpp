@@ -6,12 +6,14 @@ DashboardView::DashboardView(Vendor* vendor,
                              SessionControl* sessionControl,
                              DataRepository* dataRepository,
                              BookingControl* bookingControl,
+                             WaitlistControl* waitlistControl,
                              QWidget *parent)
     : QWidget(parent),
       vendor(vendor),
       sessionControl(sessionControl),
       dataRepository(dataRepository),
-      bookingControl(bookingControl)
+      bookingControl(bookingControl),
+      waitlistControl(waitlistControl)
 {
     buildUI();
     refreshVendorInfo();
@@ -487,14 +489,31 @@ void DashboardView::addNotificationItem(const QString& message,
 // loads all vendor notifications into the notifications panel
 void DashboardView::loadVendorNotifications()
 {
-    if (!vendor) return;
+    if (!vendor || !dataRepository) return;
 
     notificationsList->clear();
 
-    for (Notification* n : vendor->getNotifications()) {
-        QString prefix = "[" + n->categoryToString() + "] ";
-        QString time   = n->getSentAt().toString("yyyy-MM-dd hh:mm");
-        notificationsList->addItem(time + " — " + prefix + n->getMessage());
+    // Get vendor-specific notifications
+    QList<Notification> vendorNotes = dataRepository->getNotifications(vendor->getUsername());
+
+    // Get global notifications
+    QList<Notification> globalNotes = dataRepository->getGlobalNotifications();
+
+    // merge them
+    QList<Notification> all = vendorNotes;
+    all.append(globalNotes);
+
+    // sort newest first
+    std::sort(all.begin(), all.end(),
+              [](const Notification& a, const Notification& b) {
+                  return a.getSentAt() > b.getSentAt();
+              });
+
+    // render
+    for (const Notification& n : all) {
+        QString prefix = "[" + n.categoryToString() + "] ";
+        QString time   = n.getSentAt().toString("yyyy-MM-dd hh:mm");
+        notificationsList->addItem(time + " — " + prefix + n.getMessage());
     }
 }
 
@@ -530,7 +549,7 @@ void DashboardView::loadCompliance()
 
 void DashboardView::onBookStallClicked()
 {
-    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository, this->bookingControl);
+    MarketScheduleView* marketScheduleView = new MarketScheduleView(vendor, sessionControl, dataRepository, bookingControl, waitlistControl);
     marketScheduleView->setAttribute(Qt::WA_DeleteOnClose);
 
     connect(marketScheduleView, &MarketScheduleView::bookingSuccessful, 
@@ -562,7 +581,8 @@ void DashboardView::onLogoutClicked()
         sessionControl->logout();
     }
 
-    MainWindow* loginWindow = new MainWindow(sessionControl, bookingControl);
+    MainWindow* loginWindow = new MainWindow(sessionControl, dataRepository, bookingControl, waitlistControl);
+    loginWindow->setAttribute(Qt::WA_DeleteOnClose);
     loginWindow->showMaximized();
 
     this->close();
@@ -571,14 +591,10 @@ void DashboardView::onLogoutClicked()
 
 void DashboardView::loadWaitlistPositions()
 {
-    if (!vendor) return;
-
-    WaitlistControl* wlControl = dataRepository->getWaitlistControl();
+    if (!vendor || !dataRepository || !dataRepository->getSchedule() || !waitlistControl) return;
 
     for (MarketDate* date : dataRepository->getSchedule()->getMarketDates()) {
-        int position = wlControl->getPosition(vendor, date);
-
-        // getPosition returns -1 if vendor is not on this waitlist
+        int position = waitlistControl->getPosition(vendor, date);
         if (position != -1) {
             addWaitlistRow(date->getDate(), position);
         }
@@ -609,10 +625,10 @@ void DashboardView::loadVendorBookings() {
         return; 
     }
 
-    QVector<MarketDate*> allDates = dataRepository->getSchedule()->getMarketDates();
+    QList<MarketDate*> allDates = dataRepository->getSchedule()->getMarketDates();
 
     for (MarketDate* date : allDates) {
-        Stall* vendorStall = date->getVendorStall(vendor->getCategory(), vendor->getBusinessName());
+        Stall* vendorStall = dataRepository->getVendorStall(vendor->getCategory(), vendor->getBusinessName(), *date);
         // check if the logged-in vendor owns a stall on this date
         if (vendorStall != nullptr) {
             QString timeString = vendorStall->getBookingTime();

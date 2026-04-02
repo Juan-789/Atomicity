@@ -18,15 +18,18 @@ enum class NotificationCategory {
 
 class Notification {
 public:
-    // default constructor — date is set to right now automatically
-    Notification(const QString& message,
-                 NotificationCategory category = NotificationCategory::System)
-        : message(message)
+    Notification(const QString& vendorUsername,
+                 const QString& message,
+                 NotificationCategory category = NotificationCategory::System,
+                 const QDateTime& sentAt = QDateTime::currentDateTime())
+        : vendorUsername(vendorUsername)
+        , message(message)
         , category(category)
-        , sentAt(QDateTime::currentDateTime())  // default to current date and time
+        , sentAt(sentAt)
     {}
 
     // getters
+    const QString&       getVendorUsername() const { return vendorUsername; }
     QString              getMessage()  const { return message;  }
     NotificationCategory getCategory() const { return category; }
     QDateTime            getSentAt()   const { return sentAt;   }
@@ -42,6 +45,7 @@ public:
     }
 
 private:
+    QString              vendorUsername;
     QString              message;
     NotificationCategory category;
     QDateTime            sentAt;

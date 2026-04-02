@@ -5,6 +5,7 @@
 #include "./headers/model/MarketDate.h"
 #include "./headers/control/SessionControl.h"
 #include "../../headers/view/DashboardView.h"
+#include "../../headers/control/BookingControl.h"
 
 #include <QLabel>
 #include <QPushButton>
@@ -16,6 +17,13 @@
 #include <QMessageBox>
 #include <QWidget>
 #include <QVector>
+#include <QList>
+#include <iostream>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QRect>
+#include <memory>
+
 
 
 class QVBoxLayout;
@@ -30,6 +38,7 @@ public:
                                 SessionControl* sessionControl,
                                 DataRepository* dataRepository,
                                 BookingControl* bookingControl,
+                                WaitlistControl* waitlistControl,
                                 QWidget *parent = nullptr);
 
 signals:
@@ -51,7 +60,16 @@ private:
     SessionControl* sessionControl;
     DataRepository* dataRepository;
     BookingControl* bookingControl;
+    WaitlistControl* waitlistControl;
     QVBoxLayout* cardsLayout;
+
+    QString bookStall_btnColor = "#8040e7";
+    QString bookStall_hoverColor = "#6D28D9";
+    QString bookStall_onPressColor = "#641ed4";
+    QString cancelStall_btnColor = "#d92e2e";
+    QString joinWaitlist_btnColor = "#f68840";
+    QString optOutWaitlist_btnColor = "#d92e2e";
+    QString currentBookingStatus_color = "#10b336";
 
 signals:
     void bookingSuccessful(const QString& marketDate, const QString& paymentStatus, const QString confirmationDetails);
