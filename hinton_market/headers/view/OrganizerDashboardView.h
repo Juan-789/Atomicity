@@ -45,6 +45,7 @@ public:
 
 private slots:
     void onVendorSelectionChanged(int index);
+    void onOverviewDateChanged(int index);
     void onBookForVendorClicked();
     void onCancelForVendorClicked();
     void onRemoveWaitlistClicked();
@@ -60,15 +61,23 @@ protected:
 private:
     void buildUI();
     void loadVendors();
+    void loadOverviewDates();
     void refreshSelectedVendor();
+    void refreshMarketDateOverview();
     void clearDashboardData();
+    void clearMarketDateOverview();
     void loadCompliance();
     void loadVendorBookings();
     void loadWaitlistPositions();
     void loadVendorNotifications();
+    void loadBookedVendorsForDate(MarketDate* marketDate);
+    void loadWaitlistForDate(const QString& marketDateString);
 
     QString categoryToString(Vendor* vendor) const;
+    QString categoryToString(VendorCategory category) const;
     MarketDate* findMarketDateByString(const QString& dateString) const;
+    Vendor* findVendorByBusinessName(const QString& businessName) const;
+    Vendor* findVendorByUsername(const QString& username) const;
     void removeBookingRow(const QString& marketDate);
     void removeWaitlistRow(const QString& marketDate);
 
@@ -88,6 +97,7 @@ private:
 
     QComboBox* vendorSelector;
     QComboBox* marketDateSelector;
+    QComboBox* overviewDateSelector;
 
     QLabel* sideTitleLabel;
     QLabel* headerLabel;
@@ -103,6 +113,8 @@ private:
     QTableWidget* complianceTable;
     QTableWidget* bookingsTable;
     QTableWidget* waitlistTable;
+    QTableWidget* bookedVendorsByDateTable;
+    QTableWidget* waitlistByDateTable;
     QListWidget* notificationsList;
 };
 
