@@ -20,6 +20,8 @@
 
 #include "headers/model/User.h"
 #include "headers/view/DashboardView.h"
+#include "headers/view/OrganizerDashboardView.h"
+
 #include "headers/control/SessionControl.h"
 #include "headers/control/BookingControl.h"
 #include "headers/control/WaitlistControl.h"

@@ -16,7 +16,7 @@ public:
 
     // --- session control functions ---
     virtual User* findUserByNameOrUsername(const QString& text) const = 0;
-
+    virtual QList<User*> getUsers() const = 0;
     
     // --- Waitlist Control ---
     virtual bool waitlistEntryExists(const QString& vendorUsername, const QString& marketDate, VendorCategory category) const = 0;

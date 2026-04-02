@@ -24,6 +24,10 @@ User* InMemoryRepositoryImplementor::findUserByNameOrUsername(const QString& tex
 }
 
 
+QList<User*> InMemoryRepositoryImplementor::getUsers() const {
+    return users;
+}
+
 
 // ---------------- waitlist ----------------
 bool InMemoryRepositoryImplementor::waitlistEntryExists(const QString& vendorUsername,
@@ -158,69 +162,74 @@ bool InMemoryRepositoryImplementor::sendNotificationsToMultiple(const QList<QStr
 // ---------- Booking ---------
 const QList<Stall*>& InMemoryRepositoryImplementor::getFoodStalls(MarketDate& marketDate) const {
     auto iterator = bookingPerDateFood.constFind(marketDate.getDate());
-    
+
     if (iterator != bookingPerDateFood.constEnd()) {
-        return iterator.value(); 
+        return iterator.value();
     }
-    
+
     static const QList<Stall*> emptyList;
     return emptyList;
-
 }
+
 const QList<Stall*>& InMemoryRepositoryImplementor::getArtisanStalls(MarketDate& marketDate) const {
     auto iterator = bookingPerDateArtisan.constFind(marketDate.getDate());
-    
+
     if (iterator != bookingPerDateArtisan.constEnd()) {
         return iterator.value();
     }
-    
+
     static const QList<Stall*> emptyList;
     return emptyList;
 }
+
 int InMemoryRepositoryImplementor::getFoodSpotsAvailable(MarketDate& marketDate) const {
-    QList<Stall*> foodStalls = bookingPerDateFood.value(marketDate.getDate()); //change
+    QList<Stall*> foodStalls = bookingPerDateFood.value(marketDate.getDate());
     return num_foodStalls - foodStalls.size();
 }
+
 int InMemoryRepositoryImplementor::getArtisanSpotsAvailable(MarketDate& marketDate) const {
-    QList<Stall*> artisanStalls = bookingPerDateArtisan.value(marketDate.getDate());   //change
+    QList<Stall*> artisanStalls = bookingPerDateArtisan.value(marketDate.getDate());
     return num_artisanStalls - artisanStalls.size();
 }
-bool InMemoryRepositoryImplementor::isStallSpotsAvailable(VendorCategory category, MarketDate &marketDate) {
-    if (category==VendorCategory::Artisan){
-        return  getArtisanSpotsAvailable(marketDate) > 0;
-    } else if (category==VendorCategory::Food) {
-        return  getFoodSpotsAvailable(marketDate) > 0;
-    } 
+
+bool InMemoryRepositoryImplementor::isStallSpotsAvailable(VendorCategory category, MarketDate& marketDate) {
+    if (category == VendorCategory::Artisan) {
+        return getArtisanSpotsAvailable(marketDate) > 0;
+    } else if (category == VendorCategory::Food) {
+        return getFoodSpotsAvailable(marketDate) > 0;
+    }
     return false;
 }
+
 bool InMemoryRepositoryImplementor::isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& marketDate) {
-    if (category==VendorCategory::Artisan){
+    if (category == VendorCategory::Artisan) {
         for (Stall* stall : getArtisanStalls(marketDate)) {
             if (!stall) continue;
             if (stall->getVendor() == vendorName) {
                 return true;
             }
         }
-    } else if (category==VendorCategory::Food) {
+    } else if (category == VendorCategory::Food) {
         for (Stall* stall : getFoodStalls(marketDate)) {
-            if (!stall) return false;
+            if (!stall) continue;
             if (stall->getVendor() == vendorName) {
                 return true;
             }
         }
-    } 
+    }
     return false;
 }
-Stall* InMemoryRepositoryImplementor::getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& marketDate) {//slow could be faster on storing the vendor and checking if the date there
-    if (category==VendorCategory::Artisan) {
+
+Stall* InMemoryRepositoryImplementor::getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& marketDate) {
+    if (category == VendorCategory::Artisan) {
         for (Stall* stall : getArtisanStalls(marketDate)) {
-            if (stall->getVendor() == vendorName) {
+            if (stall && stall->getVendor() == vendorName) {
                 return stall;
             }
         }
     } else if (category == VendorCategory::Food) {
         for (Stall* stall : getFoodStalls(marketDate)) {
-            if (stall->getVendor() == vendorName) {
+            if (stall && stall->getVendor() == vendorName) {
                 return stall;
             }
         }
@@ -229,14 +238,15 @@ Stall* InMemoryRepositoryImplementor::getVendorStall(VendorCategory category, co
 }
 
 bool InMemoryRepositoryImplementor::addFoodStall(Stall* stall, MarketDate& marketDate) {
-    if (getFoodSpotsAvailable(marketDate)>0) {
+    if (getFoodSpotsAvailable(marketDate) > 0) {
         bookingPerDateFood[marketDate.getDate()].append(stall);
         return true;
     }
     return false;
 }
+
 bool InMemoryRepositoryImplementor::addArtisanStall(Stall* stall, MarketDate& marketDate) {
-    if (getArtisanSpotsAvailable(marketDate)>0) {
+    if (getArtisanSpotsAvailable(marketDate) > 0) {
         bookingPerDateArtisan[marketDate.getDate()].append(stall);
         return true;
     }
@@ -246,28 +256,26 @@ bool InMemoryRepositoryImplementor::addArtisanStall(Stall* stall, MarketDate& ma
 bool InMemoryRepositoryImplementor::removeFoodStall(Stall* stall, MarketDate& marketDate) {
     if (!stall) return false;
     if (isVendorBooked(stall->getCategory(), stall->getVendor(), marketDate)) {
-        //remove vendor
         bool isRemoved = bookingPerDateFood[marketDate.getDate()].removeOne(stall);
         if (isRemoved) {
             delete stall;
+            return true;
         }
-        return true;
-    }
-    return false;
-}
-bool InMemoryRepositoryImplementor::removeArtisanStall(Stall* stall, MarketDate& marketDate) {
-    if (!stall) return false;
-    if (isVendorBooked(stall->getCategory(), stall->getVendor(), marketDate)) {
-        //remove vendor
-        bool isRemoved = bookingPerDateArtisan[marketDate.getDate()].removeOne(stall);
-        if (isRemoved) {
-            delete stall;
-        }
-        return true;
     }
     return false;
 }
 
+bool InMemoryRepositoryImplementor::removeArtisanStall(Stall* stall, MarketDate& marketDate) {
+    if (!stall) return false;
+    if (isVendorBooked(stall->getCategory(), stall->getVendor(), marketDate)) {
+        bool isRemoved = bookingPerDateArtisan[marketDate.getDate()].removeOne(stall);
+        if (isRemoved) {
+            delete stall;
+            return true;
+        }
+    }
+    return false;
+}
 
 
 void InMemoryRepositoryImplementor::loadDefaultUsers() {

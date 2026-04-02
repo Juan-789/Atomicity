@@ -15,6 +15,7 @@ public:
     ~DataRepository();
 
     User* findUserByNameOrUsername(const QString& text) const;
+    QList<Vendor*> getVendors() const;
 
     // MarketSchedule
     MarketSchedule* getSchedule() const;

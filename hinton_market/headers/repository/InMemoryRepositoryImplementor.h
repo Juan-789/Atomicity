@@ -66,8 +66,9 @@ private:
 
     QHash<QString, QList<Stall*>> bookingPerDateArtisan;
     QHash<QString, QList<Stall*>> bookingPerDateFood;
-
+    
     void loadDefaultUsers();
+    QList<User*> getUsers() const override;
 
     QList<User*> users;
 
@@ -77,3 +78,4 @@ private:
 };
 
 #endif
+

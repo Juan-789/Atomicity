@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+
 MainWindow::MainWindow(SessionControl* sessionControl, DataRepository* dataRepository, BookingControl* bookingControl, WaitlistControl* waitlistControl, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -210,7 +211,9 @@ void MainWindow::onEnterClicked()
         return;
     }
 
+    // VENDOR LOGIN
     if (currentUser->getRole() == UserRole::Vendor) {
+
         Vendor* currentVendor = sessionControl->getCurrentVendor();
 
         if (currentVendor == nullptr) {
@@ -227,14 +230,23 @@ void MainWindow::onEnterClicked()
         dashboardView->showMaximized();
         this->hide();
     }
+
     else if (currentUser->getRole() == UserRole::MarketOperator) {
-        QMessageBox::information(this,
-                                 "Login Successful",
-                                 "Market Operator login successful. Operator dashboard is not implemented yet.");
+
+        OrganizerDashboardView* organizerView =
+            new OrganizerDashboardView(sessionControl,
+                                       dataRepository,
+                                       bookingControl,
+                                       waitlistControl);
+
+        organizerView->showMaximized();
+        this->hide();
     }
+
     else if (currentUser->getRole() == UserRole::SystemAdministrator) {
+
         QMessageBox::information(this,
                                  "Login Successful",
-                                 "System Administrator login successful. Administrator dashboard is not implemented yet.");
+                                 "System Administrator dashboard is not implemented yet.");
     }
 }

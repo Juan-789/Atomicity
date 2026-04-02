@@ -26,10 +26,6 @@
 
 
 
-
-
-
-
 class QVBoxLayout;
 class BookingControl;
 
