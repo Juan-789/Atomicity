@@ -917,10 +917,14 @@ void OrganizerDashboardView::loadVendorNotifications()
                   return a.getSentAt() > b.getSentAt();
               });
 
+    QString vendorLabel = selectedVendor->getBusinessName() + " (" + selectedVendor->getName() + ")";
+
     for (const Notification& n : all) {
         QString prefix = "[" + n.categoryToString() + "] ";
         QString time = n.getSentAt().toString("yyyy-MM-dd hh:mm");
-        notificationsList->addItem(time + " — " + prefix + n.getMessage());
+        QString message = n.getMessage();
+
+        notificationsList->addItem(time + " — " + prefix + vendorLabel + ": " + message);
     }
 }
 
