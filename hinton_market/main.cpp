@@ -5,6 +5,7 @@
 #include <QTranslator>
 
 #include "headers/repository/InMemoryRepositoryImplementor.h"
+#include "headers/repository/SqliteRepositoryImplementor.h"
 #include "headers/repository/DataRepository.h"
 #include "headers/control/SessionControl.h"
 #include "headers/control/BookingControl.h"
@@ -25,6 +26,7 @@ int main(int argc, char *argv[])
     }
 
     RepositoryImplementor* implementor = new InMemoryRepositoryImplementor();
+    SQLiteRepositoryImplementor* sqlImplementor = new SQLiteRepositoryImplementor("market.db");
     DataRepository* dataRepository = new DataRepository(implementor);
     SessionControl* sessionControl = new SessionControl(dataRepository);
     BookingControl* bookingControl = new BookingControl(dataRepository);
