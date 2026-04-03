@@ -17,7 +17,7 @@ public:
     const MarketDate* getMarketDate() const;
     int getNumPlacement() const; // number of people in the waitlist
     int isInWaitlist(const QString& username);  // returns position in array, else return -1
-    bool addToWaitlist(Vendor* vendor, MarketDate* marketDate);
+    int addToWaitlist(Vendor* vendor, MarketDate* marketDate);
     int optOutOfWaitlist(const Vendor* vendor);
     Vendor* getFirst();
 

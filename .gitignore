@@ -27,6 +27,7 @@ Makefile*
 *.prl
 *.app
 moc_*.cpp
+moc_*.h
 ui_*.h
 qrc_*.cpp
 Thumbs.db
@@ -35,7 +36,9 @@ Thumbs.db
 /.qmake.cache
 /.qmake.stash
 build*-Desktop*/
-
+qmake_qmake*
+hinton_market
+.qmake
 # qtcreator generated files
 *.pro.user*
 
