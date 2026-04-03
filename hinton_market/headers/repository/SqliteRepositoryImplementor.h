@@ -1,5 +1,5 @@
-#ifndef SQLITEREPOSITORYIMPLEMENTOR_H
-#define SQLITEREPOSITORYIMPLEMENTOR_H
+#ifndef SqliteRepositoryImplementor_H
+#define SqliteRepositoryImplementor_H
 
 #include "headers/model/User.h"
 #include "headers/model/Vendor.h"
@@ -14,13 +14,15 @@
 #include <QString>
 
 
-class SQLiteRepositoryImplementor : public RepositoryImplementor {
+class SqliteRepositoryImplementor : public RepositoryImplementor {
 public:
-    explicit SQLiteRepositoryImplementor(const QString& dbPath = "market.db");
-    ~SQLiteRepositoryImplementor();
+    explicit SqliteRepositoryImplementor(const QString& dbPath = "market.db");
+    ~SqliteRepositoryImplementor();
 
     // --- session ---
     User* findUserByNameOrUsername(const QString& text) const override;
+    QList<User*> getUsers() const override;
+
 
     // --- waitlist ---
     bool waitlistEntryExists(const QString& vendorUsername,
@@ -45,10 +47,9 @@ public:
 
     // --- notifications ---
     bool addNotification(const Notification& notification) override;
-
     QList<Notification> getNotifications(const QString& vendorUsername) const override;
-
     QList<Notification> getGlobalNotifications() const override;
+    bool sendNotificationsToMultiple(const QList<QString>& vendorUsernames, const QString& message, NotificationCategory category) override;
 
 
 
@@ -68,7 +69,7 @@ public:
     bool removeFoodStall(Stall* stall, MarketDate&) override;
     bool removeArtisanStall(Stall* stall, MarketDate&) override;
 
-    
+
 private:
     QSqlDatabase db;
     bool openDatabase(const QString& dbPath);

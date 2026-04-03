@@ -49,7 +49,33 @@ VendorCategory SqliteRepositoryImplementor::stringToCategory(const QString& str)
 User* SqliteRepositoryImplementor::findUserByNameOrUsername(const QString& text) const
 {
     QSqlQuery query(db);
-    // todo: Implement
+    // todo: Implement, and change the line(s) below
+}
+
+
+QList<User*> SqliteRepositoryImplementor::getUsers() const
+{
+    QList<User*> result;
+    QSqlQuery query(db);
+    query.prepare(R"(
+        SELECT u.*, v.business_name, v.mailing_address, v.category
+        FROM users u
+        LEFT JOIN vendors v ON u.username = v.username
+        ORDER BY u.username;
+    )");
+
+    if (query.exec()) {
+        while (query.next()) {
+            User* user = createUserFromQuery(query);
+            if (user) {
+                result.append(user);
+            }
+        }
+    } else {
+        qWarning() << "getUsers query failed:" << query.lastError().text();
+    }
+
+    return result;
 }
 
 
@@ -195,6 +221,7 @@ QList<WaitlistEntry> SqliteRepositoryImplementor::getWaitlistEntriesForVendor(co
     return result;
 }
 
+
 bool SqliteRepositoryImplementor::addNotification(const Notification& notification)
 {
     QSqlQuery query(db);
@@ -214,6 +241,7 @@ bool SqliteRepositoryImplementor::addNotification(const Notification& notificati
 
     return true;
 }
+
 
 QList<Notification> SqliteRepositoryImplementor::getNotifications(const QString& vendorUsername) const
 {
@@ -258,6 +286,102 @@ QList<Notification> SqliteRepositoryImplementor::getGlobalNotifications() const
     return result;
 }
 
+
+bool SqliteRepositoryImplementor::sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
+                                                             const QString& message,
+                                                             NotificationCategory category)
+{
+    bool allSucceeded = true;
+    for (const QString& username : vendorUsernames) {
+        Notification n(username, message, category);
+        if (!addNotification(n)) {
+            allSucceeded = false;
+        }
+    }
+    return allSucceeded;
+}
+
+
+
+// ==== booking Stuff ====
+int SqliteRepositoryImplementor::getFoodSpotsAvailable(MarketDate& marketDate) const
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return 0;
+}
+
+int SqliteRepositoryImplementor::getArtisanSpotsAvailable(MarketDate& marketDate) const
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return 0;
+}
+
+bool SqliteRepositoryImplementor::isStallSpotsAvailable(VendorCategory category, MarketDate& marketDate)
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return false;
+}
+
+bool SqliteRepositoryImplementor::isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date)
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return false;
+}
+
+Stall* SqliteRepositoryImplementor::getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date)
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return nullptr;
+}
+
+const QList<Stall*>& SqliteRepositoryImplementor::getFoodStalls(MarketDate& marketDate) const
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    static QList<Stall*> empty;
+    return empty;
+}
+
+const QList<Stall*>& SqliteRepositoryImplementor::getArtisanStalls(MarketDate& marketDate) const
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    static QList<Stall*> empty;
+    return empty;
+}
+
+bool SqliteRepositoryImplementor::addFoodStall(Stall* stall, MarketDate& marketDate)
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return false;
+}
+
+bool SqliteRepositoryImplementor::addArtisanStall(Stall* stall, MarketDate& marketDate)
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return false;
+}
+
+bool SqliteRepositoryImplementor::removeFoodStall(Stall* stall, MarketDate& marketDate)
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return false;
+}
+
+bool SqliteRepositoryImplementor::removeArtisanStall(Stall* stall, MarketDate& marketDate)
+{
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    return false;
+}
 
 
 // ======== OBJECT FACTORIES ========
@@ -438,4 +562,3 @@ void SqliteRepositoryImplementor::createTables()
 
     qDebug() << "Tables created/verified";
 }
-

@@ -26,7 +26,7 @@ int main(int argc, char *argv[])
     }
 
     RepositoryImplementor* implementor = new InMemoryRepositoryImplementor();
-    SQLiteRepositoryImplementor* sqlImplementor = new SQLiteRepositoryImplementor("market.db");
+    SqliteRepositoryImplementor* sqlImplementor = new SqliteRepositoryImplementor("market.db");
     DataRepository* dataRepository = new DataRepository(implementor);
     SessionControl* sessionControl = new SessionControl(dataRepository);
     BookingControl* bookingControl = new BookingControl(dataRepository);
