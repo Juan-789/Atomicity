@@ -14,7 +14,7 @@ class WaitlistControl {
 public:
     explicit WaitlistControl(DataRepository* repo);
 
-    bool addToWaitlist(Vendor* vendor, MarketDate* marketDate);
+    int addToWaitlist(Vendor* vendor, MarketDate* marketDate);
     int  optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate);
 
     // 1-based position, -1 if not in waitlist

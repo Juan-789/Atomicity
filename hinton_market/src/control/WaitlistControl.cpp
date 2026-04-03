@@ -26,7 +26,7 @@ int WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
     // only one waitlist per vendor per date (any category)
     QList<WaitlistEntry> vendorEntries = repo->getWaitlistEntriesForVendor(username);
     for (const WaitlistEntry& e : vendorEntries) {
-        if (e.getMarketDate()->getDate() == date) {
+        if (e.getMarketDate() == date) {
             return 1;
         }
     }
@@ -52,56 +52,6 @@ int WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
 
     return 0;
 }
-// /**
-//  * @brief WaitlistControl::addToWaitlist
-//  * Adds a vendor to the waitlist matching their category + requested date.
-//  * Enforces two rules:
-//  *   1. Vendor can't be on any waitlist (Food or Artisan) for the same date
-//  *   2. Target waitlist must exist
-//  * @param vendor: vendor requesting to join
-//  * @param marketDate: the market date they want to wait for
-//  * @return true if successfully added, false if rejected by either rule
-//  */
-// int WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
-//     // Rule: one waitlist per vendor per date
-//     if (vendorExistsOnDateWaitlist(vendor, marketDate->getDate()))
-//         return false;
-
-//     Waitlist* w = findWaitlist(vendor->getCategory(), marketDate->getDate());
-//     if (!w) return false;
-
-//     return w->addToWaitlist(vendor, marketDate);
-// }
-
-    // only one waitlist per vendor per date (any category)
-    QList<WaitlistEntry> vendorEntries = repo->getWaitlistEntriesForVendor(username);
-    for (const WaitlistEntry& e : vendorEntries) {
-        if (e.getMarketDate() == date) {
-            return false;
-        }
-    }
-
-    // Avoids duplicates for same (username, date, category)
-    if (repo->waitlistEntryExists(username, date, cat)) {
-        return false;
-    }
-
-    WaitlistEntry entry(username, date, cat);
-    if (!repo->insertWaitlistEntry(entry)) {
-        return false;
-    }
-
-    // notification (in-memory for now). sent already by marketScheduleView
-    // int position = getPosition(vendor, marketDate);
-    // repo->addNotification(Notification{
-    //     vendor->getUsername(), 
-    //     "You joined the waitlist for " + date + " — position " + QString::number(position),
-    //     NotificationCategory::System, 
-    // });
-
-    return true;
-}
-
 
 int WaitlistControl::optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate)
 {
