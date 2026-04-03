@@ -49,11 +49,6 @@ OrganizerDashboardView::OrganizerDashboardView(SessionControl* sessionControl,
     loadVendors();
     loadOverviewDates();
 
-    QScreen* screen = QGuiApplication::primaryScreen();
-    if (screen) {
-        QRect screenGeometry = screen->availableGeometry();
-        move(screenGeometry.center() - rect().center());
-    }
 }
 
 QString OrganizerDashboardView::categoryToString(Vendor* vendor) const

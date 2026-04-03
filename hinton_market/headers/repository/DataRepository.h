@@ -21,13 +21,13 @@ public:
     MarketSchedule* getSchedule() const;
     MarketDate* getMarketDate(const QString& date) const;
 
-    // --- waitlist operations (Bridge Abstraction forwards to implementor) ---
+    // --- waitlist operations ---
     bool waitlistEntryExists(const QString& vendorUsername,
                              const QString& marketDate,
                              VendorCategory category) const;
 
     bool waitlistEntryExistsForDate(const QString& vendorUsername,
-                                            const QString& marketDate) const;
+                                    const QString& marketDate) const;
 
     bool insertWaitlistEntry(const WaitlistEntry& entry);
 
@@ -38,7 +38,7 @@ public:
     QList<WaitlistEntry> getWaitlistEntriesForDate(const QString& marketDate) const;
 
     QList<WaitlistEntry> getWaitlistEntriesForDateAndCategory(const QString& marketDate,
-                                                                      VendorCategory category) const;
+                                                              VendorCategory category) const;
 
     QList<WaitlistEntry> getWaitlistEntriesForVendor(const QString& vendorUsername) const;
 
@@ -46,17 +46,19 @@ public:
     bool addNotification(const Notification& notification);
     QList<Notification> getNotifications(const QString& vendorUsername) const;
     QList<Notification> getGlobalNotifications() const;
-    bool sendNotificationsToMultiple(const QList<QString>& vendorUsernames, const QString& message, NotificationCategory category);
-    
+    bool sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
+                                     const QString& message,
+                                     NotificationCategory category);
+
     // --- Booking ---
     BookingControl* getBookingControl() const;
-    
+
     int getFoodSpotsAvailable(MarketDate&) const;
     int getArtisanSpotsAvailable(MarketDate&) const;
-    
-    bool isStallSpotsAvailable(VendorCategory category, MarketDate&); //const maybe??
-    bool isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date); //slow could be faster on storing the vendor and checking if the date there
-    Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date); //slow could be faster on storing the vendor and checking if the date there
+
+    bool isStallSpotsAvailable(VendorCategory category, MarketDate&);
+    bool isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date);
+    Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date);
 
     const QList<Stall*>& getFoodStalls(MarketDate&) const;
     const QList<Stall*>& getArtisanStalls(MarketDate&) const;
@@ -68,8 +70,6 @@ public:
     bool removeArtisanStall(Stall* stall, MarketDate&);
 
 private:
-    void initializeMarketSchedule();
-
     RepositoryImplementor* implementor;
     MarketSchedule* schedule;
 };
