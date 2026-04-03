@@ -6,8 +6,11 @@
 #include <algorithm>
 
 SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) {
-    openDatabase(dbPath);
+    // openDatabase(dbPath);
     createTables();
+    if (db.isOpen()) {
+        db.close();
+    }
 }
 
 
@@ -78,6 +81,26 @@ QList<User*> SqliteRepositoryImplementor::getUsers() const
     return result;
 }
 
+
+// === Market Schedule ===
+
+QList<MarketDate*> SqliteRepositoryImplementor::getMarketDates() const {
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    static QList<MarketDate*> empty;
+    return empty;
+}
+
+
+MarketDate* SqliteRepositoryImplementor::findMarketDate(const QString& date) const {
+    QSqlQuery query(db);
+    // todo: Implement, and change the line(s) below
+    MarketDate* empty;
+    return empty;
+}
+
+
+// === Waitlist ====
 
 bool SqliteRepositoryImplementor::waitlistEntryExists(const QString& vendorUsername,
                                                       const QString& marketDate,

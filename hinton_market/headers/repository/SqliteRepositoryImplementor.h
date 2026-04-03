@@ -23,6 +23,9 @@ public:
     User* findUserByNameOrUsername(const QString& text) const override;
     QList<User*> getUsers() const override;
 
+    // --- MarketSchedule ---
+    QList<MarketDate*> getMarketDates() const override;
+    MarketDate* findMarketDate(const QString& date) const override;
 
     // --- waitlist ---
     bool waitlistEntryExists(const QString& vendorUsername,
