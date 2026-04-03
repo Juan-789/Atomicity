@@ -3,15 +3,7 @@
 
 #include <QString>
 #include "Vendor.h"
-//who owns this? should i say the owner of this stall?
-//  what kind? artisan or food
-// maybe the stall should come with a stall queue or that should be in the in-memory, maybe i can handle that
-
-// enum class StallBookingErrors{ //chANGE TO INTS 
-//     SUCCESS = 0,
-//     STALLS_ARE_FULL = 1,
-//     BAD_DOCUMENTATION = 2,
-// };
+#include "MarketDate.h"
 
 class Stall {
     private:
@@ -19,6 +11,8 @@ class Stall {
         // const StallCategory type;
         const VendorCategory type;
         const QString bookingTime;
+        // MarketDate* marketDate;
+    
     public:
         QString getVendor() { //can get but not set since the vendor is defined in-memory already
             return vendor;

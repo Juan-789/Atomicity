@@ -8,7 +8,63 @@ WaitlistControl::~WaitlistControl() {
     waitlists.clear();
 }
 
+int WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
+    if (!repo || !vendor || !marketDate) return 3; //just bad
+    if (!vendor->isComplianceGood()) return 2; //expired compliance
 
+
+    const QString username = vendor->getUsername();
+    const QString date     = marketDate->getDate();
+    const VendorCategory cat = vendor->getCategory();    
+    // only one waitlist per vendor per date (any category)
+    QList<WaitlistEntry> vendorEntries = repo->getWaitlistEntriesForVendor(username);
+    for (const WaitlistEntry& e : vendorEntries) {
+        if (e.getMarketDate()->getDate() == date) {
+            return 1;
+        }
+    }
+
+
+    // Avoids duplicates for same (username, date, category)
+    if (repo->waitlistEntryExists(username, date, cat)) {
+        return 1;
+    }
+
+    WaitlistEntry entry(username, date, cat);
+    if (!repo->insertWaitlistEntry(entry)) {
+        return 1;
+    }
+
+    // notification (in-memory for now). sent already by marketScheduleView
+    // int position = getPosition(vendor, marketDate);
+    // repo->addNotification(Notification{
+    //     vendor->getUsername(), 
+    //     "You joined the waitlist for " + date + " — position " + QString::number(position),
+    //     NotificationCategory::System, 
+    // });
+
+    return 0;
+}
+// /**
+//  * @brief WaitlistControl::addToWaitlist
+//  * Adds a vendor to the waitlist matching their category + requested date.
+//  * Enforces two rules:
+//  *   1. Vendor can't be on any waitlist (Food or Artisan) for the same date
+//  *   2. Target waitlist must exist
+//  * @param vendor: vendor requesting to join
+//  * @param marketDate: the market date they want to wait for
+//  * @return true if successfully added, false if rejected by either rule
+//  */
+// int WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
+//     // Rule: one waitlist per vendor per date
+//     if (vendorExistsOnDateWaitlist(vendor, marketDate->getDate()))
+//         return false;
+
+//     Waitlist* w = findWaitlist(vendor->getCategory(), marketDate->getDate());
+//     if (!w) return false;
+
+//     return w->addToWaitlist(vendor, marketDate);
+// }
 
 /**
  * @brief WaitlistControl::initializeWaitlists
@@ -38,8 +94,6 @@ Waitlist* WaitlistControl::findWaitlist(VendorCategory category, const QString& 
     return nullptr;
 }
 
-
-
 /**
  * @brief WaitlistControl::vendorExistsOnDateWaitlist
  * Checks if a vendor is already on ANY waitlist for a given date (Food or Artisan).
@@ -59,26 +113,7 @@ Waitlist* WaitlistControl::vendorExistsOnDateWaitlist(Vendor* vendor, const QStr
 
 
 
-/**
- * @brief WaitlistControl::addToWaitlist
- * Adds a vendor to the waitlist matching their category + requested date.
- * Enforces two rules:
- *   1. Vendor can't be on any waitlist (Food or Artisan) for the same date
- *   2. Target waitlist must exist
- * @param vendor: vendor requesting to join
- * @param marketDate: the market date they want to wait for
- * @return true if successfully added, false if rejected by either rule
- */
-bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
-    // Rule: one waitlist per vendor per date
-    if (vendorExistsOnDateWaitlist(vendor, marketDate->getDate()))
-        return false;
 
-    Waitlist* w = findWaitlist(vendor->getCategory(), marketDate->getDate());
-    if (!w) return false;
-
-    return w->addToWaitlist(vendor, marketDate);
-}
 
 
 

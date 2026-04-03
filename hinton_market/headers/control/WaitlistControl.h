@@ -13,10 +13,9 @@ public:
 
     // startup to register the 4 market dates x 2 categories = 8 waitlists
     void initializeWaitlists(const QList<MarketDate*>& dates);
-
     // Main operations
-    bool addToWaitlist(Vendor* vendor, MarketDate* marketDate);
-    int optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate);
+    int addToWaitlist(Vendor* vendor, MarketDate* marketDate);
+    int  optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate);
     int getPosition(Vendor* vendor, MarketDate* marketDate);
 
     // Returns the full waitlist for a given date + category (for dashboard view)
