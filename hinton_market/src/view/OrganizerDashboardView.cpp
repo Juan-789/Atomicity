@@ -627,6 +627,7 @@ void OrganizerDashboardView::loadCompliance()
     complianceTable->setItem(row, 4, new QTableWidgetItem(status));
 }
 
+
 void OrganizerDashboardView::loadVendorBookings()
 {
     if (!selectedVendor || !dataRepository || !dataRepository->getSchedule()) {
