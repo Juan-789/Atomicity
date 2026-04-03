@@ -5,9 +5,11 @@
 #include <QTranslator>
 
 #include "headers/repository/InMemoryRepositoryImplementor.h"
+#include "headers/repository/SqliteRepositoryImplementor.h"
 #include "headers/repository/DataRepository.h"
 #include "headers/control/SessionControl.h"
 #include "headers/control/BookingControl.h"
+#include "headers/control/WaitlistControl.h"
 
 int main(int argc, char *argv[])
 {
@@ -24,15 +26,18 @@ int main(int argc, char *argv[])
     }
 
     RepositoryImplementor* implementor = new InMemoryRepositoryImplementor();
+    SqliteRepositoryImplementor* sqlImplementor = new SqliteRepositoryImplementor("market.db");
     DataRepository* dataRepository = new DataRepository(implementor);
     SessionControl* sessionControl = new SessionControl(dataRepository);
-
     BookingControl* bookingControl = new BookingControl(dataRepository);
-    MainWindow w(sessionControl, bookingControl);
+    WaitlistControl* waitlistControl = new WaitlistControl(dataRepository);
+
+    MainWindow w(sessionControl, dataRepository, bookingControl, waitlistControl);
     w.showMaximized();
 
     int result = a.exec();
 
+    delete waitlistControl;
     delete bookingControl;
     delete sessionControl;
     delete dataRepository;

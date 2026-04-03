@@ -8,7 +8,6 @@
 class Stall {
     private:
         const QString vendor; //maybe change to non-const
-        // const StallCategory type;
         const VendorCategory type;
         const QString bookingTime;
         // MarketDate* marketDate;

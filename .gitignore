@@ -75,3 +75,12 @@ hinton_market
 *.dll
 *.exe
 
+# Qt build + clangd cache (important fix)
+hinton_market/build/
+build/
+.qtc_clangd/
+*.idx
+
+qmake_qmake_qm_files.qrc
+*.stash
+moc_predefs.h

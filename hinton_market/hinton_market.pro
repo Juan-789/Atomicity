@@ -1,8 +1,16 @@
-QT       += core gui
+QT       += core gui sql
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++11
+
+TARGET = hinton_market
+TEMPLATE = app
+
+# Copy market.db from source to build directory if it doesn't exist
+copydb.commands = test -f $$OUT_PWD/market.db || cp $$PWD/market.db $$OUT_PWD/
+QMAKE_EXTRA_TARGETS += copydb
+PRE_TARGETDEPS += copydb
 
 # You can make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
@@ -21,13 +29,15 @@ SOURCES += \
     src/model/Vendor.cpp \
     src/model/WaitlistEntry.cpp \
     src/model/MarketSchedule.cpp \
+    src/repository/SqliteRepositoryImplementor.cpp \
     src/view/DashboardView.cpp \
     src/repository/InMemoryRepositoryImplementor.cpp \
     src/repository/DataRepository.cpp \
     src/control/SessionControl.cpp \
     src/view/MarketScheduleView.cpp \
     src/model/MarketOperator.cpp \
-    src/model/SystemAdministrator.cpp 
+    src/model/SystemAdministrator.cpp  \
+    src/view/OrganizerDashboardView.cpp
 
 
 HEADERS += \
@@ -42,7 +52,9 @@ HEADERS += \
     headers/model/Vendor.h \
     headers/model/VendorCategory.h \
     headers/model/WaitlistEntry.h \
+    headers/repository/SqliteRepositoryImplementor.h \
     headers/view/DashboardView.h \
+    headers/view/OrganizerDashboardView.h \
     mainwindow.h \
     headers/model/MarketSchedule.h \
     headers/repository/RepositoryImplementor.h \
