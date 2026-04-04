@@ -58,8 +58,8 @@ public:
     bool isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date); //slow could be faster on storing the vendor and checking if the date there
     Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date); //slow could be faster on storing the vendor and checking if the date there
 
-    const QList<Stall*>& getFoodStalls(MarketDate&) const;
-    const QList<Stall*>& getArtisanStalls(MarketDate&) const;
+    QList<Stall*> getFoodStalls(MarketDate&);
+    QList<Stall*> getArtisanStalls(MarketDate&);
 
     bool addFoodStall(Stall* stall, MarketDate&);
     bool addArtisanStall(Stall* stall, MarketDate&);

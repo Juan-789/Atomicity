@@ -24,7 +24,7 @@ MarketDate* DataRepository::getMarketDate(const QString& date) const {
 }
 
 void DataRepository::initializeMarketSchedule() {
-
+    //maybe here add the 2?
     schedule->addMarketDate(new MarketDate("2026-05-04"));
     schedule->addMarketDate(new MarketDate("2026-05-11"));
     schedule->addMarketDate(new MarketDate("2026-05-18"));
@@ -142,13 +142,13 @@ Stall* DataRepository::getVendorStall(VendorCategory category, const QString& ve
     return implementor->getVendorStall(category, vendorName, marketDate);
 }
 
-const QList<Stall*>& DataRepository::getFoodStalls(MarketDate& marketDate) const {
+QList<Stall*> DataRepository::getFoodStalls(MarketDate& marketDate) {
     static const QList<Stall*> emptyVector;
     if (!implementor) return emptyVector;
     return implementor->getFoodStalls(marketDate);
 }
 
-const QList<Stall*>& DataRepository::getArtisanStalls(MarketDate& marketDate) const {
+QList<Stall*> DataRepository::getArtisanStalls(MarketDate& marketDate) {
     static const QList<Stall*> emptyVector;
     if (!implementor) return emptyVector;
     return implementor->getArtisanStalls(marketDate);

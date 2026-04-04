@@ -21,7 +21,7 @@ int BookingControl::bookStall(Vendor &vendor, MarketDate &marketDate){ //the per
     QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
     //make a stall entity,
     //not sure if this a reference tho
-    Stall* s = new Stall(vendor.getBusinessName(), vendor.getCategory(), timeString);
+    Stall* s = new Stall(vendor.getBusinessName(), vendor.getCategory(), timeString, &marketDate);
     if (vendor.getCategory() == VendorCategory::Food) {
         addFoodStall(s, marketDate); //addStall should be
     } else {
@@ -79,11 +79,11 @@ bool BookingControl::isStallSpotsAvailable(VendorCategory category, MarketDate& 
 }
 
 
-const QList<Stall*>& BookingControl::getFoodStalls(MarketDate& marketDate) const {
+QList<Stall*> BookingControl::getFoodStalls(MarketDate& marketDate) {
     return repo->getFoodStalls(marketDate);
 }
 
-const QList<Stall*>& BookingControl::getArtisanStalls(MarketDate& marketDate) const {
+QList<Stall*> BookingControl::getArtisanStalls(MarketDate& marketDate) {
     return repo->getArtisanStalls(marketDate);
 }
 
