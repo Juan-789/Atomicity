@@ -5,14 +5,12 @@
 #include <QDebug>
 #include <algorithm>
 
-SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) {
-    // openDatabase(dbPath);
-    createTables();
-    if (db.isOpen()) {
-        db.close();
+SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath)
+{
+    if (openDatabase(dbPath)) {
+        createTables();
     }
 }
-
 
 SqliteRepositoryImplementor::~SqliteRepositoryImplementor() {
     if (db.isOpen()) {
@@ -52,7 +50,8 @@ VendorCategory SqliteRepositoryImplementor::stringToCategory(const QString& str)
 User* SqliteRepositoryImplementor::findUserByNameOrUsername(const QString& text) const
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
+    Q_UNUSED(text);
+    return nullptr;
 }
 
 
@@ -249,12 +248,27 @@ bool SqliteRepositoryImplementor::addNotification(const Notification& notificati
 {
     QSqlQuery query(db);
     query.prepare(R"(
-        INSERT INTO notifications (vendor_username, message, category, sent_at)
-        VALUES (?, ?, ?, ?);
+        INSERT INTO notifications (vendor_username, sender_username, message, category, sent_at)
+        VALUES (?, ?, ?, ?, ?);
     )");
-    query.addBindValue(notification.getVendorUsername().isEmpty() ? QVariant(QVariant::String) : notification.getVendorUsername());
+
+    QString categoryString = "System";
+    if (notification.getCategory() == NotificationCategory::Global) {
+        categoryString = "Global";
+    } else if (notification.getCategory() == NotificationCategory::Personal) {
+        categoryString = "Personal";
+    }
+
+    query.addBindValue(notification.getVendorUsername().isEmpty()
+                       ? QVariant(QVariant::String)
+                       : QVariant(notification.getVendorUsername()));
+
+    query.addBindValue(notification.getSenderUsername().isEmpty()
+                       ? QVariant(QVariant::String)
+                       : QVariant(notification.getSenderUsername()));
+
     query.addBindValue(notification.getMessage());
-    query.addBindValue(notification.getCategory() == NotificationCategory::Global ? "Global" : "System");
+    query.addBindValue(categoryString);
     query.addBindValue(notification.getSentAt());
 
     if (!query.exec()) {
@@ -294,9 +308,38 @@ QList<Notification> SqliteRepositoryImplementor::getGlobalNotifications() const
     QSqlQuery query(db);
     query.prepare(R"(
         SELECT * FROM notifications
-        WHERE category = 'Global' OR vendor_username IS NULL
+        WHERE category = 'Global'
         ORDER BY sent_at DESC;
     )");
+
+    if (query.exec()) {
+        while (query.next()) {
+            result.append(createNotificationFromQuery(query));
+        }
+    } else {
+        qWarning() << "Query failed:" << query.lastError().text();
+    }
+
+    return result;
+}
+
+QList<Notification> SqliteRepositoryImplementor::getNotificationsForVendorFromSender(
+    const QString& vendorUsername,
+    const QString& senderUsername) const
+{
+    QList<Notification> result;
+    QSqlQuery query(db);
+
+    query.prepare(R"(
+        SELECT * FROM notifications
+        WHERE vendor_username = ?
+          AND sender_username = ?
+          AND category = 'Personal'
+        ORDER BY sent_at DESC;
+    )");
+
+    query.addBindValue(vendorUsername);
+    query.addBindValue(senderUsername);
 
     if (query.exec()) {
         while (query.next()) {
@@ -312,11 +355,12 @@ QList<Notification> SqliteRepositoryImplementor::getGlobalNotifications() const
 
 bool SqliteRepositoryImplementor::sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
                                                              const QString& message,
-                                                             NotificationCategory category)
+                                                             NotificationCategory category,
+                                                             const QString& senderUsername)
 {
     bool allSucceeded = true;
     for (const QString& username : vendorUsernames) {
-        Notification n(username, message, category);
+        Notification n(username, message, category, senderUsername);
         if (!addNotification(n)) {
             allSucceeded = false;
         }
@@ -477,13 +521,19 @@ WaitlistEntry SqliteRepositoryImplementor::createWaitlistEntryFromQuery(const QS
 Notification SqliteRepositoryImplementor::createNotificationFromQuery(const QSqlQuery& query) const
 {
     QString vendorUsername = query.value("vendor_username").toString();
+    QString senderUsername = query.value("sender_username").toString();
     QString message = query.value("message").toString();
     QString catStr = query.value("category").toString();
     QDateTime sentAt = query.value("sent_at").toDateTime();
 
-    NotificationCategory category = (catStr == "Global") ? NotificationCategory::Global : NotificationCategory::System;
+    NotificationCategory category = NotificationCategory::System;
+    if (catStr == "Global") {
+        category = NotificationCategory::Global;
+    } else if (catStr == "Personal") {
+        category = NotificationCategory::Personal;
+    }
 
-    return Notification(vendorUsername, message, category, sentAt);
+    return Notification(vendorUsername, message, category, senderUsername, sentAt);
 }
 
 
@@ -506,7 +556,6 @@ void SqliteRepositoryImplementor::createTables()
         );
     )");
 
-    
     // Vendors table
     query.exec(R"(
         CREATE TABLE IF NOT EXISTS vendors (
@@ -517,7 +566,6 @@ void SqliteRepositoryImplementor::createTables()
             FOREIGN KEY(username) REFERENCES users(username) ON DELETE CASCADE
         );
     )");
-
 
     // Compliance table
     query.exec(R"(
@@ -532,7 +580,6 @@ void SqliteRepositoryImplementor::createTables()
         );
     )");
 
-
     // Market dates table
     query.exec(R"(
         CREATE TABLE IF NOT EXISTS market_dates (
@@ -541,7 +588,6 @@ void SqliteRepositoryImplementor::createTables()
             artisan_capacity INTEGER NOT NULL
         );
     )");
-
 
     // Waitlist table
     query.exec(R"(
@@ -556,19 +602,18 @@ void SqliteRepositoryImplementor::createTables()
         );
     )");
 
-
     // Notifications table
     query.exec(R"(
         CREATE TABLE IF NOT EXISTS notifications (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             vendor_username TEXT,
+            sender_username TEXT,
             message TEXT NOT NULL,
             category TEXT NOT NULL,
             sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(vendor_username) REFERENCES vendors(username) ON DELETE CASCADE
         );
     )");
-
 
     // Stalls table
     query.exec(R"(
