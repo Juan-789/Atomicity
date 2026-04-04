@@ -30,7 +30,6 @@ int BookingControl::bookStall(Vendor &vendor, MarketDate &marketDate){ //the per
     //  a function that's overloaded and add the stall object to the queue, where 
 
     // Check and remove from waitlist for that particular date
-    // waitlistControl->
     
     return 0;
 }

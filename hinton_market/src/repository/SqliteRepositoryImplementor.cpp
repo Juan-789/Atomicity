@@ -4,10 +4,12 @@
 #include <QSqlError>
 #include <QDebug>
 #include <algorithm>
+#include <QFileInfo>
 
 SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) {
-    openDatabase(dbPath);
-    createTables();
+    if (openDatabase(dbPath)) {
+        createTables();
+    }
     initializeDatabase();
 //     MarketDate* n_marketDate = new MarketDate("2026-05-04");
 //     Stall* n_stall = new Stall("juanm", VendorCategory::Artisan, "now", n_marketDate);
@@ -39,7 +41,6 @@ SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) 
 //     delete n_marketDate;
 }
 
-
 SqliteRepositoryImplementor::~SqliteRepositoryImplementor() {
     if (db.isOpen()) {
         db.close();
@@ -52,8 +53,17 @@ bool SqliteRepositoryImplementor::openDatabase(const QString& dbPath)
     db = QSqlDatabase::addDatabase("QSQLITE");
     db.setDatabaseName(dbPath);
 
+    qDebug() << "Requested DB path:" << dbPath;
+    qDebug() << "Absolute DB path:" << QFileInfo(dbPath).absoluteFilePath();
+
     if (!db.open()) {
         qWarning() << "Failed to open database:" << db.lastError().text();
+        return false;
+    }
+
+    QSqlQuery pragma(db);
+    if (!pragma.exec("PRAGMA foreign_keys = ON;")) {
+        qWarning() << "Failed to enable foreign keys:" << pragma.lastError().text();
         return false;
     }
 
@@ -78,7 +88,27 @@ VendorCategory SqliteRepositoryImplementor::stringToCategory(const QString& str)
 User* SqliteRepositoryImplementor::findUserByNameOrUsername(const QString& text) const
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
+    query.prepare(R"(
+        SELECT u.*, v.business_name, v.mailing_address, v.category
+        FROM users u
+        LEFT JOIN vendors v ON u.username = v.username
+        WHERE LOWER(u.name) = LOWER(?) OR LOWER(u.username) = LOWER(?)
+        LIMIT 1;
+    )");
+
+    query.addBindValue(text.trimmed());
+    query.addBindValue(text.trimmed());
+
+    if (!query.exec()) {
+        qWarning() << "findUserByNameOrUsername query failed:" << query.lastError().text();
+        return nullptr;
+    }
+
+    if (query.next()) {
+        return createUserFromQuery(query);
+    }
+
+    return nullptr;
 }
 
 
@@ -107,6 +137,61 @@ QList<User*> SqliteRepositoryImplementor::getUsers() const
     return result;
 }
 
+
+// === Market Schedule ===
+
+QList<MarketDate*> SqliteRepositoryImplementor::getMarketDates() const
+{
+    QList<MarketDate*> result;
+    QSqlQuery query(db);
+
+    query.prepare(R"(
+        SELECT date
+        FROM market_dates
+        ORDER BY date ASC;
+    )");
+
+    if (!query.exec()) {
+        qWarning() << "getMarketDates query failed:" << query.lastError().text();
+        return result;
+    }
+
+    while (query.next()) {
+        QString date = query.value("date").toString();
+        result.append(new MarketDate(date));
+    }
+
+    return result;
+}
+
+
+MarketDate* SqliteRepositoryImplementor::findMarketDate(const QString& date) const
+{
+    QSqlQuery query(db);
+
+    query.prepare(R"(
+        SELECT date
+        FROM market_dates
+        WHERE date = ?
+        LIMIT 1;
+    )");
+
+    query.addBindValue(date);
+
+    if (!query.exec()) {
+        qWarning() << "findMarketDate query failed:" << query.lastError().text();
+        return nullptr;
+    }
+
+    if (query.next()) {
+        return new MarketDate(query.value("date").toString());
+    }
+
+    return nullptr;
+}
+
+
+// === Waitlist ====
 
 bool SqliteRepositoryImplementor::waitlistEntryExists(const QString& vendorUsername,
                                                       const QString& marketDate,
@@ -255,12 +340,27 @@ bool SqliteRepositoryImplementor::addNotification(const Notification& notificati
 {
     QSqlQuery query(db);
     query.prepare(R"(
-        INSERT INTO notifications (vendor_username, message, category, sent_at)
-        VALUES (?, ?, ?, ?);
+        INSERT INTO notifications (vendor_username, sender_username, message, category, sent_at)
+        VALUES (?, ?, ?, ?, ?);
     )");
-    query.addBindValue(notification.getVendorUsername().isEmpty() ? QVariant(QVariant::String) : notification.getVendorUsername());
+
+    QString categoryString = "System";
+    if (notification.getCategory() == NotificationCategory::Global) {
+        categoryString = "Global";
+    } else if (notification.getCategory() == NotificationCategory::Personal) {
+        categoryString = "Personal";
+    }
+
+    query.addBindValue(notification.getVendorUsername().isEmpty()
+                       ? QVariant(QVariant::String)
+                       : QVariant(notification.getVendorUsername()));
+
+    query.addBindValue(notification.getSenderUsername().isEmpty()
+                       ? QVariant(QVariant::String)
+                       : QVariant(notification.getSenderUsername()));
+
     query.addBindValue(notification.getMessage());
-    query.addBindValue(notification.getCategory() == NotificationCategory::Global ? "Global" : "System");
+    query.addBindValue(categoryString);
     query.addBindValue(notification.getSentAt());
 
     if (!query.exec()) {
@@ -300,9 +400,38 @@ QList<Notification> SqliteRepositoryImplementor::getGlobalNotifications() const
     QSqlQuery query(db);
     query.prepare(R"(
         SELECT * FROM notifications
-        WHERE category = 'Global' OR vendor_username IS NULL
+        WHERE category = 'Global'
         ORDER BY sent_at DESC;
     )");
+
+    if (query.exec()) {
+        while (query.next()) {
+            result.append(createNotificationFromQuery(query));
+        }
+    } else {
+        qWarning() << "Query failed:" << query.lastError().text();
+    }
+
+    return result;
+}
+
+QList<Notification> SqliteRepositoryImplementor::getNotificationsForVendorFromSender(
+    const QString& vendorUsername,
+    const QString& senderUsername) const
+{
+    QList<Notification> result;
+    QSqlQuery query(db);
+
+    query.prepare(R"(
+        SELECT * FROM notifications
+        WHERE vendor_username = ?
+          AND sender_username = ?
+          AND category = 'Personal'
+        ORDER BY sent_at DESC;
+    )");
+
+    query.addBindValue(vendorUsername);
+    query.addBindValue(senderUsername);
 
     if (query.exec()) {
         while (query.next()) {
@@ -318,11 +447,12 @@ QList<Notification> SqliteRepositoryImplementor::getGlobalNotifications() const
 
 bool SqliteRepositoryImplementor::sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
                                                              const QString& message,
-                                                             NotificationCategory category)
+                                                             NotificationCategory category,
+                                                             const QString& senderUsername)
 {
     bool allSucceeded = true;
     for (const QString& username : vendorUsernames) {
-        Notification n(username, message, category);
+        Notification n(username, message, category, senderUsername);
         if (!addNotification(n)) {
             allSucceeded = false;
         }
@@ -607,9 +737,9 @@ User* SqliteRepositoryImplementor::createUserFromQuery(const QSqlQuery& query) c
     if (userType == "Vendor") {
         return createVendorFromQuery(query);
     } else if (userType == "MarketOperator") {
-        return new MarketOperator(name, username, email, phone);
+        return new MarketOperator(name, username, phone, email);
     } else if (userType == "SystemAdministrator") {
-        return new SystemAdministrator(name, username, email, phone);
+        return new SystemAdministrator(name, username, phone, email);
     }
 
     return nullptr;
@@ -629,13 +759,19 @@ WaitlistEntry SqliteRepositoryImplementor::createWaitlistEntryFromQuery(const QS
 Notification SqliteRepositoryImplementor::createNotificationFromQuery(const QSqlQuery& query) const
 {
     QString vendorUsername = query.value("vendor_username").toString();
+    QString senderUsername = query.value("sender_username").toString();
     QString message = query.value("message").toString();
     QString catStr = query.value("category").toString();
     QDateTime sentAt = query.value("sent_at").toDateTime();
 
-    NotificationCategory category = (catStr == "Global") ? NotificationCategory::Global : NotificationCategory::System;
+    NotificationCategory category = NotificationCategory::System;
+    if (catStr == "Global") {
+        category = NotificationCategory::Global;
+    } else if (catStr == "Personal") {
+        category = NotificationCategory::Personal;
+    }
 
-    return Notification(vendorUsername, message, category, sentAt);
+    return Notification(vendorUsername, message, category, senderUsername, sentAt);
 }
 
 // void SqliteRepositoryImplementor::loadDefaultUsers() {
@@ -702,7 +838,6 @@ void SqliteRepositoryImplementor::createTables()
         );
     )");
 
-    
     // Vendors table
     query.exec(R"(
         CREATE TABLE IF NOT EXISTS vendors (
@@ -713,7 +848,6 @@ void SqliteRepositoryImplementor::createTables()
             FOREIGN KEY(username) REFERENCES users(username) ON DELETE CASCADE
         );
     )");
-
 
     // Compliance table
     query.exec(R"(
@@ -728,7 +862,6 @@ void SqliteRepositoryImplementor::createTables()
         );
     )");
 
-
     // Market dates table
     query.exec(R"(
         CREATE TABLE IF NOT EXISTS market_dates (
@@ -737,7 +870,6 @@ void SqliteRepositoryImplementor::createTables()
             artisan_capacity INTEGER NOT NULL
         );
     )");
-
 
     // Waitlist table
     query.exec(R"(
@@ -752,19 +884,19 @@ void SqliteRepositoryImplementor::createTables()
         );
     )");
 
-
     // Notifications table
     query.exec(R"(
         CREATE TABLE IF NOT EXISTS notifications (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             vendor_username TEXT,
+            sender_username TEXT,
             message TEXT NOT NULL,
             category TEXT NOT NULL,
             sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(vendor_username) REFERENCES vendors(username) ON DELETE CASCADE
+            FOREIGN KEY(vendor_username) REFERENCES vendors(username) ON DELETE CASCADE,
+            FOREIGN KEY(sender_username) REFERENCES users(username) ON DELETE CASCADE
         );
     )");
-
 
     // Stalls table
     query.exec(R"(

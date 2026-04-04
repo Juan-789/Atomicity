@@ -1,4 +1,3 @@
-
 #include "../../headers/model/MarketSchedule.h"
 #include "../../headers/model/MarketDate.h"
 
@@ -6,9 +5,8 @@ MarketSchedule::MarketSchedule() {
 }
 
 MarketSchedule::~MarketSchedule() {
-    for (MarketDate* marketDate : marketDates) {
-        delete marketDate;
-    }
+    // Non-owning wrapper:
+    // RepositoryImplementor owns the MarketDate objects.
 }
 
 void MarketSchedule::addMarketDate(MarketDate* marketDate) {
