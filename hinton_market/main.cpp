@@ -3,6 +3,8 @@
 #include <QApplication>
 #include <QLocale>
 #include <QTranslator>
+#include <QSqlDatabase>
+#include <QDebug>
 
 #include "headers/repository/InMemoryRepositoryImplementor.h"
 #include "headers/repository/SqliteRepositoryImplementor.h"
@@ -14,6 +16,7 @@
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
+    qDebug() << "Available SQL drivers:" << QSqlDatabase::drivers();
 
     QTranslator translator;
     const QStringList uiLanguages = QLocale::system().uiLanguages();
@@ -25,8 +28,8 @@ int main(int argc, char *argv[])
         }
     }
 
-    RepositoryImplementor* implementor = new InMemoryRepositoryImplementor();
-    SqliteRepositoryImplementor* sqlImplementor = new SqliteRepositoryImplementor("market.db");
+    RepositoryImplementor* implementor = new SqliteRepositoryImplementor("market.db");
+    //RepositoryImplementor* implementor = new InMemoryRepositoryImplementor();
     DataRepository* dataRepository = new DataRepository(implementor);
     SessionControl* sessionControl = new SessionControl(dataRepository);
     BookingControl* bookingControl = new BookingControl(dataRepository);
@@ -41,7 +44,7 @@ int main(int argc, char *argv[])
     delete bookingControl;
     delete sessionControl;
     delete dataRepository;
-    delete sqlImplementor;
+    delete implementor;
 
     return result;
 }

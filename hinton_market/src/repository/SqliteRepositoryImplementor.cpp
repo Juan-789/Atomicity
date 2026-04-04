@@ -4,6 +4,7 @@
 #include <QSqlError>
 #include <QDebug>
 #include <algorithm>
+#include <QFileInfo>
 
 SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath)
 {
@@ -24,8 +25,17 @@ bool SqliteRepositoryImplementor::openDatabase(const QString& dbPath)
     db = QSqlDatabase::addDatabase("QSQLITE");
     db.setDatabaseName(dbPath);
 
+    qDebug() << "Requested DB path:" << dbPath;
+    qDebug() << "Absolute DB path:" << QFileInfo(dbPath).absoluteFilePath();
+
     if (!db.open()) {
         qWarning() << "Failed to open database:" << db.lastError().text();
+        return false;
+    }
+
+    QSqlQuery pragma(db);
+    if (!pragma.exec("PRAGMA foreign_keys = ON;")) {
+        qWarning() << "Failed to enable foreign keys:" << pragma.lastError().text();
         return false;
     }
 
@@ -50,7 +60,26 @@ VendorCategory SqliteRepositoryImplementor::stringToCategory(const QString& str)
 User* SqliteRepositoryImplementor::findUserByNameOrUsername(const QString& text) const
 {
     QSqlQuery query(db);
-    Q_UNUSED(text);
+    query.prepare(R"(
+        SELECT u.*, v.business_name, v.mailing_address, v.category
+        FROM users u
+        LEFT JOIN vendors v ON u.username = v.username
+        WHERE LOWER(u.name) = LOWER(?) OR LOWER(u.username) = LOWER(?)
+        LIMIT 1;
+    )");
+
+    query.addBindValue(text.trimmed());
+    query.addBindValue(text.trimmed());
+
+    if (!query.exec()) {
+        qWarning() << "findUserByNameOrUsername query failed:" << query.lastError().text();
+        return nullptr;
+    }
+
+    if (query.next()) {
+        return createUserFromQuery(query);
+    }
+
     return nullptr;
 }
 
@@ -83,19 +112,54 @@ QList<User*> SqliteRepositoryImplementor::getUsers() const
 
 // === Market Schedule ===
 
-QList<MarketDate*> SqliteRepositoryImplementor::getMarketDates() const {
+QList<MarketDate*> SqliteRepositoryImplementor::getMarketDates() const
+{
+    QList<MarketDate*> result;
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    static QList<MarketDate*> empty;
-    return empty;
+
+    query.prepare(R"(
+        SELECT date
+        FROM market_dates
+        ORDER BY date ASC;
+    )");
+
+    if (!query.exec()) {
+        qWarning() << "getMarketDates query failed:" << query.lastError().text();
+        return result;
+    }
+
+    while (query.next()) {
+        QString date = query.value("date").toString();
+        result.append(new MarketDate(date));
+    }
+
+    return result;
 }
 
 
-MarketDate* SqliteRepositoryImplementor::findMarketDate(const QString& date) const {
+MarketDate* SqliteRepositoryImplementor::findMarketDate(const QString& date) const
+{
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    MarketDate* empty;
-    return empty;
+
+    query.prepare(R"(
+        SELECT date
+        FROM market_dates
+        WHERE date = ?
+        LIMIT 1;
+    )");
+
+    query.addBindValue(date);
+
+    if (!query.exec()) {
+        qWarning() << "findMarketDate query failed:" << query.lastError().text();
+        return nullptr;
+    }
+
+    if (query.next()) {
+        return new MarketDate(query.value("date").toString());
+    }
+
+    return nullptr;
 }
 
 
@@ -499,9 +563,9 @@ User* SqliteRepositoryImplementor::createUserFromQuery(const QSqlQuery& query) c
     if (userType == "Vendor") {
         return createVendorFromQuery(query);
     } else if (userType == "MarketOperator") {
-        return new MarketOperator(name, username, email, phone);
+        return new MarketOperator(name, username, phone, email);
     } else if (userType == "SystemAdministrator") {
-        return new SystemAdministrator(name, username, email, phone);
+        return new SystemAdministrator(name, username, phone, email);
     }
 
     return nullptr;
