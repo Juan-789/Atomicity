@@ -156,8 +156,9 @@ void OrganizerDashboardView::buildUI()
     leftLayout->addSpacing(10);
     leftLayout->addWidget(sideTitleLabel);
     leftLayout->addWidget(subtitleLabel);
-    leftLayout->addStretch();
+    leftLayout->addSpacing(25);
     leftLayout->addWidget(logoutButton);
+    leftLayout->addStretch();
 
     QWidget* rightPanel = new QWidget(this);
     rightPanel->setStyleSheet("background-color: #F5F3FF;");
