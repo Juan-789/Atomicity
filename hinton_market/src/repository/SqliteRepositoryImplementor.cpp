@@ -611,7 +611,8 @@ void SqliteRepositoryImplementor::createTables()
             message TEXT NOT NULL,
             category TEXT NOT NULL,
             sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(vendor_username) REFERENCES vendors(username) ON DELETE CASCADE
+            FOREIGN KEY(vendor_username) REFERENCES vendors(username) ON DELETE CASCADE,
+            FOREIGN KEY(sender_username) REFERENCES users(username) ON DELETE CASCADE
         );
     )");
 
