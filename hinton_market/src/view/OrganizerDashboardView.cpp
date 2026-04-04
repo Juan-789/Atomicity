@@ -897,15 +897,21 @@ void OrganizerDashboardView::loadWaitlistPositions()
 
 void OrganizerDashboardView::loadVendorNotifications()
 {
-    if (!selectedVendor || !dataRepository) return;
+    if (!selectedVendor || !dataRepository || !sessionControl) return;
+
+    User* currentActor = sessionControl->getCurrentUser();
+    if (!currentActor) return;
 
     notificationsList->clear();
 
-    QList<Notification> vendorNotes = dataRepository->getNotifications(selectedVendor->getUsername());
+    QString actorUsername = currentActor->getUsername();
+    QList<Notification> personalNotes =
+        dataRepository->getNotificationsForVendorFromSender(selectedVendor->getUsername(), actorUsername);
+
     QList<Notification> globalNotes = dataRepository->getGlobalNotifications();
 
-    QList<Notification> all = vendorNotes;
-    all.append(globalNotes);
+    QList<Notification> all = globalNotes;
+    all.append(personalNotes);
 
     std::sort(all.begin(), all.end(),
               [](const Notification& a, const Notification& b) {
@@ -917,9 +923,25 @@ void OrganizerDashboardView::loadVendorNotifications()
     for (const Notification& n : all) {
         QString prefix = "[" + n.categoryToString() + "] ";
         QString time = n.getSentAt().toString("yyyy-MM-dd hh:mm");
-        QString message = n.getMessage();
 
-        notificationsList->addItem(time + " — " + prefix + vendorLabel + ": " + message);
+        QString senderLabel = "System";
+        if (!n.getSenderUsername().isEmpty()) {
+            if (n.getSenderUsername() == actorUsername) {
+                senderLabel = "You";
+            } else {
+                User* senderUser = dataRepository->findUserByNameOrUsername(n.getSenderUsername());
+                senderLabel = senderUser ? senderUser->getName() : n.getSenderUsername();
+            }
+        }
+
+        QString context;
+        if (n.getCategory() == NotificationCategory::Global) {
+            context = "Sent by " + senderLabel + " to all users";
+        } else {
+            context = "Sent by " + senderLabel + " to " + vendorLabel;
+        }
+
+        notificationsList->addItem(time + " — " + prefix + context + ": " + n.getMessage());
     }
 }
 
@@ -1118,7 +1140,8 @@ void OrganizerDashboardView::onBookForVendorClicked()
         dataRepository->addNotification(Notification(
             selectedVendor->getUsername(),
             actionActorName + " booked a stall for you on " + marketDate->getDate(),
-            NotificationCategory::System
+            NotificationCategory::Personal,
+            sessionControl->getCurrentUser()->getUsername()
         ));
 
         refreshPage();
@@ -1154,7 +1177,8 @@ void OrganizerDashboardView::onCancelForVendorClicked()
         dataRepository->addNotification(Notification(
             selectedVendor->getUsername(),
             actionActorName + " cancelled your stall booking for " + marketDate->getDate(),
-            NotificationCategory::System
+            NotificationCategory::Personal,
+            sessionControl->getCurrentUser()->getUsername()
         ));
 
         if (waitlistControl) {
@@ -1214,7 +1238,8 @@ void OrganizerDashboardView::onRemoveWaitlistClicked()
     dataRepository->addNotification(Notification(
         selectedVendor->getUsername(),
         actionActorName + " removed you from the waitlist for " + marketDate->getDate(),
-        NotificationCategory::System
+        NotificationCategory::Personal,
+        sessionControl->getCurrentUser()->getUsername()
     ));
 
     refreshPage();

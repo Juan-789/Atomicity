@@ -47,10 +47,13 @@ public:
     // --- Notifications ---
     bool addNotification(const Notification& notification) override;
     QList<Notification> getNotifications(const QString& vendorUsername) const override;
+    QList<Notification> getNotificationsForVendorFromSender(const QString& vendorUsername,
+                                                            const QString& senderUsername) const override;
     QList<Notification> getGlobalNotifications() const override;
     bool sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
                                      const QString& message,
-                                     NotificationCategory category) override;
+                                     NotificationCategory category,
+                                     const QString& senderUsername) override;
 
     // --- Booking ---
     int getFoodSpotsAvailable(MarketDate& marketDate) const override;

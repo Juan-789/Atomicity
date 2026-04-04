@@ -100,6 +100,12 @@ QList<Notification> DataRepository::getNotifications(const QString& vendorUserna
     return implementor->getNotifications(vendorUsername);
 }
 
+QList<Notification> DataRepository::getNotificationsForVendorFromSender(const QString& vendorUsername,
+                                                                        const QString& senderUsername) const {
+    if (!implementor) return {};
+    return implementor->getNotificationsForVendorFromSender(vendorUsername, senderUsername);
+}
+
 QList<Notification> DataRepository::getGlobalNotifications() const {
     if (!implementor) return {};
     return implementor->getGlobalNotifications();
@@ -107,8 +113,9 @@ QList<Notification> DataRepository::getGlobalNotifications() const {
 
 bool DataRepository::sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
                                                  const QString& message,
-                                                 NotificationCategory category) {
-    return implementor && implementor->sendNotificationsToMultiple(vendorUsernames, message, category);
+                                                 NotificationCategory category,
+                                                 const QString& senderUsername) {
+    return implementor && implementor->sendNotificationsToMultiple(vendorUsernames, message, category, senderUsername);
 }
 
 int DataRepository::getFoodSpotsAvailable(MarketDate& marketDate) const {

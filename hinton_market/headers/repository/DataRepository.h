@@ -45,10 +45,13 @@ public:
     // --- Notification ---
     bool addNotification(const Notification& notification);
     QList<Notification> getNotifications(const QString& vendorUsername) const;
+    QList<Notification> getNotificationsForVendorFromSender(const QString& vendorUsername,
+                                                            const QString& senderUsername) const;
     QList<Notification> getGlobalNotifications() const;
     bool sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
                                      const QString& message,
-                                     NotificationCategory category);
+                                     NotificationCategory category,
+                                     const QString& senderUsername = "");
 
     // --- Booking ---
     BookingControl* getBookingControl() const;

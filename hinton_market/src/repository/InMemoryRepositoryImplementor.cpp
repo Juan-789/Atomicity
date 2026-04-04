@@ -150,6 +150,20 @@ QList<Notification> InMemoryRepositoryImplementor::getNotifications(const QStrin
     return out;
 }
 
+QList<Notification> InMemoryRepositoryImplementor::getNotificationsForVendorFromSender(const QString& vendorUsername,
+                                                                                       const QString& senderUsername) const
+{
+    QList<Notification> out;
+    for (const Notification& n : notifications) {
+        if (n.getCategory() == NotificationCategory::Personal &&
+            n.getVendorUsername() == vendorUsername &&
+            n.getSenderUsername() == senderUsername) {
+            out.append(n);
+        }
+    }
+    return out;
+}
+
 QList<Notification> InMemoryRepositoryImplementor::getGlobalNotifications() const
 {
     QList<Notification> out;
@@ -163,11 +177,12 @@ QList<Notification> InMemoryRepositoryImplementor::getGlobalNotifications() cons
 
 bool InMemoryRepositoryImplementor::sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
                                                                 const QString& message,
-                                                                NotificationCategory category)
+                                                                NotificationCategory category,
+                                                                const QString& senderUsername)
 {
     bool allSucceeded = true;
     for (const QString& username : vendorUsernames) {
-        Notification n(username, message, category);
+        Notification n(username, message, category, senderUsername);
         if (!addNotification(n)) {
             allSucceeded = false;
         }
