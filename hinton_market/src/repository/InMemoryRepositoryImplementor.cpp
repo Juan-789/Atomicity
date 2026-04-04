@@ -349,6 +349,7 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
     users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
 }
 
+
 void InMemoryRepositoryImplementor::loadDefaultMarketDates() {
     if (!marketDates.isEmpty()) {
         return;
