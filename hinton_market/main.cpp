@@ -41,6 +41,7 @@ int main(int argc, char *argv[])
     delete bookingControl;
     delete sessionControl;
     delete dataRepository;
+    delete sqlImplementor;
 
     return result;
 }
