@@ -75,9 +75,6 @@ private:
 
     QString categoryToString(Vendor* vendor) const;
     QString categoryToString(VendorCategory category) const;
-    MarketDate* findMarketDateByString(const QString& dateString) const;
-    Vendor* findVendorByBusinessName(const QString& businessName) const;
-    Vendor* findVendorByUsername(const QString& username) const;
     void removeBookingRow(const QString& marketDate);
     void removeWaitlistRow(const QString& marketDate);
 

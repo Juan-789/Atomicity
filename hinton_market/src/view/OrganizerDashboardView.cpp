@@ -706,7 +706,7 @@ void OrganizerDashboardView::onVendorSelectionChanged(int)
         return;
     }
 
-    MarketDate* marketDate = findMarketDateByString(marketDateSelector->currentText());
+    MarketDate* marketDate = dataRepository->getMarketDate(marketDateSelector->currentText());
 
     if (!marketDate) {
         cancelForVendorButton->setEnabled(false);
@@ -804,7 +804,7 @@ void OrganizerDashboardView::refreshMarketDateOverview()
     }
 
     QString selectedDate = overviewDateSelector->currentText();
-    MarketDate* marketDate = findMarketDateByString(selectedDate);
+    MarketDate* marketDate = dataRepository->getMarketDate(selectedDate);
 
     if (!marketDate || !dataRepository) {
         return;
@@ -959,12 +959,13 @@ void OrganizerDashboardView::loadBookedVendorsForDate(MarketDate* marketDate)
     auto addStallRow = [this](Stall* stall, const QString& categoryText) {
         if (!stall || !bookedVendorsByDateTable) return;
 
-        Vendor* vendor = findVendorByBusinessName(stall->getVendor());
+        Vendor* vendor = dynamic_cast<Vendor*>(dataRepository->findUserByNameOrUsername(stall->getVendor()));
+        QString businessName = vendor ? vendor->getBusinessName() : "-";
         QString ownerName = vendor ? vendor->getName() : "-";
 
         int row = bookedVendorsByDateTable->rowCount();
         bookedVendorsByDateTable->insertRow(row);
-        bookedVendorsByDateTable->setItem(row, 0, new QTableWidgetItem(stall->getVendor()));
+        bookedVendorsByDateTable->setItem(row, 0, new QTableWidgetItem(businessName));
         bookedVendorsByDateTable->setItem(row, 1, new QTableWidgetItem(ownerName));
         bookedVendorsByDateTable->setItem(row, 2, new QTableWidgetItem(categoryText));
         bookedVendorsByDateTable->setItem(row, 3, new QTableWidgetItem(stall->getBookingTime()));
@@ -989,7 +990,7 @@ void OrganizerDashboardView::loadWaitlistForDate(const QString& marketDateString
 
     for (int i = 0; i < entries.size(); ++i) {
         const WaitlistEntry& entry = entries[i];
-        Vendor* vendor = findVendorByUsername(entry.getVendorUsername());
+        Vendor* vendor = dynamic_cast<Vendor*>(dataRepository->findUserByNameOrUsername(entry.getVendorUsername()));
 
         QString businessName = vendor ? vendor->getBusinessName() : "-";
         QString ownerName = vendor ? vendor->getName() : "-";
@@ -1005,33 +1006,6 @@ void OrganizerDashboardView::loadWaitlistForDate(const QString& marketDateString
     }
 }
 
-Vendor* OrganizerDashboardView::findVendorByBusinessName(const QString& businessName) const
-{
-    if (!dataRepository) return nullptr;
-
-    QList<Vendor*> vendors = dataRepository->getVendors();
-    for (Vendor* vendor : vendors) {
-        if (vendor && vendor->getBusinessName() == businessName) {
-            return vendor;
-        }
-    }
-
-    return nullptr;
-}
-
-Vendor* OrganizerDashboardView::findVendorByUsername(const QString& username) const
-{
-    if (!dataRepository) return nullptr;
-
-    QList<Vendor*> vendors = dataRepository->getVendors();
-    for (Vendor* vendor : vendors) {
-        if (vendor && vendor->getUsername() == username) {
-            return vendor;
-        }
-    }
-
-    return nullptr;
-}
 
 void OrganizerDashboardView::refreshPage()
 {
@@ -1047,7 +1021,7 @@ void OrganizerDashboardView::refreshPage()
     loadWaitlistPositions();
     loadVendorNotifications();
 
-    MarketDate* marketDate = findMarketDateByString(marketDateSelector->currentText());
+    MarketDate* marketDate = dataRepository->getMarketDate(marketDateSelector->currentText());
 
     if (!marketDate || !dataRepository) {
         cancelForVendorButton->setEnabled(false);
@@ -1065,19 +1039,6 @@ void OrganizerDashboardView::refreshPage()
     refreshMarketDateOverview();
 }
 
-MarketDate* OrganizerDashboardView::findMarketDateByString(const QString& dateString) const
-{
-    if (!dataRepository || !dataRepository->getSchedule()) return nullptr;
-
-    QList<MarketDate*> dates = dataRepository->getSchedule()->getMarketDates();
-    for (MarketDate* date : dates) {
-        if (date && date->getDate() == dateString) {
-            return date;
-        }
-    }
-
-    return nullptr;
-}
 
 void OrganizerDashboardView::removeBookingRow(const QString& marketDate)
 {
@@ -1108,7 +1069,7 @@ void OrganizerDashboardView::onBookForVendorClicked()
         return;
     }
 
-    MarketDate* marketDate = findMarketDateByString(marketDateSelector->currentText());
+    MarketDate* marketDate = dataRepository->getMarketDate(marketDateSelector->currentText());
     if (!marketDate) {
         QMessageBox::warning(this, "No Market Date", "Please select a market date.");
         return;
@@ -1167,7 +1128,7 @@ void OrganizerDashboardView::onCancelForVendorClicked()
         return;
     }
 
-    MarketDate* marketDate = findMarketDateByString(marketDateSelector->currentText());
+    MarketDate* marketDate = dataRepository->getMarketDate(marketDateSelector->currentText());
     if (!marketDate) {
         QMessageBox::warning(this, "No Market Date", "Please select a market date.");
         return;
@@ -1219,7 +1180,7 @@ void OrganizerDashboardView::onRemoveWaitlistClicked()
         return;
     }
 
-    MarketDate* marketDate = findMarketDateByString(marketDateSelector->currentText());
+    MarketDate* marketDate = dataRepository->getMarketDate(marketDateSelector->currentText());
     if (!marketDate) {
         QMessageBox::warning(this, "No Market Date", "Please select a market date.");
         return;

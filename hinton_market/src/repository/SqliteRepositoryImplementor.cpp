@@ -9,8 +9,8 @@
 SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) {
     if (openDatabase(dbPath)) {
         createTables();
+        initializeTables();
     }
-    initializeTables();
 }
 
 SqliteRepositoryImplementor::~SqliteRepositoryImplementor() {
@@ -500,10 +500,12 @@ bool SqliteRepositoryImplementor::isVendorBooked(VendorCategory category, const 
         FROM stalls 
         WHERE vendor_username = :username 
           AND market_date = :date
+          AND category = :category
     )");
 
     query.bindValue(":username", vendorName);
     query.bindValue(":date", date.getDate());
+    query.bindValue(":category", categoryToString(category));
 
     if (query.exec() && query.next()) {
         int count = query.value(0).toInt();
@@ -512,6 +514,8 @@ bool SqliteRepositoryImplementor::isVendorBooked(VendorCategory category, const 
 
     return false;
 }
+
+
 bool SqliteRepositoryImplementor::addFoodStall(Stall* stall, MarketDate& marketDate)
 {
     QSqlQuery query(db);
