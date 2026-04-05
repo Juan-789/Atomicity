@@ -6,8 +6,7 @@
 #include <algorithm>
 #include <QFileInfo>
 
-SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath)
-{
+SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) {
     if (openDatabase(dbPath)) {
         createTables();
     }
@@ -438,80 +437,255 @@ bool SqliteRepositoryImplementor::sendNotificationsToMultiple(const QList<QStrin
 int SqliteRepositoryImplementor::getFoodSpotsAvailable(MarketDate& marketDate) const
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    return 0;
+    int capacity = 0;
+    int booked = 0;
+    query.prepare("SELECT food_capacity FROM market_dates WHERE date = :date");
+    qDebug()<<"DAte"<<marketDate.getDate();
+    query.bindValue(":date", marketDate.getDate());
+    
+    if (query.exec() && query.next()) {
+        capacity = query.value(0).toInt();
+    }
+
+    query.prepare("SELECT COUNT(*) FROM stalls WHERE market_date = :date AND category = 'Food'");
+    query.bindValue(":date", marketDate.getDate());
+    
+    if (query.exec() && query.next()) {
+        booked = query.value(0).toInt();
+    }
+
+    return capacity - booked;
 }
 
 int SqliteRepositoryImplementor::getArtisanSpotsAvailable(MarketDate& marketDate) const
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    return 0;
+    int capacity = 0;
+    int booked = 0;
+    query.prepare("SELECT artisan_capacity FROM market_dates WHERE date = :date");
+    query.bindValue(":date", marketDate.getDate());
+    
+    if (query.exec() && query.next()) {
+        capacity = query.value(0).toInt();
+    }
+
+    query.prepare("SELECT COUNT(*) FROM stalls WHERE market_date = :date AND category = 'Artisan'");
+    query.bindValue(":date", marketDate.getDate());
+    
+    if (query.exec() && query.next()) {
+        booked = query.value(0).toInt();
+    }
+
+    return capacity - booked;
+
 }
 
 bool SqliteRepositoryImplementor::isStallSpotsAvailable(VendorCategory category, MarketDate& marketDate)
 {
-    QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
+    if (category == VendorCategory::Artisan) {
+        return getArtisanSpotsAvailable(marketDate) > 0;
+    } else if (category == VendorCategory::Food) {
+        return getFoodSpotsAvailable(marketDate) > 0;
+    }
     return false;
 }
 
 bool SqliteRepositoryImplementor::isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date)
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
+    
+    query.prepare(R"(
+        SELECT COUNT(*) 
+        FROM stalls 
+        WHERE vendor_username = :username 
+          AND market_date = :date
+    )");
+
+    query.bindValue(":username", vendorName);
+    query.bindValue(":date", date.getDate());
+
+    if (query.exec() && query.next()) {
+        int count = query.value(0).toInt();
+        return count > 0;
+    }
+
     return false;
 }
-
-Stall* SqliteRepositoryImplementor::getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date)
-{
-    QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    return nullptr;
-}
-
-const QList<Stall*>& SqliteRepositoryImplementor::getFoodStalls(MarketDate& marketDate) const
-{
-    QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    static QList<Stall*> empty;
-    return empty;
-}
-
-const QList<Stall*>& SqliteRepositoryImplementor::getArtisanStalls(MarketDate& marketDate) const
-{
-    QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    static QList<Stall*> empty;
-    return empty;
-}
-
 bool SqliteRepositoryImplementor::addFoodStall(Stall* stall, MarketDate& marketDate)
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    return false;
+    
+    query.prepare(R"(
+        INSERT INTO stalls (vendor_username, market_date, category, booking_time)
+        VALUES (:username, :date, 'Food', :time)
+    )");
+
+    query.bindValue(":username", stall->getVendor());
+    query.bindValue(":date", marketDate.getDate());
+    query.bindValue(":time", stall->getBookingTime());
+
+    if (!query.exec()) {
+        if (query.lastError().nativeErrorCode() == "19") {
+            qDebug() << "This vendor is already booked for this date!";
+        } else {
+            qDebug() << "Booking failed:" << query.lastError().text();
+        }
+        return false;
+    }
+
+    qDebug() << "Food Stall successfully booked for" << stall->getVendor() << "on" << marketDate.getDate();
+    return true;
 }
+
 
 bool SqliteRepositoryImplementor::addArtisanStall(Stall* stall, MarketDate& marketDate)
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    return false;
+    
+    query.prepare(R"(
+        INSERT INTO stalls (vendor_username, market_date, category, booking_time)
+        VALUES (:username, :date, 'Artisan', :time)
+    )");
+
+    query.bindValue(":username", stall->getVendor());
+    query.bindValue(":date", marketDate.getDate());
+    query.bindValue(":time", stall->getBookingTime());
+
+    if (!query.exec()) {
+        qDebug() << "Artisan Stall booking error " << stall->getVendor() << "on" << marketDate.getDate();
+        
+        return false;
+    }
+
+    qDebug() << "Artisan Stall successfully booked for" << stall->getVendor() << "on" << marketDate.getDate();
+    return true;
 }
+
+Stall* SqliteRepositoryImplementor::getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& marketDate)
+{
+    QSqlQuery query(db);
+    if (category == VendorCategory::Artisan) {
+        for (Stall* stall : getArtisanStalls(marketDate)) {
+            if (stall && stall->getVendor() == vendorName) {
+                return stall;
+            }
+        }
+    } else if (category == VendorCategory::Food) {
+        for (Stall* stall : getFoodStalls(marketDate)) {
+            if (stall && stall->getVendor() == vendorName) {
+                return stall;
+            }
+        }
+    }
+    return nullptr;
+}
+
+QList<Stall*> SqliteRepositoryImplementor::getFoodStalls(MarketDate& marketDate) 
+{
+    QList<Stall*> foodStalls;
+    QSqlQuery query(db);
+    query.prepare(R"(
+        select * from stalls where category='Food' and market_date=:date;    
+    )");
+    query.bindValue(":date", marketDate.getDate());
+     if (!query.exec()) {
+        qDebug() << "getFoodStallsFailed:" << query.lastError().text();
+        return foodStalls;
+    }
+    while (query.next()) {
+        QString username = query.value("vendor_username").toString();
+        QString bookingTime = query.value("booking_time").toString();
+        VendorCategory type = VendorCategory::Artisan;
+
+        Stall* newStall = new Stall(username, type, bookingTime, &marketDate);
+        foodStalls.append(newStall);
+    
+    }
+    
+    return foodStalls;
+}
+
+QList<Stall*> SqliteRepositoryImplementor::getArtisanStalls(MarketDate& marketDate)
+{
+    QList<Stall*> artisanStalls;
+    QSqlQuery query(db);
+    
+    query.prepare(R"(
+        select * from stalls where category='Artisan' and market_date=:date;    
+    )");
+    query.bindValue(":date", marketDate.getDate());
+     if (!query.exec()) {
+        qDebug() << "getArtisansStallsFailed:" << query.lastError().text();   
+        return artisanStalls;
+    }
+    //make from the rows returned all the artisan stalls
+
+    while (query.next()) {
+        QString username = query.value("vendor_username").toString();
+        QString bookingTime = query.value("booking_time").toString();
+        VendorCategory type = VendorCategory::Artisan;
+
+        Stall* newStall = new Stall(username, type, bookingTime, &marketDate);
+        artisanStalls.append(newStall);
+    
+    }
+
+    return artisanStalls;
+}
+
 
 bool SqliteRepositoryImplementor::removeFoodStall(Stall* stall, MarketDate& marketDate)
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    return false;
+    query.prepare(R"(
+        DELETE FROM stalls 
+        WHERE vendor_username = :username 
+          AND market_date = :date 
+          AND category = 'Food'
+    )");
+
+    query.bindValue(":username", stall->getVendor());
+    query.bindValue(":date", marketDate.getDate());
+
+    if (!query.exec()) {
+        qDebug() << "Failed to remove food stall:" << query.lastError().text();
+        return false;
+    }
+
+    if (query.numRowsAffected() == 0) {
+        qDebug() << "Warning: No matching food stall found to delete for" << stall->getVendor();
+        return false;
+    }
+
+    qDebug() << "Successfully removed Food stall for" << stall->getVendor() << "on" << marketDate.getDate();
+    return true;
 }
 
 bool SqliteRepositoryImplementor::removeArtisanStall(Stall* stall, MarketDate& marketDate)
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    return false;
+    query.prepare(R"(
+        DELETE FROM stalls 
+        WHERE vendor_username = :username 
+          AND market_date = :date 
+          AND category = 'Artisan'
+    )");
+
+    query.bindValue(":username", stall->getVendor());
+    query.bindValue(":date", marketDate.getDate());
+
+    if (!query.exec()) {
+        qDebug() << "Failed to remove artisan stall:" << query.lastError().text();
+        return false;
+    }
+
+    if (query.numRowsAffected() == 0) {
+        qDebug() << "Warning: No matching artisan stall found to delete for" << stall->getVendor();
+        return false;
+    }
+
+    qDebug() << "Successfully removed artisan stall for" << stall->getVendor() << "on" << marketDate.getDate();
+    return true;
 }
 
 
@@ -603,6 +777,7 @@ Notification SqliteRepositoryImplementor::createNotificationFromQuery(const QSql
 
 
 
+
 // ===== CREATE DB TABLES ======
 
 void SqliteRepositoryImplementor::createTables()
@@ -689,9 +864,13 @@ void SqliteRepositoryImplementor::createTables()
             category TEXT NOT NULL,
             booking_time TEXT NOT NULL,
             UNIQUE(vendor_username, market_date),
-            FOREIGN KEY(vendor_username) REFERENCES vendors(username) ON DELETE CASCADE
+            FOREIGN KEY(vendor_username) REFERENCES vendors(username) ON DELETE CASCADE,
+            FOREIGN KEY(market_date) REFERENCES market_dates(date) ON DELETE CASCADE
         );
     )");
 
     qDebug() << "Tables created/verified";
 }
+
+
+

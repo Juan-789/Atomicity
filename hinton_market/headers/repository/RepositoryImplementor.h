@@ -8,6 +8,8 @@
 #include "../model/MarketDate.h"
 #include "../model/WaitlistEntry.h"
 #include "../model/Notification.h"
+#include "../model/Stall.h"
+
 
 class RepositoryImplementor {
 public:
@@ -53,9 +55,9 @@ public:
     // --- BookStall Control ---
     virtual int getFoodSpotsAvailable(MarketDate&) const = 0;
     virtual int getArtisanSpotsAvailable(MarketDate&) const = 0;
-    virtual const QList<Stall*>& getFoodStalls(MarketDate&) const = 0;
-    virtual const QList<Stall*>& getArtisanStalls(MarketDate&) const = 0;
-
+    virtual QList<Stall*> getFoodStalls(MarketDate&) = 0;
+    virtual QList<Stall*> getArtisanStalls(MarketDate&) = 0;
+    
     virtual bool isStallSpotsAvailable(VendorCategory category, MarketDate&) = 0;
     virtual bool isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date) = 0;
     virtual Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date) = 0;

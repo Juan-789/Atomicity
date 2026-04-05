@@ -191,7 +191,7 @@ bool InMemoryRepositoryImplementor::sendNotificationsToMultiple(const QList<QStr
 }
 
 // ---------- Booking ---------
-const QList<Stall*>& InMemoryRepositoryImplementor::getFoodStalls(MarketDate& marketDate) const {
+QList<Stall*> InMemoryRepositoryImplementor::getFoodStalls(MarketDate& marketDate) {
     auto iterator = bookingPerDateFood.constFind(marketDate.getDate());
 
     if (iterator != bookingPerDateFood.constEnd()) {
@@ -202,7 +202,7 @@ const QList<Stall*>& InMemoryRepositoryImplementor::getFoodStalls(MarketDate& ma
     return emptyList;
 }
 
-const QList<Stall*>& InMemoryRepositoryImplementor::getArtisanStalls(MarketDate& marketDate) const {
+QList<Stall*> InMemoryRepositoryImplementor::getArtisanStalls(MarketDate& marketDate) {
     auto iterator = bookingPerDateArtisan.constFind(marketDate.getDate());
 
     if (iterator != bookingPerDateArtisan.constEnd()) {

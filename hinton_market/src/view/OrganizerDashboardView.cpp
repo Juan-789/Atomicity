@@ -715,7 +715,7 @@ void OrganizerDashboardView::onVendorSelectionChanged(int)
 
     Stall* existingStall = dataRepository->getVendorStall(
         selectedVendor->getCategory(),
-        selectedVendor->getBusinessName(),
+        selectedVendor->getUsername(),
         *marketDate
     );
 
@@ -866,7 +866,7 @@ void OrganizerDashboardView::loadVendorBookings()
 
         Stall* vendorStall = dataRepository->getVendorStall(
             selectedVendor->getCategory(),
-            selectedVendor->getBusinessName(),
+            selectedVendor->getUsername(),
             *date
         );
 
@@ -1057,7 +1057,7 @@ void OrganizerDashboardView::refreshPage()
 
     Stall* existingStall = dataRepository->getVendorStall(
         selectedVendor->getCategory(),
-        selectedVendor->getBusinessName(),
+        selectedVendor->getUsername(),
         *marketDate
     );
 
@@ -1121,7 +1121,7 @@ void OrganizerDashboardView::onBookForVendorClicked()
 
     Stall* existingStall = dataRepository->getVendorStall(
         selectedVendor->getCategory(),
-        selectedVendor->getBusinessName(),
+        selectedVendor->getUsername(),
         *marketDate
     );
 

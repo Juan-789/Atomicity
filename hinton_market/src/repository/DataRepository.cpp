@@ -20,6 +20,7 @@ User* DataRepository::findUserByNameOrUsername(const QString& text) const {
     return implementor->findUserByNameOrUsername(text);
 }
 
+
 QList<Vendor*> DataRepository::getVendors() const {
     QList<Vendor*> vendors;
 
@@ -149,13 +150,13 @@ Stall* DataRepository::getVendorStall(VendorCategory category, const QString& ve
     return implementor->getVendorStall(category, vendorName, marketDate);
 }
 
-const QList<Stall*>& DataRepository::getFoodStalls(MarketDate& marketDate) const {
+QList<Stall*> DataRepository::getFoodStalls(MarketDate& marketDate) {
     static const QList<Stall*> emptyVector;
     if (!implementor) return emptyVector;
     return implementor->getFoodStalls(marketDate);
 }
 
-const QList<Stall*>& DataRepository::getArtisanStalls(MarketDate& marketDate) const {
+QList<Stall*> DataRepository::getArtisanStalls(MarketDate& marketDate) {
     static const QList<Stall*> emptyVector;
     if (!implementor) return emptyVector;
     return implementor->getArtisanStalls(marketDate);

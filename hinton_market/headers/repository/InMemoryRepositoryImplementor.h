@@ -62,8 +62,8 @@ public:
     bool isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date) override;
     Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date) override;
 
-    const QList<Stall*>& getFoodStalls(MarketDate&) const override;
-    const QList<Stall*>& getArtisanStalls(MarketDate&) const override;
+    QList<Stall*> getFoodStalls(MarketDate&) override;
+    QList<Stall*> getArtisanStalls(MarketDate&) override;
 
     bool addFoodStall(Stall* stall, MarketDate&) override;
     bool addArtisanStall(Stall* stall, MarketDate&) override;

@@ -99,7 +99,7 @@ void MarketScheduleView::loadMarketDates()
 
 QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 {   
-    bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
+    bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getUsername(), *marketDate);
     bool isDateAvailable = bookingControl->isStallSpotsAvailable(vendor->getCategory(), *marketDate);
     QFrame* card = new QFrame();
     card->setStyleSheet(
@@ -327,7 +327,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             return;
         }
 
-        bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
+        bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getUsername(), *marketDate);
        
         if (isBooked) {
             //cancel logic

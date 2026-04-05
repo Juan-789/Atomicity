@@ -63,8 +63,8 @@ public:
     bool isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date);
     Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date);
 
-    const QList<Stall*>& getFoodStalls(MarketDate&) const;
-    const QList<Stall*>& getArtisanStalls(MarketDate&) const;
+    QList<Stall*> getFoodStalls(MarketDate&);
+    QList<Stall*> getArtisanStalls(MarketDate&);
 
     bool addFoodStall(Stall* stall, MarketDate&);
     bool addArtisanStall(Stall* stall, MarketDate&);
