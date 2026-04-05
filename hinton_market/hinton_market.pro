@@ -9,9 +9,12 @@ TEMPLATE = app
 
 # Copy market.db from source to build directory if it doesn't exist
 # Points to project_name/market.db
-DB_SOURCE = $$PWD/../market.db
 
-copydb.commands = test -f $$OUT_PWD/market.db || cp $$DB_SOURCE $$OUT_PWD/
+DB_SOURCE = $$PWD/../market.db
+# Fallback check: check the current directory 
+!exists($$DB_SOURCE): DB_SOURCE = $$PWD/market.db
+
+copydb.commands = test -f $$OUT_PWD/market.db || cp $$shell_path($$DB_SOURCE) $$OUT_PWD/
 QMAKE_EXTRA_TARGETS += copydb
 PRE_TARGETDEPS += copydb
 

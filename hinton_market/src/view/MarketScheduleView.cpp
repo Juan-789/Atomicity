@@ -196,7 +196,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         bookButton->show();
         waitlistButton->hide();
 
-    } else if (*isInWaitlist) {
+    } else if (*isInWaitlist && existingPosition == 1) {
         // Vendor is in waitlist — let them opt out AND optionally book if stalls open
         bookingStatusLabel->setText("Current Booking Status: On Waitlist (Position " + QString::number(existingPosition) + ")");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
@@ -272,14 +272,22 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     connect(waitlistButton, &QPushButton::clicked, this, [=]() {
         if (!*isInWaitlist) {
             // ---JOIN ---
-            bool added = waitlistControl->addToWaitlist(vendor, marketDate);
+            int added = waitlistControl->addToWaitlist(vendor, marketDate);
 
-            if (!added) {
+            if (added == 1) {
                 // already on waitlist, show dialogue box
                 QMessageBox::information(
                     this,
                     "Already on Waitlist",
                     "You are already on the waitlist for " + marketDate->getDate() + "."
+                );
+                return;
+            } else if (added == 2) {
+                // compliance is expired
+                QMessageBox::information(
+                    this,
+                    "Waitlist join failed",
+                    "Your compliance documentation is incomplete or expired"
                 );
                 return;
             }
@@ -298,6 +306,10 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             
             *isInWaitlist = true;
             styleOptOut();
+            int existingPosition_u = waitlistControl->getPosition(vendor, marketDate);
+
+            bookingStatusLabel->setText("Current Booking Status: On Waitlist (Position " + QString::number(existingPosition_u) + ")");
+            bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
 
         } else {
             // ---- OPT OUT ----
