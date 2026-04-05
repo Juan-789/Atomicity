@@ -37,7 +37,6 @@ Thumbs.db
 /.qmake.stash
 build*-Desktop*/
 qmake_qmake*
-hinton_market
 .qmake
 # qtcreator generated files
 *.pro.user*
