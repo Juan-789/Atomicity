@@ -234,7 +234,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     } else if (!isDateAvailable) {
         // Vendor not on waitlist, no stalls available -> show join
         bookingStatusLabel->setText("Current Booking Status: Full");
-        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: "+ cancelStall_btnColor + "; font-weight: bold;");
         
         styleJoin();
         bookButton->hide();
@@ -242,7 +242,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
     } else if (isDateAvailable && waitlistControl->getWaitlistEntriesForDateAndCategory(marketDate->getDate(), vendor->getCategory()).size()>0) { //so there is a spot available but since theres a waitlist, you can only join the waitlist
         //the waitlist exists for a reason lol
-        bookingStatusLabel->setText("Current Booking Status: with space but there's a Waitlist");
+        bookingStatusLabel->setText("Stalls Full. Priority is given in the order of the waitlist.");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
        
         styleJoin();
