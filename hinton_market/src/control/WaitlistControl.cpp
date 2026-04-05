@@ -15,14 +15,14 @@ void WaitlistControl::sortByJoinTime(QList<WaitlistEntry>& entries)
               });
 }
 
-int WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate) {
-    if (!repo || !vendor || !marketDate) return 3; //just bad
-    if (!vendor->isComplianceGood()) return 2; //expired compliance
-
+int WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
+{
+    if (!repo || !vendor || !marketDate) return -1;
 
     const QString username = vendor->getUsername();
     const QString date     = marketDate->getDate();
-    const VendorCategory cat = vendor->getCategory();    
+    const VendorCategory cat = vendor->getCategory();
+
     // only one waitlist per vendor per date (any category)
     QList<WaitlistEntry> vendorEntries = repo->getWaitlistEntriesForVendor(username);
     for (const WaitlistEntry& e : vendorEntries) {

@@ -8,7 +8,10 @@ TARGET = hinton_market
 TEMPLATE = app
 
 # Copy market.db from source to build directory if it doesn't exist
-copydb.commands = test -f $$OUT_PWD/market.db || cp $$PWD/market.db $$OUT_PWD/
+# Points to project_name/market.db
+DB_SOURCE = $$PWD/../market.db
+
+copydb.commands = test -f $$OUT_PWD/market.db || cp $$DB_SOURCE $$OUT_PWD/
 QMAKE_EXTRA_TARGETS += copydb
 PRE_TARGETDEPS += copydb
 
@@ -37,7 +40,8 @@ SOURCES += \
     src/view/MarketScheduleView.cpp \
     src/model/MarketOperator.cpp \
     src/model/SystemAdministrator.cpp  \
-    src/view/OrganizerDashboardView.cpp
+    src/view/OrganizerDashboardView.cpp \
+    src/view/SystemAdministratorDashboardView.cpp
 
 
 HEADERS += \
@@ -63,7 +67,8 @@ HEADERS += \
     headers/control/SessionControl.h \
     headers/view/MarketScheduleView.h \
     headers/model/MarketOperator.h \
-    headers/model/SystemAdministrator.h 
+    headers/model/SystemAdministrator.h \
+    headers/view/SystemAdministratorDashboardView.h
 
 FORMS += \
     mainwindow.ui

@@ -99,7 +99,7 @@ void MarketScheduleView::loadMarketDates()
 
 QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 {   
-    bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
+    bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getUsername(), *marketDate);
     bool isDateAvailable = bookingControl->isStallSpotsAvailable(vendor->getCategory(), *marketDate);
     QFrame* card = new QFrame();
     card->setStyleSheet(
@@ -196,8 +196,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         bookButton->show();
         waitlistButton->hide();
 
-    } else if (*isInWaitlist && existingPosition == 1) {
-// Vendor is in waitlist — let them opt out AND optionally book if stalls open iff they are on the front, and theres a stall availble
+    } else if (*isInWaitlist) {
+        // Vendor is in waitlist — let them opt out AND optionally book if stalls open
         bookingStatusLabel->setText("Current Booking Status: On Waitlist (Position " + QString::number(existingPosition) + ")");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
         
@@ -272,22 +272,14 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     connect(waitlistButton, &QPushButton::clicked, this, [=]() {
         if (!*isInWaitlist) {
             // ---JOIN ---
-            int added = waitlistControl->addToWaitlist(vendor, marketDate);
+            bool added = waitlistControl->addToWaitlist(vendor, marketDate);
 
-            if (added == 1) {
+            if (!added) {
                 // already on waitlist, show dialogue box
                 QMessageBox::information(
                     this,
                     "Already on Waitlist",
                     "You are already on the waitlist for " + marketDate->getDate() + "."
-                );
-                return;
-            } else if (added == 2) {
-                // compliance is expired
-                QMessageBox::information(
-                    this,
-                    "Waitlist join failed",
-                    "Your compliance documentation is incomplete or expired"
                 );
                 return;
             }
@@ -306,10 +298,6 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             
             *isInWaitlist = true;
             styleOptOut();
-            int existingPosition_u = waitlistControl->getPosition(vendor, marketDate);
-
-            bookingStatusLabel->setText("Current Booking Status: On Waitlist (Position " + QString::number(existingPosition_u) + ")");
-            bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
 
         } else {
             // ---- OPT OUT ----
@@ -368,7 +356,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             return;
         }
 
-        bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
+        bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getUsername(), *marketDate);
        
         if (isBooked) {
             //cancel logic
@@ -432,14 +420,8 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             // Booking logic (not already booked)
 
             // remove vendor from waitlist if present (Option A: direct repo call)
-            // if (waitlistControl && *isInWaitlist) {
-            //     waitlistControl->optOutOfWaitlist(vendor, marketDate);
-            // }
-            int waitlist_status = waitlistControl->getPosition(vendor, marketDate);
-            if ( waitlist_status == 1) { //front of waitlist, a.k.a get them out
+            if (waitlistControl && *isInWaitlist) {
                 waitlistControl->optOutOfWaitlist(vendor, marketDate);
-                emit vendorOptedOutWaitlist(marketDate->getDate());
-                *isInWaitlist = false;
             }
 
             int status = (int)bookingControl->bookStall(*vendor, *marketDate); 

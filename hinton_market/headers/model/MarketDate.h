@@ -4,7 +4,6 @@
 #include <QString>
 #include <QVector>
 
-#include "Stall.h"
 #include "VendorCategory.h"
 
 

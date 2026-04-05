@@ -628,7 +628,7 @@ void DashboardView::loadVendorBookings() {
     QList<MarketDate*> allDates = dataRepository->getSchedule()->getMarketDates();
 
     for (MarketDate* date : allDates) {
-        Stall* vendorStall = dataRepository->getVendorStall(vendor->getCategory(), vendor->getBusinessName(), *date);
+        Stall* vendorStall = dataRepository->getVendorStall(vendor->getCategory(), vendor->getUsername(), *date);
         // check if the logged-in vendor owns a stall on this date
         if (vendorStall != nullptr) {
             QString timeString = vendorStall->getBookingTime();

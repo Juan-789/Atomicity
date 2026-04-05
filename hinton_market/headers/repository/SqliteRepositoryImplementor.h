@@ -12,6 +12,7 @@
 #include "RepositoryImplementor.h"
 #include <QSqlDatabase>
 #include <QString>
+#include <QSqlQuery>
 
 
 class SqliteRepositoryImplementor : public RepositoryImplementor {
@@ -23,6 +24,9 @@ public:
     User* findUserByNameOrUsername(const QString& text) const override;
     QList<User*> getUsers() const override;
 
+    // --- MarketSchedule ---
+    QList<MarketDate*> getMarketDates() const override;
+    MarketDate* findMarketDate(const QString& date) const override;
 
     // --- waitlist ---
     bool waitlistEntryExists(const QString& vendorUsername,
@@ -48,9 +52,13 @@ public:
     // --- notifications ---
     bool addNotification(const Notification& notification) override;
     QList<Notification> getNotifications(const QString& vendorUsername) const override;
+    QList<Notification> getNotificationsForVendorFromSender(const QString& vendorUsername,
+                                                            const QString& senderUsername) const override;
     QList<Notification> getGlobalNotifications() const override;
-    bool sendNotificationsToMultiple(const QList<QString>& vendorUsernames, const QString& message, NotificationCategory category) override;
-
+    bool sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
+                                    const QString& message,
+                                    NotificationCategory category,
+                                    const QString& senderUsername) override;
 
 
     // --- Booking ---
@@ -60,14 +68,15 @@ public:
     bool isVendorBooked(VendorCategory category, const QString& vendorName, MarketDate& date) override; //slow could be faster on storing the vendor and checking if the date there
     Stall* getVendorStall(VendorCategory category, const QString& vendorName, MarketDate& date) override;
 
-    const QList<Stall*>& getFoodStalls(MarketDate&) const override;
-    const QList<Stall*>& getArtisanStalls(MarketDate&) const override;
+    QList<Stall*> getFoodStalls(MarketDate&) override;
+    QList<Stall*> getArtisanStalls(MarketDate&) override;
 
     bool addFoodStall(Stall* stall, MarketDate&) override;
     bool addArtisanStall(Stall* stall, MarketDate&) override;
 
     bool removeFoodStall(Stall* stall, MarketDate&) override;
     bool removeArtisanStall(Stall* stall, MarketDate&) override;
+
 
 
 private:
