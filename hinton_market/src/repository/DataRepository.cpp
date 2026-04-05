@@ -20,22 +20,6 @@ User* DataRepository::findUserByNameOrUsername(const QString& text) const {
     return implementor->findUserByNameOrUsername(text);
 }
 
-MarketSchedule* DataRepository::getSchedule() const {
-    return schedule;
-}
-
-MarketDate* DataRepository::getMarketDate(const QString& date) const {
-    return schedule->findMarketDate(date);
-}
-
-void DataRepository::initializeMarketSchedule() {
-    //maybe here add the 2?
-    schedule->addMarketDate(new MarketDate("2026-05-04"));
-    schedule->addMarketDate(new MarketDate("2026-05-11"));
-    schedule->addMarketDate(new MarketDate("2026-05-18"));
-    schedule->addMarketDate(new MarketDate("2026-05-25"));
-}
-
 
 QList<Vendor*> DataRepository::getVendors() const {
     QList<Vendor*> vendors;

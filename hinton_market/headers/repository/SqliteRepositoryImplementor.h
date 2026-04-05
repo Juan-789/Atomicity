@@ -77,8 +77,6 @@ public:
     bool removeFoodStall(Stall* stall, MarketDate&) override;
     bool removeArtisanStall(Stall* stall, MarketDate&) override;
 
-    void initializeDatabase();
-    
 
 
 private:

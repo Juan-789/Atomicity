@@ -10,35 +10,6 @@ SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) 
     if (openDatabase(dbPath)) {
         createTables();
     }
-    initializeDatabase();
-//     MarketDate* n_marketDate = new MarketDate("2026-05-04");
-//     Stall* n_stall = new Stall("juanm", VendorCategory::Artisan, "now", n_marketDate);
-//     // Stall* n_stall = new Stall("juanm", VendorCategory::Artisan, "now", n_marketDate);
-
-//     qDebug() << "\n--- testing stall insertion ---";
-//     addFoodStall(n_stall, *n_marketDate);
-//     addFoodStall(n_stall, *n_marketDate);
-//     qDebug() << "-----------------------------\n";
-//     QList<Stall*> foodStalls = getFoodStalls(*n_marketDate);
-//     qDebug() << "Total Food Stalls found:" << foodStalls.size();
-    
-//     for (Stall* s : foodStalls) {
-//         qDebug() << " -> Found stall for:" << s->getVendor() << "booked at:" << s->getMarketDate()->getDate();
-//     }
-// // --- STEP 3: DELETE ---
-//     qDebug() << "\n[3] Testing Deletion:";
-//     bool status = removeFoodStall(n_stall, *n_marketDate);
-//     qDebug() << "Deletion successful? :" << (status ? "YES" : "NO");
-
-//     // Verify it is actually gone
-//     QList<Stall*> remainingStalls = getFoodStalls(*n_marketDate);
-//     qDebug() << "Stalls remaining after deletion:" << remainingStalls.size();
-
-//     qDebug() << "==========================\n";
-
-//     // --- STEP 4: MEMORY CLEANUP ---
-//     delete n_stall;
-//     delete n_marketDate;
 }
 
 SqliteRepositoryImplementor::~SqliteRepositoryImplementor() {
@@ -466,33 +437,56 @@ bool SqliteRepositoryImplementor::sendNotificationsToMultiple(const QList<QStrin
 int SqliteRepositoryImplementor::getFoodSpotsAvailable(MarketDate& marketDate) const
 {
     QSqlQuery query(db);
-    query.prepare("select food_capacity from market_dates where date= :date");
+    int capacity = 0;
+    int booked = 0;
+    query.prepare("SELECT food_capacity FROM market_dates WHERE date = :date");
+    qDebug()<<"DAte"<<marketDate.getDate();
     query.bindValue(":date", marketDate.getDate());
-    if (!query.exec()) {
-        qDebug() << "Failed to fetch food capacity:" << query.lastError().text();
-        return 0; 
+    
+    if (query.exec() && query.next()) {
+        capacity = query.value(0).toInt();
     }
 
-    if (query.next()) {
-        int capacity = query.value(0).toInt();
-        //now get the amount of users on that date
-        return capacity;
+    query.prepare("SELECT COUNT(*) FROM stalls WHERE market_date = :date AND category = 'Food'");
+    query.bindValue(":date", marketDate.getDate());
+    
+    if (query.exec() && query.next()) {
+        booked = query.value(0).toInt();
     }
-    // todo: Implement, and change the line(s) below
-    return 0;
+
+    return capacity - booked;
 }
 
 int SqliteRepositoryImplementor::getArtisanSpotsAvailable(MarketDate& marketDate) const
 {
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
-    return 0;
+    int capacity = 0;
+    int booked = 0;
+    query.prepare("SELECT artisan_capacity FROM market_dates WHERE date = :date");
+    query.bindValue(":date", marketDate.getDate());
+    
+    if (query.exec() && query.next()) {
+        capacity = query.value(0).toInt();
+    }
+
+    query.prepare("SELECT COUNT(*) FROM stalls WHERE market_date = :date AND category = 'Artisan'");
+    query.bindValue(":date", marketDate.getDate());
+    
+    if (query.exec() && query.next()) {
+        booked = query.value(0).toInt();
+    }
+
+    return capacity - booked;
+
 }
 
 bool SqliteRepositoryImplementor::isStallSpotsAvailable(VendorCategory category, MarketDate& marketDate)
 {
-    QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
+    if (category == VendorCategory::Artisan) {
+        return getArtisanSpotsAvailable(marketDate) > 0;
+    } else if (category == VendorCategory::Food) {
+        return getFoodSpotsAvailable(marketDate) > 0;
+    }
     return false;
 }
 
@@ -500,8 +494,21 @@ bool SqliteRepositoryImplementor::isVendorBooked(VendorCategory category, const 
 {
     QSqlQuery query(db);
     
+    query.prepare(R"(
+        SELECT COUNT(*) 
+        FROM stalls 
+        WHERE vendor_username = :username 
+          AND market_date = :date
+    )");
 
-    // todo: Implement, and change the line(s) below
+    query.bindValue(":username", vendorName);
+    query.bindValue(":date", date.getDate());
+
+    if (query.exec() && query.next()) {
+        int count = query.value(0).toInt();
+        return count > 0;
+    }
+
     return false;
 }
 bool SqliteRepositoryImplementor::addFoodStall(Stall* stall, MarketDate& marketDate)
@@ -535,7 +542,6 @@ bool SqliteRepositoryImplementor::addArtisanStall(Stall* stall, MarketDate& mark
 {
     QSqlQuery query(db);
     
-    // Notice the 'Artisan' hardcoded here instead of 'Food'
     query.prepare(R"(
         INSERT INTO stalls (vendor_username, market_date, category, booking_time)
         VALUES (:username, :date, 'Artisan', :time)
@@ -546,11 +552,8 @@ bool SqliteRepositoryImplementor::addArtisanStall(Stall* stall, MarketDate& mark
     query.bindValue(":time", stall->getBookingTime());
 
     if (!query.exec()) {
-        if (query.lastError().nativeErrorCode() == "19") {
-            qDebug() << "This vendor is already booked for this date!";
-        } else {
-            qDebug() << "Booking failed:" << query.lastError().text();
-        }
+        qDebug() << "Artisan Stall booking error " << stall->getVendor() << "on" << marketDate.getDate();
+        
         return false;
     }
 
@@ -581,7 +584,6 @@ QList<Stall*> SqliteRepositoryImplementor::getFoodStalls(MarketDate& marketDate)
 {
     QList<Stall*> foodStalls;
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
     query.prepare(R"(
         select * from stalls where category='Food' and market_date=:date;    
     )");
@@ -607,7 +609,6 @@ QList<Stall*> SqliteRepositoryImplementor::getArtisanStalls(MarketDate& marketDa
 {
     QList<Stall*> artisanStalls;
     QSqlQuery query(db);
-    // todo: Implement, and change the line(s) below
     
     query.prepare(R"(
         select * from stalls where category='Artisan' and market_date=:date;    
@@ -646,7 +647,6 @@ bool SqliteRepositoryImplementor::removeFoodStall(Stall* stall, MarketDate& mark
     query.bindValue(":username", stall->getVendor());
     query.bindValue(":date", marketDate.getDate());
 
-    // 3. EXECUTE the deletion
     if (!query.exec()) {
         qDebug() << "Failed to remove food stall:" << query.lastError().text();
         return false;
@@ -774,49 +774,6 @@ Notification SqliteRepositoryImplementor::createNotificationFromQuery(const QSql
     return Notification(vendorUsername, message, category, senderUsername, sentAt);
 }
 
-// void SqliteRepositoryImplementor::loadDefaultUsers() {
-    //should this read the table and append it to users?
-    // or load the sqlite?
-    // if (!users.isEmpty()) {
-    //     return;
-    // }
-
-    // users.append(new Vendor("Raphael Onana", "rapha-pro", "555-1001", "raphael@market.com",
-    //                         "Raphael Fresh Foods", "12 Maple Street", VendorCategory::Food,
-    //                         new ComplianceDocument(VendorCategory::Food, "EF774637", "City of Hintonville Business Licence", "2027-04-15")));
-
-    // users.append(new Vendor("Izuchukwu Amadi", "izuamadi", "555-1002", "izuchukwu@market.com",
-    //                         "Izuchukwu Farm Kitchen", "45 Oak Avenue", VendorCategory::Food,
-    //                         new ComplianceDocument(VendorCategory::Food, "EF776346", "City of Hintonville Business Licence", "2027-04-15")));
-
-    // users.append(new Vendor("Cynthia Brown", "cynthiab", "555-1003", "cynthia@market.com",
-    //                         "Cynthia Organics", "78 Pine Road", VendorCategory::Food,
-    //                         new ComplianceDocument(VendorCategory::Food, "EF774333", "City of Hintonville Business Licence", "2023-04-15")));
-
-    // users.append(new Vendor("Daniel Green", "danielg", "555-1004", "daniel@market.com",
-    //                         "Green Harvest", "30 Cedar Lane", VendorCategory::Food,
-    //                         new ComplianceDocument(VendorCategory::Food, "EF772226", "City of Hintonville Business Licence", "2027-04-15")));
-
-    // users.append(new Vendor("Fargol Azimi", "fargolazi", "555-2001", "fargol@market.com",
-    //                         "Fargol Artisan Crafts", "14 Birch Street", VendorCategory::Artisan,
-    //                         new ComplianceDocument(VendorCategory::Artisan, "EF7762343", "City of Hintonville Business Licence", "2027-04-15")));
-
-    // users.append(new Vendor("Juan Marulanda", "juanm", "555-2002", "juan@market.com",
-    //                         "Juan Handmade Goods", "90 Willow Drive", VendorCategory::Artisan,
-    //                         new ComplianceDocument(VendorCategory::Artisan, "EF734333", "City of Hintonville Business Licence", "2027-04-15")));
-
-    // users.append(new Vendor("Grace Lee", "gracel", "555-2003", "grace@market.com",
-    //                         "Grace Studio Works", "22 Spruce Court", VendorCategory::Artisan,
-    //                         new ComplianceDocument(VendorCategory::Artisan, "EF734332", "City of Hintonville Business Licence", "2022-03-15")));
-
-    // users.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
-    //                             "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
-    //                             new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence","2021-03-15")));
-    
-    // users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
-
-    // users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
-// }
 
 
 
@@ -917,89 +874,3 @@ void SqliteRepositoryImplementor::createTables()
 
 
 
-
-void SqliteRepositoryImplementor::initializeDatabase() {   
-QSqlQuery query(db);
-
-    // 1. SAFETY CHECK: Don't insert if they already exist!
-    query.exec("SELECT COUNT(*) FROM users");
-    if (query.next() && query.value(0).toInt() > 0) {
-        qDebug() << "Database already has data. Skipping initialization.";
-        return;
-    }
-
-    qDebug() << "Inserting default data...";
-
-    // 2. Wrap inserts in a transaction (makes it fast and safe)
-    db.transaction();
-
-    // 3. Execute EACH block separately!
-    query.exec(R"(
-        INSERT INTO users (username, name, email, phone, user_type) VALUES
-        ('rapha-pro', 'Raphael Onana', 'raphael@market.com', '555-1001', 'Vendor'),
-        ('izuamadi', 'Izuchukwu Amadi', 'izuchukwu@market.com', '555-1002', 'Vendor'),
-        ('cynthiab', 'Cynthia Brown', 'cynthia@market.com', '555-1003', 'Vendor'),
-        ('danielg', 'Daniel Green', 'daniel@market.com', '555-1004', 'Vendor'),
-        ('fargolazi', 'Fargol Azimi', 'fargol@market.com', '555-2001', 'Vendor'),
-        ('juanm', 'Juan Marulanda', 'juan@market.com', '555-2002', 'Vendor'),
-        ('gracel', 'Grace Lee', 'grace@market.com', '555-2003', 'Vendor'),
-        ('henryw', 'Henry Walker', 'henry@market.com', '555-2004', 'Vendor'),
-        ('marketop', 'Market Operator', 'operator@market.com', '555-3001', 'MarketOperator'),
-        ('sysadmin', 'System Administrator', 'admin@market.com', '555-4001', 'SystemAdministrator');
-    )");
-
-    query.exec(R"(
-        INSERT INTO vendors (username, business_name, mailing_address, category) VALUES
-        ('rapha-pro', 'Raphael Fresh Foods', '12 Maple Street', 'Food'),
-        ('izuamadi', 'Izuchukwu Farm Kitchen', '45 Oak Avenue', 'Food'),
-        ('cynthiab', 'Cynthia Organics', '78 Pine Road', 'Food'),
-        ('danielg', 'Green Harvest', '30 Cedar Lane', 'Food'),
-        ('fargolazi', 'Fargol Artisan Crafts', '14 Birch Street', 'Artisan'),
-        ('juanm', 'Juan Handmade Goods', '90 Willow Drive', 'Artisan'),
-        ('gracel', 'Grace Studio Works', '22 Spruce Court', 'Artisan'),
-        ('henryw', 'Walker Woodcraft', '61 Elm Street', 'Artisan');
-    )");
-
-    query.exec(R"(
-        INSERT INTO compliance_documents (vendor_username, compliance_type, document_number, details, expiry_date) VALUES
-        ('rapha-pro', 'Food', 'EF774637', 'City of Hintonville Business Licence', '2027-04-15'),
-        ('izuamadi', 'Food', 'EF776346', 'City of Hintonville Business Licence', '2027-04-15'),
-        ('cynthiab', 'Food', 'EF774333', 'City of Hintonville Business Licence', '2023-04-15'),
-        ('danielg', 'Food', 'EF772226', 'City of Hintonville Business Licence', '2027-04-15'),
-        ('fargolazi', 'Artisan', 'EF7762343', 'City of Hintonville Business Licence', '2027-04-15'),
-        ('juanm', 'Artisan', 'EF734333', 'City of Hintonville Business Licence', '2027-04-15'),
-        ('gracel', 'Artisan', 'EF734332', 'City of Hintonville Business Licence', '2022-03-15'),
-        ('henryw', 'Artisan', 'EF776111', 'City of Hintonville Business Licence', '2021-03-15');
-    )");
-
-    query.exec(R"(
-        INSERT INTO market_dates (date, food_capacity, artisan_capacity) VALUES
-        ('2026-05-04', 2, 2),
-        ('2026-05-11', 2, 2),
-        ('2026-05-18', 2, 2),
-        ('2026-05-25', 2, 2);
-    )");
-
-    // Save everything to the file
-    if (!db.commit()) {
-        qDebug() << "Failed to commit data:" << query.lastError().text();
-    } else {
-        qDebug() << "Database initialized successfully!";
-    }
-
-    // ========================================================
-    // 4. HOW TO ACTUALLY PRINT TO THE TERMINAL
-    // ========================================================
-    qDebug() << "\n--- Verifying Users in Database ---";
-    query.exec("SELECT username, name, user_type FROM users");
-    
-    // Loop through the results and print them using qDebug
-    while (query.next()) {
-        QString user = query.value("username").toString();
-        QString name = query.value("name").toString();
-        QString type = query.value("user_type").toString();
-        
-        qDebug() << "Loaded User -> Username:" << user << "| Name:" << name << "| Type:" << type;
-    }
-    qDebug() << "-----------------------------------\n";
-}
