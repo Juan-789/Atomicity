@@ -15,9 +15,9 @@ void WaitlistControl::sortByJoinTime(QList<WaitlistEntry>& entries)
               });
 }
 
-bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
+int WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
 {
-    if (!repo || !vendor || !marketDate) return false;
+    if (!repo || !vendor || !marketDate) return -1;
 
     const QString username = vendor->getUsername();
     const QString date     = marketDate->getDate();
@@ -27,18 +27,19 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
     QList<WaitlistEntry> vendorEntries = repo->getWaitlistEntriesForVendor(username);
     for (const WaitlistEntry& e : vendorEntries) {
         if (e.getMarketDate() == date) {
-            return false;
+            return 1;
         }
     }
 
+
     // Avoids duplicates for same (username, date, category)
     if (repo->waitlistEntryExists(username, date, cat)) {
-        return false;
+        return 1;
     }
 
     WaitlistEntry entry(username, date, cat);
     if (!repo->insertWaitlistEntry(entry)) {
-        return false;
+        return 1;
     }
 
     // notification (in-memory for now). sent already by marketScheduleView
@@ -49,9 +50,8 @@ bool WaitlistControl::addToWaitlist(Vendor* vendor, MarketDate* marketDate)
     //     NotificationCategory::System, 
     // });
 
-    return true;
+    return 0;
 }
-
 
 int WaitlistControl::optOutOfWaitlist(Vendor* vendor, MarketDate* marketDate)
 {

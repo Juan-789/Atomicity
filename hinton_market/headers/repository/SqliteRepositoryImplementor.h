@@ -83,6 +83,7 @@ private:
     QSqlDatabase db;
     bool openDatabase(const QString& dbPath);
     void createTables();
+    void initializeTables();
 
     // Helper methods
     QString categoryToString(VendorCategory cat) const;

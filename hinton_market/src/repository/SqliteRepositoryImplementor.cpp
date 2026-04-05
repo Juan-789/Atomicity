@@ -10,6 +10,7 @@ SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) 
     if (openDatabase(dbPath)) {
         createTables();
     }
+    initializeTables();
 }
 
 SqliteRepositoryImplementor::~SqliteRepositoryImplementor() {
@@ -874,3 +875,85 @@ void SqliteRepositoryImplementor::createTables()
 
 
 
+void SqliteRepositoryImplementor::initializeTables() {
+    QSqlQuery query(db);
+
+    // 1. SAFETY CHECK: Don't insert if they already exist!
+    query.exec("SELECT COUNT(*) FROM users");
+    if (query.next() && query.value(0).toInt() > 0) {
+        qDebug() << "Database already has data. Skipping initialization.";
+        return;
+    }
+
+    qDebug() << "Inserting default data...";
+
+    // 2. Wrap inserts in a transaction (makes it fast and safe)
+    db.transaction();
+
+    // 3. Execute EACH block separately!
+    query.exec(R"(
+        INSERT INTO users (username, name, email, phone, user_type) VALUES
+        ('rapha-pro', 'Raphael Onana', 'raphael@market.com', '555-1001', 'Vendor'),
+        ('izuamadi', 'Izuchukwu Amadi', 'izuchukwu@market.com', '555-1002', 'Vendor'),
+        ('cynthiab', 'Cynthia Brown', 'cynthia@market.com', '555-1003', 'Vendor'),
+        ('danielg', 'Daniel Green', 'daniel@market.com', '555-1004', 'Vendor'),
+        ('fargolazi', 'Fargol Azimi', 'fargol@market.com', '555-2001', 'Vendor'),
+        ('juanm', 'Juan Marulanda', 'juan@market.com', '555-2002', 'Vendor'),
+        ('gracel', 'Grace Lee', 'grace@market.com', '555-2003', 'Vendor'),
+        ('henryw', 'Henry Walker', 'henry@market.com', '555-2004', 'Vendor'),
+        ('marketop', 'Market Operator', 'operator@market.com', '555-3001', 'MarketOperator'),
+        ('sysadmin', 'System Administrator', 'admin@market.com', '555-4001', 'SystemAdministrator');
+    )");
+
+    query.exec(R"(
+        INSERT INTO vendors (username, business_name, mailing_address, category) VALUES
+        ('rapha-pro', 'Raphael Fresh Foods', '12 Maple Street', 'Food'),
+        ('izuamadi', 'Izuchukwu Farm Kitchen', '45 Oak Avenue', 'Food'),
+        ('cynthiab', 'Cynthia Organics', '78 Pine Road', 'Food'),
+        ('danielg', 'Green Harvest', '30 Cedar Lane', 'Food'),
+        ('fargolazi', 'Fargol Artisan Crafts', '14 Birch Street', 'Artisan'),
+        ('juanm', 'Juan Handmade Goods', '90 Willow Drive', 'Artisan'),
+        ('gracel', 'Grace Studio Works', '22 Spruce Court', 'Artisan'),
+        ('henryw', 'Walker Woodcraft', '61 Elm Street', 'Artisan');
+    )");
+
+    query.exec(R"(
+        INSERT INTO compliance_documents (vendor_username, compliance_type, document_number, details, expiry_date) VALUES
+        ('rapha-pro', 'Food', 'EF774637', 'City of Hintonville Business Licence', '2027-04-15'),
+        ('izuamadi', 'Food', 'EF776346', 'City of Hintonville Business Licence', '2027-04-15'),
+        ('cynthiab', 'Food', 'EF774333', 'City of Hintonville Business Licence', '2027-04-15'),
+        ('danielg', 'Food', 'EF772226', 'City of Hintonville Business Licence', '2027-04-15'),
+        ('fargolazi', 'Artisan', 'EF7762343', 'City of Hintonville Business Licence', '2027-04-15'),
+        ('juanm', 'Artisan', 'EF734333', 'City of Hintonville Business Licence', '2027-04-15'),
+        ('gracel', 'Artisan', 'EF734332', 'City of Hintonville Business Licence', '2027-03-15'),
+        ('henryw', 'Artisan', 'EF776111', 'City of Hintonville Business Licence', '2027-03-15');
+    )");
+
+    query.exec(R"(
+        INSERT INTO market_dates (date, food_capacity, artisan_capacity) VALUES
+        ('2026-05-04', 2, 2),
+        ('2026-05-11', 2, 2),
+        ('2026-05-18', 2, 2),
+        ('2026-05-25', 2, 2);
+    )");
+
+    // Save everything to the file
+    if (!db.commit()) {
+        qDebug() << "Failed to commit data:" << query.lastError().text();
+    } else {
+        qDebug() << "Database initialized successfully!";
+    }
+
+    qDebug() << "\n--- Verifying Users in Database ---";
+    query.exec("SELECT username, name, user_type FROM users");
+    
+    // Loop through the results and print them using qDebug
+    while (query.next()) {
+        QString user = query.value("username").toString();
+        QString name = query.value("name").toString();
+        QString type = query.value("user_type").toString();
+        
+        qDebug() << "Loaded User -> Username:" << user << "| Name:" << name << "| Type:" << type;
+    }
+    qDebug() << "-----------------------------------\n";
+}

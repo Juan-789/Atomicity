@@ -323,7 +323,7 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
 
     users.append(new Vendor("Cynthia Brown", "cynthiab", "555-1003", "cynthia@market.com",
                             "Cynthia Organics", "78 Pine Road", VendorCategory::Food,
-                            new ComplianceDocument(VendorCategory::Food, "EF774333", "City of Hintonville Business Licence", "2023-04-15")));
+                            new ComplianceDocument(VendorCategory::Food, "EF774333", "City of Hintonville Business Licence", "2027-04-15")));
 
     users.append(new Vendor("Daniel Green", "danielg", "555-1004", "daniel@market.com",
                             "Green Harvest", "30 Cedar Lane", VendorCategory::Food,
@@ -339,12 +339,12 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
 
     users.append(new Vendor("Grace Lee", "gracel", "555-2003", "grace@market.com",
                             "Grace Studio Works", "22 Spruce Court", VendorCategory::Artisan,
-                            new ComplianceDocument(VendorCategory::Artisan, "EF734332", "City of Hintonville Business Licence", "2022-03-15")));
+                            new ComplianceDocument(VendorCategory::Artisan, "EF734332", "City of Hintonville Business Licence", "2027-03-15")));
 
     users.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
-                            "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
-                            new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence", "2021-03-15")));
-
+                                "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
+                                new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence","2027-03-15")));
+    
     users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
     users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
 }
