@@ -16,6 +16,7 @@ SqliteRepositoryImplementor::SqliteRepositoryImplementor(const QString& dbPath) 
 SqliteRepositoryImplementor::~SqliteRepositoryImplementor() {
     if (db.isOpen()) {
         db.close();
+        qDebug() << "DB was opened and now closed:";
     }
 }
 
@@ -23,7 +24,7 @@ SqliteRepositoryImplementor::~SqliteRepositoryImplementor() {
 bool SqliteRepositoryImplementor::openDatabase(const QString& dbPath)
 {
     db = QSqlDatabase::addDatabase("QSQLITE");
-    db.setDatabaseName(dbPath);
+    db.setDatabaseName(dbPath);  
 
     qDebug() << "Requested DB path:" << dbPath;
     qDebug() << "Absolute DB path:" << QFileInfo(dbPath).absoluteFilePath();

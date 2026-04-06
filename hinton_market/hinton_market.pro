@@ -30,7 +30,6 @@ SOURCES += \
     src/model/ComplianceDocument.cpp \
     src/model/Stall.cpp \
     src/model/User.cpp \
-    src/model/Waitlist.cpp \
     src/model/MarketDate.cpp \
     src/model/Vendor.cpp \
     src/model/WaitlistEntry.cpp \
@@ -54,7 +53,6 @@ HEADERS += \
     headers/model/Notification.h \
     headers/model/Stall.h \
     headers/model/User.h \
-    headers/model/Waitlist.h \
     headers/model/MarketDate.h \
     headers/model/Vendor.h \
     headers/model/VendorCategory.h \
