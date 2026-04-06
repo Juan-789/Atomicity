@@ -2,11 +2,16 @@
 
 InMemoryRepositoryImplementor::InMemoryRepositoryImplementor() {
     loadDefaultUsers();
+    loadDefaultMarketDates();
 }
 
 InMemoryRepositoryImplementor::~InMemoryRepositoryImplementor() {
     for (User* user : users) {
         delete user;
+    }
+
+    for (MarketDate* marketDate : marketDates) {
+        delete marketDate;
     }
 }
 
@@ -23,16 +28,28 @@ User* InMemoryRepositoryImplementor::findUserByNameOrUsername(const QString& tex
     return nullptr;
 }
 
-
 QList<User*> InMemoryRepositoryImplementor::getUsers() const {
     return users;
 }
 
+QList<MarketDate*> InMemoryRepositoryImplementor::getMarketDates() const {
+    return marketDates;
+}
+
+MarketDate* InMemoryRepositoryImplementor::findMarketDate(const QString& date) const {
+    for (MarketDate* marketDate : marketDates) {
+        if (marketDate != nullptr && marketDate->getDate() == date) {
+            return marketDate;
+        }
+    }
+
+    return nullptr;
+}
 
 // ---------------- waitlist ----------------
 bool InMemoryRepositoryImplementor::waitlistEntryExists(const QString& vendorUsername,
-                                                       const QString& marketDate,
-                                                       VendorCategory category) const
+                                                        const QString& marketDate,
+                                                        VendorCategory category) const
 {
     for (const WaitlistEntry& e : waitlistEntries) {
         if (e.getVendorUsername() == vendorUsername &&
@@ -66,8 +83,8 @@ bool InMemoryRepositoryImplementor::insertWaitlistEntry(const WaitlistEntry& ent
 }
 
 bool InMemoryRepositoryImplementor::deleteWaitlistEntry(const QString& vendorUsername,
-                                                       const QString& marketDate,
-                                                       VendorCategory category)
+                                                        const QString& marketDate,
+                                                        VendorCategory category)
 {
     for (int i = 0; i < waitlistEntries.size(); i++) {
         const WaitlistEntry& e = waitlistEntries[i];
@@ -93,7 +110,7 @@ QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForDate(co
 }
 
 QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForDateAndCategory(const QString& marketDate,
-                                                                                         VendorCategory category) const
+                                                                                          VendorCategory category) const
 {
     QList<WaitlistEntry> out;
     for (const WaitlistEntry& e : waitlistEntries) {
@@ -116,7 +133,6 @@ QList<WaitlistEntry> InMemoryRepositoryImplementor::getWaitlistEntriesForVendor(
 }
 
 // ---------------- notifications ----------------
-
 bool InMemoryRepositoryImplementor::addNotification(const Notification& notification)
 {
     notifications.append(notification);
@@ -134,6 +150,20 @@ QList<Notification> InMemoryRepositoryImplementor::getNotifications(const QStrin
     return out;
 }
 
+QList<Notification> InMemoryRepositoryImplementor::getNotificationsForVendorFromSender(const QString& vendorUsername,
+                                                                                       const QString& senderUsername) const
+{
+    QList<Notification> out;
+    for (const Notification& n : notifications) {
+        if (n.getCategory() == NotificationCategory::Personal &&
+            n.getVendorUsername() == vendorUsername &&
+            n.getSenderUsername() == senderUsername) {
+            out.append(n);
+        }
+    }
+    return out;
+}
+
 QList<Notification> InMemoryRepositoryImplementor::getGlobalNotifications() const
 {
     QList<Notification> out;
@@ -145,12 +175,14 @@ QList<Notification> InMemoryRepositoryImplementor::getGlobalNotifications() cons
     return out;
 }
 
-
-bool InMemoryRepositoryImplementor::sendNotificationsToMultiple(const QList<QString>& vendorUsernames, const QString& message, NotificationCategory category)
+bool InMemoryRepositoryImplementor::sendNotificationsToMultiple(const QList<QString>& vendorUsernames,
+                                                                const QString& message,
+                                                                NotificationCategory category,
+                                                                const QString& senderUsername)
 {
     bool allSucceeded = true;
     for (const QString& username : vendorUsernames) {
-        Notification n(username, message, category);
+        Notification n(username, message, category, senderUsername);
         if (!addNotification(n)) {
             allSucceeded = false;
         }
@@ -158,9 +190,8 @@ bool InMemoryRepositoryImplementor::sendNotificationsToMultiple(const QList<QStr
     return allSucceeded;
 }
 
-
 // ---------- Booking ---------
-const QList<Stall*>& InMemoryRepositoryImplementor::getFoodStalls(MarketDate& marketDate) const {
+QList<Stall*> InMemoryRepositoryImplementor::getFoodStalls(MarketDate& marketDate) {
     auto iterator = bookingPerDateFood.constFind(marketDate.getDate());
 
     if (iterator != bookingPerDateFood.constEnd()) {
@@ -171,7 +202,7 @@ const QList<Stall*>& InMemoryRepositoryImplementor::getFoodStalls(MarketDate& ma
     return emptyList;
 }
 
-const QList<Stall*>& InMemoryRepositoryImplementor::getArtisanStalls(MarketDate& marketDate) const {
+QList<Stall*> InMemoryRepositoryImplementor::getArtisanStalls(MarketDate& marketDate) {
     auto iterator = bookingPerDateArtisan.constFind(marketDate.getDate());
 
     if (iterator != bookingPerDateArtisan.constEnd()) {
@@ -277,7 +308,6 @@ bool InMemoryRepositoryImplementor::removeArtisanStall(Stall* stall, MarketDate&
     return false;
 }
 
-
 void InMemoryRepositoryImplementor::loadDefaultUsers() {
     if (!users.isEmpty()) {
         return;
@@ -293,7 +323,7 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
 
     users.append(new Vendor("Cynthia Brown", "cynthiab", "555-1003", "cynthia@market.com",
                             "Cynthia Organics", "78 Pine Road", VendorCategory::Food,
-                            new ComplianceDocument(VendorCategory::Food, "EF774333", "City of Hintonville Business Licence", "2023-04-15")));
+                            new ComplianceDocument(VendorCategory::Food, "EF774333", "City of Hintonville Business Licence", "2027-04-15")));
 
     users.append(new Vendor("Daniel Green", "danielg", "555-1004", "daniel@market.com",
                             "Green Harvest", "30 Cedar Lane", VendorCategory::Food,
@@ -301,7 +331,7 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
 
     users.append(new Vendor("Fargol Azimi", "fargolazi", "555-2001", "fargol@market.com",
                             "Fargol Artisan Crafts", "14 Birch Street", VendorCategory::Artisan,
-                            new ComplianceDocument(VendorCategory::Artisan, "EF7762343", "City of Hintonville Business Licence", "2026-04-15")));
+                            new ComplianceDocument(VendorCategory::Artisan, "EF7762343", "City of Hintonville Business Licence", "2027-04-15")));
 
     users.append(new Vendor("Juan Marulanda", "juanm", "555-2002", "juan@market.com",
                             "Juan Handmade Goods", "90 Willow Drive", VendorCategory::Artisan,
@@ -309,13 +339,24 @@ void InMemoryRepositoryImplementor::loadDefaultUsers() {
 
     users.append(new Vendor("Grace Lee", "gracel", "555-2003", "grace@market.com",
                             "Grace Studio Works", "22 Spruce Court", VendorCategory::Artisan,
-                            new ComplianceDocument(VendorCategory::Artisan, "EF734332", "City of Hintonville Business Licence", "2022-03-15")));
+                            new ComplianceDocument(VendorCategory::Artisan, "EF734332", "City of Hintonville Business Licence", "2027-03-15")));
 
     users.append(new Vendor("Henry Walker", "henryw", "555-2004", "henry@market.com",
                                 "Walker Woodcraft", "61 Elm Street", VendorCategory::Artisan,
-                                new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence","2021-03-15")));
+                                new ComplianceDocument(VendorCategory::Artisan, "EF776111", "City of Hintonville Business Licence","2027-03-15")));
     
     users.append(new MarketOperator("Market Operator", "marketop", "555-3001", "operator@market.com"));
-
     users.append(new SystemAdministrator("System Administrator", "sysadmin", "555-4001", "admin@market.com"));
+}
+
+
+void InMemoryRepositoryImplementor::loadDefaultMarketDates() {
+    if (!marketDates.isEmpty()) {
+        return;
+    }
+
+    marketDates.append(new MarketDate("2026-05-04"));
+    marketDates.append(new MarketDate("2026-05-11"));
+    marketDates.append(new MarketDate("2026-05-18"));
+    marketDates.append(new MarketDate("2026-05-25"));
 }

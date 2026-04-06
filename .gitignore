@@ -35,7 +35,8 @@ Thumbs.db
 /.qmake.cache
 /.qmake.stash
 build*-Desktop*/
-
+qmake_qmake*
+.qmake
 # qtcreator generated files
 *.pro.user*
 

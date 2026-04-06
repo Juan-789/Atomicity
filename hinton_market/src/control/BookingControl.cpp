@@ -21,7 +21,7 @@ int BookingControl::bookStall(Vendor &vendor, MarketDate &marketDate){ //the per
     QString timeString = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm AP");
     //make a stall entity,
     //not sure if this a reference tho
-    Stall* s = new Stall(vendor.getBusinessName(), vendor.getCategory(), timeString);
+    Stall* s = new Stall(vendor.getUsername(), vendor.getCategory(), timeString, &marketDate);
     if (vendor.getCategory() == VendorCategory::Food) {
         addFoodStall(s, marketDate); //addStall should be
     } else {
@@ -39,7 +39,7 @@ int BookingControl::cancelStall(Vendor &vendor, MarketDate &marketDate){
     //the stall
     if (vendor.getCategory() == VendorCategory::Food) {
         for (Stall* stall : getFoodStalls(marketDate)) {
-            if (stall->getVendor() == vendor.getBusinessName()) {
+            if (stall->getVendor() == vendor.getUsername()) {
                 if (removeFoodStall(stall, marketDate)) {
                     return 0; //successfully deleted the stall forom the list
                 }
@@ -48,7 +48,7 @@ int BookingControl::cancelStall(Vendor &vendor, MarketDate &marketDate){
         return -1;
     } else if (vendor.getCategory() == VendorCategory::Artisan) {
         for (Stall* stall : getArtisanStalls(marketDate)) {
-            if (stall->getVendor() == vendor.getBusinessName()) {
+            if (stall->getVendor() == vendor.getUsername()) {
                 if (removeArtisanStall(stall, marketDate)) {
                     return 0;
                 }
@@ -78,11 +78,11 @@ bool BookingControl::isStallSpotsAvailable(VendorCategory category, MarketDate& 
 }
 
 
-const QList<Stall*>& BookingControl::getFoodStalls(MarketDate& marketDate) const {
+QList<Stall*> BookingControl::getFoodStalls(MarketDate& marketDate) {
     return repo->getFoodStalls(marketDate);
 }
 
-const QList<Stall*>& BookingControl::getArtisanStalls(MarketDate& marketDate) const {
+QList<Stall*> BookingControl::getArtisanStalls(MarketDate& marketDate) {
     return repo->getArtisanStalls(marketDate);
 }
 

@@ -99,7 +99,7 @@ void MarketScheduleView::loadMarketDates()
 
 QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 {   
-    bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
+    bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getUsername(), *marketDate);
     bool isDateAvailable = bookingControl->isStallSpotsAvailable(vendor->getCategory(), *marketDate);
     QFrame* card = new QFrame();
     card->setStyleSheet(
@@ -196,7 +196,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
         bookButton->show();
         waitlistButton->hide();
 
-    } else if (*isInWaitlist) {
+    } else if (*isInWaitlist && existingPosition == 1) {
         // Vendor is in waitlist — let them opt out AND optionally book if stalls open
         bookingStatusLabel->setText("Current Booking Status: On Waitlist (Position " + QString::number(existingPosition) + ")");
         bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
@@ -221,17 +221,33 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             bookButton->show();
         } else {
             bookButton->hide();
-        }
+        } 
+    } else if (*isInWaitlist) {
+        bookingStatusLabel->setText("Current Booking Status: On Waitlist (Position " + QString::number(existingPosition) + ")");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
+        
+        styleOptOut();
+        waitlistButton->show();
 
+        // Show only opt out since they are not first in the waitlist and there's no space for more
+        bookButton->hide();
     } else if (!isDateAvailable) {
         // Vendor not on waitlist, no stalls available -> show join
         bookingStatusLabel->setText("Current Booking Status: Full");
-        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: "+ cancelStall_btnColor + "; font-weight: bold;");
         
         styleJoin();
         bookButton->hide();
         waitlistButton->show();
 
+    } else if (isDateAvailable && waitlistControl->getWaitlistEntriesForDateAndCategory(marketDate->getDate(), vendor->getCategory()).size()>0) { //so there is a spot available but since theres a waitlist, you can only join the waitlist
+        //the waitlist exists for a reason lol
+        bookingStatusLabel->setText("Stalls Full. Priority is given in the order of the waitlist.");
+        bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
+       
+        styleJoin();
+        bookButton->hide();
+        waitlistButton->show();
     } else {
         // Vendor not on waitlist, stalls available -> show book
         bookingStatusLabel->setText("Current Booking Status: Not Booked");
@@ -256,14 +272,22 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
     connect(waitlistButton, &QPushButton::clicked, this, [=]() {
         if (!*isInWaitlist) {
             // ---JOIN ---
-            bool added = waitlistControl->addToWaitlist(vendor, marketDate);
+            int added = waitlistControl->addToWaitlist(vendor, marketDate);
 
-            if (!added) {
+            if (added == 1) {
                 // already on waitlist, show dialogue box
                 QMessageBox::information(
                     this,
                     "Already on Waitlist",
                     "You are already on the waitlist for " + marketDate->getDate() + "."
+                );
+                return;
+            } else if (added == 2) {
+                // compliance is expired
+                QMessageBox::information(
+                    this,
+                    "Waitlist join failed",
+                    "Your compliance documentation is incomplete or expired"
                 );
                 return;
             }
@@ -282,6 +306,10 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             
             *isInWaitlist = true;
             styleOptOut();
+            int existingPosition_u = waitlistControl->getPosition(vendor, marketDate);
+
+            bookingStatusLabel->setText("Current Booking Status: On Waitlist (Position " + QString::number(existingPosition_u) + ")");
+            bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
 
         } else {
             // ---- OPT OUT ----
@@ -308,12 +336,25 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
 
             *isInWaitlist = false;
             styleJoin();
+
+            int currWaitSize = waitlistControl->getWaitlistEntriesForDateAndCategory(marketDate->getDate(), vendor->getCategory()).size();
             
             // Update button visibility back to normal state
-            if (!isDateAvailable) {
+            if (!isDateAvailable) { //full
                 bookButton->hide();
                 waitlistButton->show();
-            } else {
+                bookingStatusLabel->setText("Current Booking Status: Full");
+                // bookingStatusLabel->setStyleSheet("font-size: 14px; color: #155724; font-weight: bold;");
+                bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;");
+            } else if (isDateAvailable && currWaitSize > 0){
+                // Space available, but OTHERS are still on the waitlist
+                bookingStatusLabel->setText("Current Booking Status: with space but there's a Waitlist");
+                bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange
+                bookButton->hide();
+                waitlistButton->show();
+            } else { //not full
+                bookingStatusLabel->setText("Current Booking Status: Not Booked");
+                bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;");
                 bookButton->show();
                 waitlistButton->hide();
             }
@@ -327,7 +368,7 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
             return;
         }
 
-        bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getBusinessName(), *marketDate);
+        bool isBooked = bookingControl->isVendorBooked(vendor->getCategory(), vendor->getUsername(), *marketDate);
        
         if (isBooked) {
             //cancel logic
@@ -340,16 +381,24 @@ QWidget* MarketScheduleView::createDateCard(MarketDate* marketDate)
                     "You Cancelled the stall for " + marketDate->getDate(),
                     NotificationCategory::System
                 ));
-                bookButton->show();
-                waitlistButton->hide();
-                // Flip UI back to Bookable State
-                bookingStatusLabel->setText("Current Booking Status: Not Booked");
-                bookingStatusLabel->setStyleSheet("font-size: 14px; color:" + currentBookingStatus_color + "; font-weight: bold;"); 
-                
-                bookButton->setText("Book Stall");
-                bookButton->setStyleSheet(
-                    "background-color:" + bookStall_btnColor + "; color: white; border-radius: 10px; font-weight: bold;"
-                );
+                int currentWaitSize = waitlistControl->getWaitlistEntriesForDateAndCategory(marketDate->getDate(), vendor->getCategory()).size();
+                if (currentWaitSize > 0) {
+                    bookingStatusLabel->setText("Current Booking Status: with space but there's a Waitlist");
+                    bookingStatusLabel->setStyleSheet("font-size: 14px; color: #F59E0B; font-weight: bold;"); // orange for waitlist
+    
+                    styleJoin();
+                    bookButton->hide();
+                    waitlistButton->show();
+                } else {
+                    bookingStatusLabel->setText("Current Booking Status: Not Booked");
+                    bookingStatusLabel->setStyleSheet("font-size: 14px; color: #6D28D9; font-weight: bold;");
+                    bookButton->setText("Book Stall");
+                    bookButton->setStyleSheet(
+                        "background-color:" + bookStall_btnColor + "; color: white; border-radius: 10px; font-weight: bold;"
+                    );
+                    bookButton->show();
+                    waitlistButton->hide();
+                }
 
                 //  UPDATE STALL COUNT LABELS 
                 foodLabel->setText("Food Stalls Available: " + QString::number(bookingControl->getFoodSpotsAvailable(*marketDate)));

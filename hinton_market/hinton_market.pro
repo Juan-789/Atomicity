@@ -1,8 +1,22 @@
-QT       += core gui
+QT       += core gui sql
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++11
+
+TARGET = hinton_market
+TEMPLATE = app
+
+# Copy market.db from source to build directory if it doesn't exist
+# Points to project_name/market.db
+
+DB_SOURCE = $$PWD/../market.db
+# Fallback check: check the current directory 
+!exists($$DB_SOURCE): DB_SOURCE = $$PWD/market.db
+
+copydb.commands = test -f $$OUT_PWD/market.db || cp $$shell_path($$DB_SOURCE) $$OUT_PWD/
+QMAKE_EXTRA_TARGETS += copydb
+PRE_TARGETDEPS += copydb
 
 # You can make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
@@ -16,11 +30,11 @@ SOURCES += \
     src/model/ComplianceDocument.cpp \
     src/model/Stall.cpp \
     src/model/User.cpp \
-    src/model/Waitlist.cpp \
     src/model/MarketDate.cpp \
     src/model/Vendor.cpp \
     src/model/WaitlistEntry.cpp \
     src/model/MarketSchedule.cpp \
+    src/repository/SqliteRepositoryImplementor.cpp \
     src/view/DashboardView.cpp \
     src/repository/InMemoryRepositoryImplementor.cpp \
     src/repository/DataRepository.cpp \
@@ -28,7 +42,8 @@ SOURCES += \
     src/view/MarketScheduleView.cpp \
     src/model/MarketOperator.cpp \
     src/model/SystemAdministrator.cpp  \
-    src/view/OrganizerDashboardView.cpp
+    src/view/OrganizerDashboardView.cpp \
+    src/view/SystemAdministratorDashboardView.cpp
 
 
 HEADERS += \
@@ -38,11 +53,11 @@ HEADERS += \
     headers/model/Notification.h \
     headers/model/Stall.h \
     headers/model/User.h \
-    headers/model/Waitlist.h \
     headers/model/MarketDate.h \
     headers/model/Vendor.h \
     headers/model/VendorCategory.h \
     headers/model/WaitlistEntry.h \
+    headers/repository/SqliteRepositoryImplementor.h \
     headers/view/DashboardView.h \
     headers/view/OrganizerDashboardView.h \
     mainwindow.h \
@@ -53,7 +68,8 @@ HEADERS += \
     headers/control/SessionControl.h \
     headers/view/MarketScheduleView.h \
     headers/model/MarketOperator.h \
-    headers/model/SystemAdministrator.h 
+    headers/model/SystemAdministrator.h \
+    headers/view/SystemAdministratorDashboardView.h
 
 FORMS += \
     mainwindow.ui
